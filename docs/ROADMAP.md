@@ -12,7 +12,7 @@ Buka file ini tiap mulai sesi kerja. Isinya urutan, ketergantungan, dan status t
 |---|---|---|---|---|
 | 01 | Autentikasi & akun | `fitur/01-auth.md` | — | selesai |
 | 02 | Anggota, tingkatan & struktur | `fitur/02-anggota-struktur.md` | 01 | selesai |
-| 03 | Periode & penerbitan tagihan | `fitur/03-kas-periode.md` | 02 | belum |
+| 03 | Periode & penerbitan tagihan | `fitur/03-kas-periode.md` | 02 | dikerjakan |
 | 04 | Jendela bayar & denda otomatis | `fitur/04-kas-denda.md` | 03 | belum |
 | 05 | Pembayaran (kode unik, QRIS, bukti) | `fitur/05-kas-pembayaran.md` | 04 | belum |
 | 06 | Verifikasi & audit log | `fitur/06-kas-verifikasi.md` | 05 | belum |
@@ -26,7 +26,7 @@ Buka file ini tiap mulai sesi kerja. Isinya urutan, ketergantungan, dan status t
 
 **Sistem sudah bisa dipakai sungguhan setelah 07.** Sisanya pengembangan, bukan prasyarat.
 
-File spek ditulis menjelang fitur itu dikerjakan, bukan sekaligus di awal — supaya isinya mencerminkan keadaan kode saat itu, bukan tebakan dari jauh hari. Yang sudah ditulis: 01, 02.
+File spek ditulis menjelang fitur itu dikerjakan, bukan sekaligus di awal — supaya isinya mencerminkan keadaan kode saat itu, bukan tebakan dari jauh hari. Yang sudah ditulis: 01, 02, 03.
 
 ---
 

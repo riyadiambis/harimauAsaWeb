@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             WilayahRantingSeeder::class,
             KeanggotaanUjiSeeder::class,
             StrukturSeeder::class,
+            PengaturanSeeder::class,
         ]);
     }
 }
