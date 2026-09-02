@@ -171,10 +171,10 @@ Semua seeder aman dijalankan ulang tanpa `migrate:fresh`, dan tidak meninggalkan
 - [x] Migration penghapusan `members.iuran_override`
 - [x] Model + relasi: `Period hasMany Invoice`, `Invoice belongsTo Period/User`, `Invoice hasMany InvoiceItem`
 - [x] `nominal_tagihan` dihitung ulang dari item, tidak pernah diisi langsung (C-10)
-- [ ] Perintah `kas:terbitkan-tagihan` berfungsi dan idempoten
-- [ ] Jadwal terdaftar dengan zona waktu eksplisit
+- [x] Perintah `kas:terbitkan-tagihan` berfungsi dan idempoten
+- [x] Jadwal terdaftar dengan zona waktu eksplisit
 - [ ] Policy sesuai C-12
-- [ ] Audit log sesuai C-15
+- [x] Audit log sesuai C-15
 - [ ] Panel periode dan daftar tagihan
 - [x] `PengaturanSeeder`
 
