@@ -73,7 +73,7 @@ class Member extends Model
      */
     public function kolomDiaudit(): array
     {
-        return ['tingkat_keanggotaan', 'tingkatan', 'no_warga', 'status'];
+        return ['tingkat_keanggotaan', 'tingkatan', 'no_warga', 'status', 'ranting_id'];
     }
 
     /**

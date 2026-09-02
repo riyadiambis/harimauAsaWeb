@@ -303,6 +303,39 @@ class AnggotaTable
                             ->send();
                     }),
 
+                // --- B-21: ranting -------------------------------------------
+                //
+                // Wilayah tidak ikut dipilih — ia turunan dari ranting, jadi
+                // ikut terisi sendiri di halaman rincian.
+                Action::make('ubahRanting')
+                    ->label('Ranting')
+                    ->icon(Heroicon::OutlinedMapPin)
+                    ->iconButton()
+                    ->tooltip('Tentukan ranting')
+                    ->visible(fn (Member $record): bool => auth()->user()?->can('ubahRanting', $record) ?? false)
+                    ->modalHeading(fn (Member $record): string => 'Ranting '.$record->user->nama)
+                    ->modalSubmitActionLabel('Simpan')
+                    ->fillForm(fn (Member $record): array => ['ranting_id' => $record->ranting_id])
+                    ->schema([
+                        Select::make('ranting_id')
+                            ->label('Ranting')
+                            ->relationship('ranting', 'nama')
+                            ->placeholder('Tidak terikat ranting')
+                            ->searchable()
+                            ->preload()
+                            ->helperText('Wilayahnya mengikuti ranting, tidak diisi terpisah.'),
+                    ])
+                    ->action(function (Member $record, array $data): void {
+                        $record->ranting_id = $data['ranting_id'] ?: null;
+                        $record->save();
+
+                        Notification::make()
+                            ->success()
+                            ->title('Ranting disimpan')
+                            ->body($record->user->nama.': '.($record->ranting?->nama ?? 'tidak terikat ranting').'.')
+                            ->send();
+                    }),
+
                 // --- B-6: hak akses ------------------------------------------
                 //
                 // Admin SAJA. Guru Besar dan Sekben yang berkuasa di B-2, B-4,

@@ -1,6 +1,6 @@
 # 02 — Anggota, tingkatan & struktur
 
-**Status:** dikerjakan · **Butuh:** 01-auth · **Berikutnya:** 03-kas-periode
+**Status:** selesai · **Butuh:** 01-auth · **Berikutnya:** 03-kas-periode
 
 Dokumen mandiri. Tempel file ini saja untuk mengerjakan fitur ini.
 
@@ -132,7 +132,7 @@ Ditegakkan lewat foreign key, bukan hanya di kode:
 - **B-7** Naik ke tingkat `warga` mengisi `tanggal_naik_warga`. Penagihan kas dimulai **bulan berikutnya**, tidak pernah bulan berjalan — walau naiknya tanggal 1
 - **B-8** Hanya boleh ada satu `periode_kepengurusan` dengan `aktif = true`. Menandai periode baru aktif otomatis menonaktifkan yang lama
 - **B-9** Periode lama tidak dihapus — jadi arsip yang bisa dilihat
-- **B-10** Semua perubahan pada B-2, B-4, B-5, B-6, dan B-16 wajib menulis audit log (pelaku, waktu, nilai sebelum, nilai sesudah). Untuk wilayah, ranting, periode kepengurusan, dan jabatan, pembuatan dan penghapusan ikut dicatat — bukan hanya penyuntingan. Menghapus ranting membuat `members.ranting_id` anggotanya jadi null tanpa jejak lain, dan pada periode kepengurusan "kapan ia dibuat lalu dinonaktifkan" justru bagian dari arsipnya (B-9). **`riwayat_guru_besar` ikut tercakup**, dengan pembuatan dan penghapusan sekalian: isinya klaim sejarah yang tampil di halaman publik, diisi manual (B-11), dan tidak punya sumber lain untuk dicocokkan — kalau satu nama hilang atau satu tahun bergeser, tanpa audit tidak ada cara tahu siapa yang mengubahnya
+- **B-10** Semua perubahan pada B-2, B-4, B-5, B-6, B-16, dan B-21 wajib menulis audit log (pelaku, waktu, nilai sebelum, nilai sesudah). Untuk wilayah, ranting, periode kepengurusan, dan jabatan, pembuatan dan penghapusan ikut dicatat — bukan hanya penyuntingan. Menghapus ranting membuat `members.ranting_id` anggotanya jadi null tanpa jejak lain, dan pada periode kepengurusan "kapan ia dibuat lalu dinonaktifkan" justru bagian dari arsipnya (B-9). **`riwayat_guru_besar` ikut tercakup**, dengan pembuatan dan penghapusan sekalian: isinya klaim sejarah yang tampil di halaman publik, diisi manual (B-11), dan tidak punya sumber lain untuk dicocokkan — kalau satu nama hilang atau satu tahun bergeser, tanpa audit tidak ada cara tahu siapa yang mengubahnya
 - **B-11** `riwayat_guru_besar` sengaja terpisah dan diisi manual, karena Guru Besar lama dari masa sebelum sistem ini ada tidak punya akun dan tidak bisa ditarik otomatis dari tabel `jabatan`
 - **B-12** Format `nia`: **tahun bergabung + nomor urut empat digit**, contoh `2026-0001`. Nomor urut dihitung per tahun dan mulai lagi dari 1 tiap ganti tahun. Digenerate sistem saat status beranjak dari `pending` (B-1), tidak pernah diketik manual, dan tidak berubah lagi setelah diberikan
 - **B-13** `no_warga`: **tepat 8 digit angka**, unik. Berbeda dari `nia`, nomor ini **tidak digenerate** — datanya berasal dari kartu tanda warga fisik yang sudah dimiliki, jadi **diisi manual oleh anggota sendiri** lewat halaman profilnya. Guru Besar dan Sekben tetap bisa mengisikannya juga (B-2 tidak dicabut). Hanya berlaku untuk `tingkat_keanggotaan = warga`
@@ -149,17 +149,25 @@ Ditegakkan lewat foreign key, bukan hanya di kode:
 
 - **B-19** **Rantai atasan jabatan tidak boleh melingkar.** Sebuah jabatan tidak bisa jadi atasan dirinya sendiri, dan tidak bisa mengambil atasan dari bawahannya sendiri — ditelusuri sampai akar, bukan sekadar membandingkan tetangga langsung, sehingga A→B→A maupun rantai yang lebih panjang sama-sama ditolak. Alasannya bukan kerapian: bagan `/struktur` (fitur 09) menelusuri `parent_id` secara rekursif, dan satu lingkaran membuatnya berputar tanpa ujung. Pemilihan atasan juga dibatasi **satu periode** — atasan lintas periode tidak masuk akal karena bagan terikat masa bakti. Dijaga di model `Jabatan` supaya panel, tinker, dan seeder sama-sama tertutup
 - **B-20** Yang berhak mengelola `riwayat_guru_besar`: **Guru Besar dan Sekben Umum**, sejalan dengan B-4 dan B-16. Admin tidak, kecuali ia juga memegang salah satu bendera itu — isinya sejarah kepemimpinan perguruan, bukan hak akses sistem. Sesuai B-11 tabel ini **tidak disinkronkan** dengan `jabatan`: Guru Besar yang sedang menjabat boleh punya baris di keduanya, yang satu jabatan struktural periode berjalan, yang satu catatan sejarah. Kolom `tahun_selesai` yang kosong berarti **masih menjabat**, bukan data yang belum diisi. Fotonya tunduk pada PRD 12: divalidasi dari **isi berkas**, bukan ekstensi maupun tipe yang dilaporkan pengunggah
+- **B-21** **Siapa yang menentukan ranting anggota.** `members.ranting_id` sengaja tidak tercakup B-2 maupun B-5, jadi sampai aturan ini ditulis tidak ada satu pun jalur mengisinya dan setiap anggota selamanya "Belum ditentukan". Tiga hal yang berlaku:
+  - Anggota boleh **mengisi rantingnya sendiri selama masih kosong**, lewat halaman profilnya
+  - Setelah terisi, hanya **Guru Besar dan Sekben Umum** yang bisa memindahkannya. Anggota tidak bisa memindahkan dirinya sendiri
+  - Guru Besar dan Sekben bisa mengisi dan memindahkan **kapan saja**, termasuk mengosongkannya kembali
+
+  Pembatasannya bukan kerapian: ranting dipakai sebagai dasar pengelompokan anggota, jadi perpindahan harus diketahui pengurus. Perubahannya masuk audit log (B-10). **Wilayah tidak diisi terpisah** — ia turunan dari ranting (`ranting.wilayah`), jadi tidak ada kolom wilayah yang bisa kosong sendiri sementara rantingnya terisi.
+
+  > **Jalur anggota belum ada di kode.** Yang terpasang baru jalur pengurus di panel. Bagian "anggota mengisi rantingnya sendiri" menunggu halaman `/profil-saya` yang belum punya nomor fitur — persis seperti pengisian `no_warga` di B-13.
 > **Jalur menolak pendaftar belum ada di kode.** Aturannya sudah ditulis di B-18, tapi belum diimplementasikan. Sampai itu dikerjakan, aksi "Ubah status" sengaja **tidak tampil** pada baris `pending` — memakai `non_aktif` sebagai penolakan dadakan akan menerbitkan NIA untuk orang yang tidak pernah disetujui (lihat alasannya di B-18). Pendaftar yang tidak dikehendaki dibiarkan `pending`; A-6 sudah menahannya di halaman masuk.
 
 ---
 
 ## Halaman pengelola
 
-**`/admin/anggota`** — daftar anggota dengan filter tingkat, sabuk, status, ranting. Aksi: setujui pendaftar, ubah status, ubah tingkat & sabuk (khusus Guru Besar/Sekben), reset kata sandi.
+**`/admin/anggota`** — daftar anggota dengan filter tingkat, sabuk, status, ranting. Enam aksi baris, masing-masing hanya tampil bagi yang berhak: setujui pendaftar dan ubah status (B-5), ubah tingkat & sabuk dan isi nomor warga (B-2), tentukan ranting (B-21) — kelimanya Guru Besar/Sekben — lalu ubah hak akses (B-6, Admin saja). Reset kata sandi (A-7) tampil untuk ketiganya. Rinciannya baca saja, memuat username untuk keperluan A-7.
 
 **`/admin/periode`** dan **`/admin/jabatan`** — kelola periode kepengurusan dan jabatan, dikelompokkan sebagai "Struktur" di navigasi panel. Bagan disusun dengan memilih atasan (`parent_id`) tiap jabatan; pilihannya dibatasi satu periode dan tidak boleh melingkar (B-19).
 
-**`/admin/wilayah`** — kelola wilayah dan ranting.
+**`/admin/wilayah`** dan **`/admin/ranting`** — kelola wilayah dan ranting, dua halaman terpisah dalam grup navigasi "Wilayah & ranting".
 
 **`/admin/riwayat-guru-besar`** — kelola daftar Guru Besar historis untuk halaman About.
 
@@ -222,6 +230,7 @@ Dijaga `tests/Feature/SeederIdempotenTest.php`.
 - [x] Panel anggota: aksi setujui pendaftar & ubah status (B-5)
 - [x] Panel anggota: ubah tingkat & sabuk dan nomor warga (B-2), reset kata sandi (A-7)
 - [x] Panel anggota: ubah hak akses (B-6)
+- [x] Panel anggota: tentukan ranting (B-21), jalur pengurus
 - [x] Panel kelola struktur: periode kepengurusan (B-8, B-9) dan jabatan (B-3, B-19)
 - [x] Panel kelola riwayat Guru Besar (B-11, B-20)
 - [x] Seeder data awal
@@ -264,3 +273,6 @@ Dijaga `tests/Feature/SeederIdempotenTest.php`.
 34. Simpan riwayat Guru Besar tanpa `tahun_selesai` → diterima dan tampil sebagai "Masih menjabat"; `tahun_selesai` lebih kecil dari `tahun_mulai` → ditolak
 35. Unggah berkas PHP yang dinamai `foto.jpg` sebagai foto Guru Besar → ditolak karena isinya dibaca, bukan namanya (PRD 12)
 36. Buat, sunting, dan hapus riwayat Guru Besar → ketiganya muncul di audit log dengan pelakunya (B-10); tabel `jabatan` tidak ikut berubah (B-11)
+37. Guru Besar dan Sekben membuka `/admin/anggota` → tombol "Ranting" ada di tiap baris; Admin dan Editor → tombolnya tidak terender sama sekali (B-21)
+38. Pindahkan ranting seorang anggota lewat panel → nilai sebelum dan sesudah muncul di audit log (B-10), dan wilayah di halaman rincian ikut berubah tanpa diisi terpisah
+39. Buka rincian anggota → username terbaca di sana untuk keperluan A-7; buka daftarnya → username tidak ada sebagai kolom (A-11)

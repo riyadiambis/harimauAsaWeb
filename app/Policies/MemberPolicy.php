@@ -55,6 +55,25 @@ class MemberPolicy
     }
 
     /**
+     * B-21: menentukan ranting.
+     *
+     * Pengurus kapan saja; anggota hanya SELAMA rantingnya masih kosong.
+     * Sesudah terisi, perpindahan harus lewat pengurus supaya diketahui —
+     * ranting dipakai sebagai dasar pengelompokan.
+     *
+     * Cabang "anggota sendiri" belum punya jalur di kode; halaman
+     * /profil-saya belum ada, sama seperti B-13.
+     */
+    public function ubahRanting(User $user, Member $member): bool
+    {
+        if ($this->ubahTingkatDanSabuk($user)) {
+            return true;
+        }
+
+        return $user->getKey() === $member->user_id && $member->ranting_id === null;
+    }
+
+    /**
      * B-5: mengubah status anggota.
      */
     public function ubahStatus(User $user): bool
