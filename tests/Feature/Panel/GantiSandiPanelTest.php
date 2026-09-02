@@ -46,7 +46,7 @@ class GantiSandiPanelTest extends TestCase
     {
         $pengurus = $this->pengurusTerkunci();
 
-        foreach (['/admin/wilayahs', '/admin/rantings'] as $jalur) {
+        foreach (['/admin/wilayah', '/admin/ranting'] as $jalur) {
             $this->actingAs($pengurus)
                 ->get($jalur)
                 ->assertRedirect(route('ganti-sandi.edit'), $jalur);

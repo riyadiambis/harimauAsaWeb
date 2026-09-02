@@ -30,6 +30,10 @@ class WilayahResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    // Tanpa ini Filament menjamakkan nama kelasnya dengan aturan
+    // Inggris dan URL-nya jadi /admin/wilayahs di aplikasi berbahasa Indonesia.
+    protected static ?string $slug = 'wilayah';
+
     protected static ?string $modelLabel = 'wilayah';
 
     protected static ?string $pluralModelLabel = 'wilayah';

@@ -28,6 +28,10 @@ class RantingResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    // Tanpa ini Filament menjamakkan nama kelasnya dengan aturan
+    // Inggris dan URL-nya jadi /admin/rantings di aplikasi berbahasa Indonesia.
+    protected static ?string $slug = 'ranting';
+
     protected static ?string $modelLabel = 'ranting';
 
     protected static ?string $pluralModelLabel = 'ranting';
