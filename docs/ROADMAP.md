@@ -11,7 +11,7 @@ Buka file ini tiap mulai sesi kerja. Isinya urutan, ketergantungan, dan status t
 | # | Fitur | File spek | Butuh | Status |
 |---|---|---|---|---|
 | 01 | Autentikasi & akun | `fitur/01-auth.md` | — | selesai |
-| 02 | Anggota, tingkatan & struktur | `fitur/02-anggota-struktur.md` | 01 | dikerjakan |
+| 02 | Anggota, tingkatan & struktur | `fitur/02-anggota-struktur.md` | 01 | selesai |
 | 03 | Periode & penerbitan tagihan | `fitur/03-kas-periode.md` | 02 | belum |
 | 04 | Jendela bayar & denda otomatis | `fitur/04-kas-denda.md` | 03 | belum |
 | 05 | Pembayaran (kode unik, QRIS, bukti) | `fitur/05-kas-pembayaran.md` | 04 | belum |
