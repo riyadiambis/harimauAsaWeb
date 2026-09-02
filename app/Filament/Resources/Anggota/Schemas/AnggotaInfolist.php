@@ -24,6 +24,16 @@ class AnggotaInfolist
                     TextEntry::make('user.nama')
                         ->label('Nama lengkap'),
 
+                    // A-11 melarang username di halaman PUBLIK; panel bukan
+                    // halaman publik. A-7 menyampaikan sandi sementara lewat
+                    // WhatsApp, dan sandi tanpa username tidak bisa dipakai
+                    // masuk. Sengaja hanya di rincian, bukan kolom di daftar.
+                    TextEntry::make('user.username')
+                        ->label('Username')
+                        ->fontFamily(FontFamily::Mono)
+                        ->copyable()
+                        ->copyMessage('Username disalin'),
+
                     TextEntry::make('nia')
                         ->label('NIA')
                         ->fontFamily(FontFamily::Mono)
@@ -66,9 +76,11 @@ class AnggotaInfolist
                         ->label('Ranting')
                         ->placeholder('Belum ditentukan'),
 
+                    // B-21: wilayah tidak pernah diisi terpisah. Ia dibaca
+                    // lewat rantingnya, jadi tidak bisa kosong sendiri.
                     TextEntry::make('ranting.wilayah.nama')
                         ->label('Wilayah')
-                        ->placeholder('Belum ditentukan'),
+                        ->placeholder('Mengikuti ranting'),
                 ]),
 
             Section::make('Tanggal')

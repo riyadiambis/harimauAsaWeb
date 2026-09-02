@@ -67,7 +67,7 @@ Kolom sisanya — `nia`, `no_warga`, `tingkat_keanggotaan`, `tingkatan`, `tingka
 - **A-8** Akun dengan `harus_ganti_sandi = true` diarahkan ke halaman ganti sandi setiap kali login, dan tidak bisa mengakses halaman lain sampai menggantinya
 - **A-9** Rate limit login: 5 percobaan per menit per IP
 - **A-10** Kata sandi di-hash bcrypt. Username disimpan lowercase supaya `Riyadi` dan `riyadi` tidak jadi dua akun berbeda
-- **A-11** Username **tidak pernah ditampilkan di halaman publik** — murni kredensial. Yang tampil di publik adalah nama dan (kalau ada) NIA/no warga
+- **A-11** Username **tidak pernah ditampilkan di halaman publik** — murni kredensial. Yang tampil di publik adalah nama dan (kalau ada) NIA/no warga. **Batasnya halaman publik, bukan seluruh aplikasi.** Panel pengelola `/admin` berada di balik gerbang B-15 dan bukan halaman publik, jadi username boleh tampil di sana — dan memang harus: A-7 menyampaikan sandi sementara lewat WhatsApp, dan sandi tanpa username tidak bisa dipakai masuk. Tempatnya **halaman rincian anggota saja**, bukan kolom di daftar, supaya ia tidak ikut terbaca sekali pandang oleh setiap pemegang hak akses (B-17)
 - **A-12** Akun berstatus `non_aktif` atau `alumni` juga ditolak saat masuk, dengan pesan yang berbeda dari A-6: "Akun kamu sedang tidak aktif. Hubungi pengurus kalau ini keliru." Dibedakan supaya pendaftar yang belum ditinjau tidak tertukar dengan bekas anggota. Sama seperti A-6, status baru diperiksa **setelah** kata sandi terbukti benar — jadi bukan alat menebak username
 
 ---
@@ -108,6 +108,7 @@ Ikuti `docs/design-tokens.md`. Form pakai input dengan border `--line`, fokus `-
 7. Enam kali gagal login dalam semenit → ditolak sementara
 8. Login dengan akun berstatus `non_aktif` → pesan A-12 ("Akun kamu sedang tidak aktif…"), bukan pesan A-6
 9. Login dengan akun berstatus `alumni` → pesan A-12 yang sama persis dengan no.8, bukan pesan tersendiri
+10. Buka rincian anggota di panel → username terbaca (A-7 butuh itu); buka daftar anggota → username tidak ada sebagai kolom (A-11)
 
 ## Akun uji (seeder)
 
