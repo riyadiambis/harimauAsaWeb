@@ -19,7 +19,9 @@ return new class extends Migration
             $table->string('deskripsi');
             $table->unsignedInteger('nominal');
 
-            // Fitur 04. Null untuk item iuran.
+            // Fitur 04. Item iuran memakai 0 — lihat migration
+            // make_urutan_denda_not_null_on_invoice_items yang menutup lubang
+            // unique index di bawah (dua NULL dianggap berbeda oleh MySQL).
             $table->unsignedTinyInteger('urutan_denda')->nullable();
             $table->boolean('dihapuskan')->default(false);
             $table->string('alasan_penghapusan')->nullable();
