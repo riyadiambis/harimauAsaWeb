@@ -21,7 +21,7 @@ class InvoiceItemFactory extends Factory
             'tipe' => 'iuran',
             'deskripsi' => 'Iuran kas bulanan',
             'nominal' => 5000,
-            'urutan_denda' => null,
+            'urutan_denda' => 0,
             'dihapuskan' => false,
         ];
     }

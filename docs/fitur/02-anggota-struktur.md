@@ -49,7 +49,6 @@ members
   tanggal_gabung         date
   tanggal_naik_warga     date, nullable
   status                 enum(pending, aktif, non_aktif, alumni), default pending
-  iuran_override         integer unsigned, nullable
   timestamps
   index (tingkat_keanggotaan, status)  -- dipakai penerbitan tagihan fitur 03
   index (tingkatan_urutan)

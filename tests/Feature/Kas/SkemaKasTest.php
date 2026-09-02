@@ -137,25 +137,34 @@ class SkemaKasTest extends TestCase
     }
 
     /**
-     * TEMUAN TERBUKA — bukan perilaku yang diinginkan.
+     * Lubang ditutup: urutan_denda sekarang NOT NULL DEFAULT 0 (bukan nullable).
      *
-     * MySQL menganggap dua NULL berbeda, jadi unique (invoice_id, tipe,
-     * urutan_denda) tidak menahan apa pun untuk item iuran yang
-     * `urutan_denda`-nya null. Satu tagihan bisa punya dua baris iuran dan
-     * nominalnya berlipat tanpa satu pun galat.
-     *
-     * Dicatat apa adanya di sini supaya kalau perilakunya nanti diubah, tes ini
-     * ikut merah dan keputusannya terlihat — bukan supaya dianggap benar.
+     * MySQL menganggap dua NULL berbeda, jadi sebelumnya unique (invoice_id,
+     * tipe, urutan_denda) tidak menahan apa pun untuk item iuran. Sekarang
+     * item iuran memakai 0, dan unique index-nya bekerja — dua item iuran di
+     * satu tagihan ditolak.
      */
-    public function test_dua_item_iuran_tanpa_urutan_denda_masih_bisa_masuk(): void
+    public function test_database_menolak_dua_item_iuran_di_satu_tagihan(): void
     {
         $invoice = Invoice::factory()->create();
 
         InvoiceItem::factory()->create(['invoice_id' => $invoice->id, 'nominal' => 5000]);
-        InvoiceItem::factory()->create(['invoice_id' => $invoice->id, 'nominal' => 5000]);
 
-        $this->assertSame(2, $invoice->items()->where('tipe', 'iuran')->count());
-        $this->assertSame(10000, $invoice->fresh()->nominal_tagihan);
+        $this->expectException(QueryException::class);
+        $this->expectExceptionMessageMatches('/1062|Duplicate entry|UNIQUE/i');
+
+        // Lewat DB mentah, bukan model, supaya yang terbukti penjaganya di
+        // database — bukan di kode PHP.
+        DB::table('invoice_items')->insert([
+            'invoice_id' => $invoice->id,
+            'tipe' => 'iuran',
+            'deskripsi' => 'Iuran dobel',
+            'nominal' => 5000,
+            'urutan_denda' => 0,
+            'dihapuskan' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     // --- Aturan hapus induk --------------------------------------------------

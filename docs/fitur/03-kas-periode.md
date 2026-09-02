@@ -75,7 +75,7 @@ invoice_items
   tipe             enum(iuran, denda)
   deskripsi        string
   nominal          integer unsigned
-  urutan_denda     tinyint unsigned, nullable  -- fitur 04
+  urutan_denda     tinyint unsigned, default 0   -- 0 = iuran, 1..3 = denda (fitur 04)
   dihapuskan       boolean, default false      -- fitur 04
   alasan_penghapusan  string, nullable         -- fitur 04
   timestamps
