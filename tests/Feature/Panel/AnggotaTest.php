@@ -107,7 +107,7 @@ class AnggotaTest extends TestCase
      * resource ini TIDAK diam-diam membawa serta pengubahan hak akses, dan
      * tidak pernah punya form sunting yang membuka semua kolom sekaligus.
      */
-    public function test_tabel_belum_punya_aksi_hak_akses_maupun_sunting(): void
+    public function test_tabel_tidak_punya_aksi_sunting_bebas_maupun_hapus(): void
     {
         $this->actingAs($this->penggunaDengan(['is_guru_besar']));
         Member::factory()->create();
@@ -116,10 +116,9 @@ class AnggotaTest extends TestCase
 
         $komponen->assertTableActionExists('view');
 
-        foreach ([
-            'edit', 'delete',
-            'ubahHakAkses', 'ubahIsAdmin', 'ubahIsEditor',   // B-6
-        ] as $aksi) {
+        // Hak akses hanya boleh diubah lewat aksi B-6 yang berpagar B-14,
+        // bukan lewat form sunting bebas.
+        foreach (['edit', 'delete', 'ubahIsAdmin', 'ubahIsEditor'] as $aksi) {
             $komponen->assertTableActionDoesNotExist($aksi);
         }
     }

@@ -2,12 +2,14 @@
 
 namespace App\Filament\Resources\Anggota\Tables;
 
+use App\Exceptions\HakAdminException;
 use App\Models\Member;
 use App\Support\SandiSementara;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontFamily;
 use Filament\Support\Icons\Heroicon;
@@ -298,6 +300,58 @@ class AnggotaTable
                             ->success()
                             ->title('Nomor warga disimpan')
                             ->body($record->user->nama.': '.($record->no_warga ?? 'dikosongkan').'.')
+                            ->send();
+                    }),
+
+                // --- B-6: hak akses ------------------------------------------
+                //
+                // Admin SAJA. Guru Besar dan Sekben yang berkuasa di B-2, B-4,
+                // dan B-5 justru tidak bisa menyentuh ini.
+                Action::make('ubahHakAkses')
+                    ->label('Hak akses')
+                    ->icon(Heroicon::OutlinedShieldCheck)
+                    ->iconButton()
+                    ->tooltip('Ubah hak akses')
+                    ->visible(fn (Member $record): bool => auth()->user()?->can('ubahHakAkses', $record->user) ?? false)
+                    ->modalHeading(fn (Member $record): string => 'Hak akses '.$record->user->nama)
+                    ->modalSubmitActionLabel('Simpan')
+                    ->fillForm(fn (Member $record): array => $record->user->only(
+                        'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin',
+                    ))
+                    ->schema([
+                        Toggle::make('is_editor')->label('Editor'),
+                        Toggle::make('is_guru_besar')->label('Guru Besar'),
+                        Toggle::make('is_sekben')->label('Sekben Umum'),
+                        Toggle::make('is_admin')
+                            ->label('Admin')
+                            ->helperText('B-14: hak admin tidak bisa dicabut sendiri, dan admin terakhir tidak bisa dicabut.'),
+                    ])
+                    ->action(function (Member $record, array $data): void {
+                        $user = $record->user;
+
+                        foreach (['is_editor', 'is_guru_besar', 'is_sekben', 'is_admin'] as $kolom) {
+                            $user->{$kolom} = (bool) $data[$kolom];
+                        }
+
+                        try {
+                            $user->save();
+                        } catch (HakAdminException $e) {
+                            // Pagar B-14 hidup di model dan melempar. Tanpa
+                            // tangkapan ini pengurus melihat halaman galat.
+                            Notification::make()
+                                ->danger()
+                                ->title('Hak akses tidak jadi diubah')
+                                ->body($e->getMessage())
+                                ->persistent()
+                                ->send();
+
+                            return;
+                        }
+
+                        Notification::make()
+                            ->success()
+                            ->title('Hak akses diperbarui')
+                            ->body($user->nama.': '.($user->daftarHakAkses() ?: 'tanpa hak akses'))
                             ->send();
                     }),
 

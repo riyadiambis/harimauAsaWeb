@@ -159,6 +159,21 @@ class User extends Authenticatable implements FilamentUser, HasName
     }
 
     /**
+     * Nama hak akses yang dipegang, untuk ditampilkan ke pengurus.
+     */
+    public function daftarHakAkses(): string
+    {
+        return collect([
+            'is_editor' => 'Editor',
+            'is_guru_besar' => 'Guru Besar',
+            'is_sekben' => 'Sekben Umum',
+            'is_admin' => 'Admin',
+        ])->filter(fn (string $label, string $kolom): bool => (bool) $this->{$kolom})
+            ->values()
+            ->implode(', ');
+    }
+
+    /**
      * Apakah dia memegang minimal satu dari empat bendera hak akses (B-15).
      *
      * Dipisah dari canAccessPanel() supaya tampilan bisa menanyakan hal yang
