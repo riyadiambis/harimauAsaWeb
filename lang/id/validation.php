@@ -227,7 +227,6 @@ return [
         'wilayah_id' => 'Wilayah',
         'tanggal_gabung' => 'Tanggal gabung',
         'tanggal_naik_warga' => 'Tanggal naik warga',
-        'iuran_override' => 'Iuran khusus',
 
         // Struktur kepengurusan (fitur 02)
         'nama_jabatan' => 'Nama jabatan',

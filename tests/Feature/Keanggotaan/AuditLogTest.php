@@ -121,7 +121,7 @@ class AuditLogTest extends TestCase
         $member = Member::factory()->create();
         $sebelum = AuditLog::count();
 
-        $member->update(['iuran_override' => 15000, 'tanggal_naik_warga' => '2026-01-01']);
+        $member->update(['tanggal_naik_warga' => '2026-01-01']);
 
         $this->assertSame($sebelum, AuditLog::count());
     }

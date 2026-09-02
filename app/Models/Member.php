@@ -24,7 +24,6 @@ use Illuminate\Validation\Rule;
     'tanggal_gabung',
     'tanggal_naik_warga',
     'status',
-    'iuran_override',
 ])]
 class Member extends Model
 {
@@ -131,7 +130,6 @@ class Member extends Model
             'tanggal_gabung' => 'date',
             'tanggal_naik_warga' => 'date',
             'tingkatan_urutan' => 'integer',
-            'iuran_override' => 'integer',
         ];
     }
 
