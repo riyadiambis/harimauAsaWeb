@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMidYMax slice">
-<defs>
+<style>@media (prefers-reduced-motion:no-preference){.a1{animation:a 7s ease-in-out infinite alternate}.a2{animation:a 11s ease-in-out infinite alternate-reverse}.lp{animation:l 4.5s ease-in-out infinite alternate}.bl{animation:b 8s ease-in-out infinite alternate}.bt circle{animation:k 3.6s ease-in-out infinite alternate}.bt circle:nth-child(2n){animation-duration:5.2s}}@keyframes a{from{transform:translateX(-16px)}to{transform:translateX(20px)}}@keyframes l{0%{opacity:.35}40%{opacity:.62}55%{opacity:.5}to{opacity:.75}}@keyframes b{from{opacity:.7}to{opacity:1}}@keyframes k{from{opacity:.25}to{opacity:1}}</style><defs>
 <linearGradient id="langit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1840"/><stop offset=".34" stop-color="#1d3576"/><stop offset=".56" stop-color="#4a68ae"/><stop offset=".68" stop-color="#b98fa0"/><stop offset=".76" stop-color="#f3a765"/></linearGradient>
 <linearGradient id="sungai" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0ab72"/><stop offset=".3" stop-color="#8f86b4"/><stop offset="1" stop-color="#2a4a92"/></linearGradient>
 <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a72b4"/><stop offset="1" stop-color="#9d8bae"/></linearGradient>
@@ -12,20 +12,20 @@
 <g id="jendela"><rect width="26" height="34" rx="3" fill="#ffd27a"/><path d="M13 0V34" stroke="#d98a3c" stroke-width="2.5"/></g>
 </defs>
 <rect width="1600" height="1000" fill="url(#langit)"/>
-<g fill="#eaf0ff"><circle cx="1390" cy="70" r="2"/><circle cx="1490" cy="190" r="2.4"/><circle cx="1550" cy="90" r="1.6"/><circle cx="1480" cy="330" r="1.6"/></g>
-<circle cx="1240" cy="230" r="190" fill="url(#cahaya)"/><circle cx="1240" cy="230" r="78" fill="#ffeccb"/><g fill="#f4d3a2"><circle cx="1214" cy="206" r="15"/><circle cx="1262" cy="250" r="21"/><circle cx="1258" cy="190" r="8"/><circle cx="1206" cy="258" r="9"/></g>
+<g class="bt" fill="#eaf0ff"><circle cx="1390" cy="70" r="2"/><circle cx="1490" cy="190" r="2.4"/><circle cx="1550" cy="90" r="1.6"/><circle cx="1480" cy="330" r="1.6"/></g>
+<circle class="bl" cx="1240" cy="230" r="190" fill="url(#cahaya)"/><circle cx="1240" cy="230" r="78" fill="#ffeccb"/><g fill="#f4d3a2"><circle cx="1214" cy="206" r="15"/><circle cx="1262" cy="250" r="21"/><circle cx="1258" cy="190" r="8"/><circle cx="1206" cy="258" r="9"/></g>
 <path d="M0 620 L120 540 L210 580 L350 450 L460 540 L560 500 L700 600 L860 520 L980 590 L1120 470 L1250 560 L1400 480 L1600 600 V780 H0Z" fill="url(#g1)"/>
 <path d="M350 450 L380 520 L350 560 L410 620 L460 540Z M1120 470 L1150 540 L1120 590 L1190 640 L1250 560Z" fill="#8290c4" opacity=".55"/>
 <path d="M0 660 Q130 590 270 640 T540 650 Q680 600 820 660 T1100 650 Q1260 580 1400 640 T1600 640 V800 H0Z" fill="url(#g2)"/>
 <path d="M0 720 Q180 660 340 710 T660 735 Q800 748 940 735 T1240 712 Q1420 670 1600 706 V820 H0Z" fill="url(#g3)"/>
 <rect y="742" width="1600" height="258" fill="url(#sungai)"/>
-<g stroke="#ffe0b0" stroke-linecap="round" stroke-width="4" opacity=".65"><path d="M430 762H560M620 776H700M500 792H590M740 760H850M770 800H880M590 816H650M880 778H930"/></g>
-<g stroke="#dfe6ff" stroke-linecap="round" stroke-width="3" opacity=".35"><path d="M120 800H260M300 830H380M60 850H170M930 840H1050M660 850H760M430 850H520"/></g>
+<g class="a1" stroke="#ffe0b0" stroke-linecap="round" stroke-width="4" opacity=".65"><path d="M430 762H560M620 776H700M500 792H590M740 760H850M770 800H880M590 816H650M880 778H930"/></g>
+<g class="a2" stroke="#dfe6ff" stroke-linecap="round" stroke-width="3" opacity=".35"><path d="M120 800H260M300 830H380M60 850H170M930 840H1050M660 850H760M430 850H520"/></g>
 <path d="M0 742 Q160 726 300 748 Q390 760 330 782 Q200 806 0 800Z" fill="#14225a"/>
 <use xlink:href="#pohon" x="60" y="750"/><use xlink:href="#pohon" x="150" y="746"/><use xlink:href="#palem" x="236" y="752"/>
 <path d="M960 812 Q1040 752 1200 750 T1600 730 V1000 H1160 Q980 900 960 812Z" fill="#121f52"/>
 <use xlink:href="#pohon" x="1020" y="776"/><use xlink:href="#palem" x="1556" y="770"/><use xlink:href="#pohon" x="1500" y="750"/>
-<ellipse cx="1270" cy="690" rx="250" ry="80" fill="url(#cahaya)" opacity=".55"/>
+<ellipse class="lp" cx="1270" cy="690" rx="250" ry="80" fill="url(#cahaya)" opacity=".55"/>
 <g stroke="#0c1540" stroke-width="10"><path d="M1090 700V790M1150 700V800M1210 700V806M1270 700V808M1330 700V808M1390 700V804M1450 700V796"/></g>
 <rect x="1072" y="692" width="396" height="14" rx="3" fill="#0c1540"/>
 <rect x="1084" y="626" width="372" height="68" fill="#1c2c66"/>

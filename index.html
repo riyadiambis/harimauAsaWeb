@@ -25,6 +25,8 @@ button:active,a:active{transform:scale(.97)}button,a{transition:transform .25s c
 @media (prefers-reduced-motion:reduce){.masuk{animation:none}button,a{transition:none}button:active,a:active{transform:none}}
 .demo{position:relative;z-index:9;background:#ffc061;color:#0d1840;text-align:center;font-size:15px;font-weight:700;line-height:34px;height:34px;overflow:hidden;white-space:nowrap}
 .demo a{color:#0d1840}
+@media (hover:hover){a:hover img{transform:scale(1.03)}a img{transition:transform .5s cubic-bezier(.2,.8,.3,1)}}
+@media (prefers-reduced-motion:reduce){a img,a:hover img{transition:none;transform:none}}
 </style>
 </head>
 <body>
