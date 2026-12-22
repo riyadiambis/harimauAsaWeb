@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Http\Middleware\PastikanSandiSudahDiganti;
+use App\Support\AvatarInisial;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -12,8 +13,8 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -40,10 +41,16 @@ class AdminPanelProvider extends PanelProvider
             // Tamu yang membuka /admin diarahkan ke /masuk oleh
             // redirectGuestsTo() di bootstrap/app.php.
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#f2913d'),
             ])
+            ->brandName('Harimau Asa')
+            ->sidebarWidth('17rem')
+            ->maxContentWidth(Width::Full)
+            ->favicon(asset('gambar/logo.png'))
+            ->defaultAvatarProvider(AvatarInisial::class)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
+            ->navigationGroups(['Kas', 'Latihan', 'Struktur', 'Wilayah & ranting', 'Sistem'])
             ->pages([
                 Dashboard::class,
             ])
@@ -54,9 +61,6 @@ class AdminPanelProvider extends PanelProvider
             // bawah dan menjadi pintu keluar kedua lewat POST /admin/logout.
             // getLogoutUrl() dipatok ke rute auth.logout panel dan tidak punya
             // hook konfigurasi, jadi mencabut widgetnya yang paling bersih.
-            ->widgets([
-                FilamentInfoWidget::class,
-            ])
             // Tombol keluar di panel memakai /keluar milik aplikasi, bukan
             // POST /admin/logout bawaan Filament. Keduanya sama-sama mengakhiri
             // sesi hari ini, tapi jalur Filament memanggil controller-nya
@@ -66,18 +70,18 @@ class AdminPanelProvider extends PanelProvider
             //
             // Closure-nya menerima Action bawaan dan hanya menukar URL-nya,
             // jadi label, ikon, dan ->postToUrl() Filament tetap terpakai.
-            // design-tokens: JetBrains Mono khusus angka, kode unik, NIA, dan
-            // no warga. Filament merender ->fontFamily(FontFamily::Mono) sebagai
-            // .fi-font-mono yang membaca var(--mono-font-family), jadi cukup
-            // mengarahkan variabel itu.
-            //
-            // Berkas fontnya di-host sendiri lewat plugin Vite (vite.config.js) —
-            // mini PC ini tidak selalu punya jalur keluar, jadi jangan
-            // bergantung pada CDN. @fonts menangani dev maupun hasil build.
+            // Kolom angka memakai ->fontFamily(FontFamily::Mono), yang membaca
+            // var(--mono-font-family). Sejak desain baru aplikasi ini tidak lagi
+            // memuat font mono, jadi variabelnya diarahkan ke font isi yang
+            // berkasnya memang ada. Tanpa ini angkanya jatuh ke font bawaan browser.
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): string => Blade::render('@fonts')
-                    ."<style>:root{--mono-font-family:'JetBrains Mono';}</style>",
+                    .'<style>:root{'
+                    ."--mono-font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;"
+                    // Teks panel bawaannya 14px dan 12px, terlalu kecil untuk dibaca.
+                    .'--text-sm:1rem;--text-xs:.9375rem}'
+                    .'.fi-font-mono{font-variant-numeric:tabular-nums}</style>',
             )
             ->userMenuItems([
                 'logout' => fn (Action $action): Action => $action->url(route('keluar')),

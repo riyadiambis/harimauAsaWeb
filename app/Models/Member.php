@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\KasException;
 use App\Models\Concerns\MencatatAudit;
 use App\Support\PenomoranNia;
 use Database\Factories\MemberFactory;
@@ -92,12 +93,12 @@ class Member extends Model
      * Nama tampilan tiap tingkatan.
      */
     public const LABEL_TINGKATAN = [
-        'hitam_polos' => 'Hitam / Polos',
+        'hitam_polos' => 'Hitam polos',
         'kuning' => 'Kuning',
         'oren' => 'Oren',
-        'merah_warga_1' => 'Merah — Warga Tingkat 1',
-        'merah_warga_2' => 'Merah — Warga Tingkat 2',
-        'putih_warga_3' => 'Putih — Warga Tingkat 3',
+        'merah_warga_1' => 'Merah (Warga 1)',
+        'merah_warga_2' => 'Merah (Warga 2)',
+        'putih_warga_3' => 'Putih (Warga 3)',
     ];
 
     /**
@@ -119,6 +120,7 @@ class Member extends Model
         'aktif' => 'Aktif',
         'non_aktif' => 'Non-aktif',
         'alumni' => 'Alumni',
+        'ditolak' => 'Ditolak',
     ];
 
     /**
@@ -146,7 +148,9 @@ class Member extends Model
     protected static function booted(): void
     {
         static::saving(function (self $member): void {
-            if ($member->nia !== null || $member->status === 'pending') {
+            // B-18: yang ditolak ikut keluar dari `pending`, tapi tidak pernah
+            // disetujui, jadi tidak boleh mendapat nomor.
+            if ($member->nia !== null || in_array($member->status, ['pending', 'ditolak'], true)) {
                 return;
             }
 
@@ -188,6 +192,20 @@ class Member extends Model
             $member->no_warga = null;
             $member->tanggal_naik_warga = null;
         });
+    }
+
+    /**
+     * B-18: menolak pendaftar. Alasannya wajib dan disimpan di audit log, yang
+     * barisnya tidak pernah diubah.
+     */
+    public function tolak(string $alasan): void
+    {
+        if (trim($alasan) === '') {
+            throw KasException::alasanKosong();
+        }
+
+        $this->status = 'ditolak';
+        $this->denganAlasan(trim($alasan))->save();
     }
 
     /**

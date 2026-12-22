@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\KategoriMateri;
+use App\Models\User;
+
+/**
+ * Materi jurus dikelola Guru Besar, Sekben Umum, dan Admin (ROADMAP fitur 13).
+ * Editor tidak.
+ */
+class KategoriMateriPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $this->kelola($user);
+    }
+
+    public function view(User $user, KategoriMateri $kategori): bool
+    {
+        return $this->kelola($user);
+    }
+
+    public function create(User $user): bool
+    {
+        return $this->kelola($user);
+    }
+
+    public function update(User $user, KategoriMateri $kategori): bool
+    {
+        return $this->kelola($user);
+    }
+
+    public function delete(User $user, KategoriMateri $kategori): bool
+    {
+        return $this->kelola($user);
+    }
+
+    private function kelola(User $user): bool
+    {
+        return $user->is_guru_besar || $user->is_sekben || $user->is_admin;
+    }
+}

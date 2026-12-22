@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\KasException;
 use App\Exceptions\NominalTagihanException;
 use App\Models\Concerns\MencatatAudit;
 use Database\Factories\InvoiceFactory;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 // nominal_tagihan sengaja TIDAK fillable, dan mutatornya menolak pengisian
 // langsung — C-10. Satu-satunya jalur sahnya segarkanNominal().
@@ -123,6 +125,68 @@ class Invoice extends Model
         );
     }
 
+    /**
+     * BR-5: kode bayarnya masih berlaku, jadi nominalnya sedang dibekukan.
+     */
+    public function kodeAktif(): bool
+    {
+        return $this->nominal_bayar !== null
+            && $this->kode_expired_at !== null
+            && $this->kode_expired_at->isFuture();
+    }
+
+    /** Melepas kode dan nominal transfernya supaya bisa dipakai orang lain. */
+    public function lepasKode(): void
+    {
+        $this->forceFill(['kode_unik' => null, 'kode_expired_at' => null, 'nominal_bayar' => null])->save();
+    }
+
+    /** Untuk apa tagihan ini, dalam kata yang dibaca pengurus. */
+    public function labelUntuk(): string
+    {
+        return $this->period?->label() ?? 'kumpulan';
+    }
+
+    /** Denda yang masih dihitung di tagihan ini. */
+    public function totalDenda(): int
+    {
+        return (int) $this->items->where('tipe', 'denda')->where('dihapuskan', false)->sum('nominal');
+    }
+
+    /**
+     * Membebaskan semua denda di tagihan ini, dengan alasan yang tercatat.
+     *
+     * Barisnya ditandai, bukan dihapus: denda yang sudah dibebaskan tidak boleh
+     * lahir lagi saat job berikutnya menghitung kekurangannya (BR-25).
+     */
+    public function bebaskanDenda(string $alasan): int
+    {
+        if (trim($alasan) === '') {
+            throw KasException::alasanKosong();
+        }
+
+        if (in_array($this->status, ['lunas', 'dibatalkan'], true)) {
+            throw KasException::tagihanSudahDiputus($this->labelStatus());
+        }
+
+        return DB::transaction(function () use ($alasan): int {
+            $denda = $this->items()->where('tipe', 'denda')->where('dihapuskan', false)->lockForUpdate()->get();
+
+            if ($denda->isEmpty()) {
+                throw KasException::tidakAdaDenda();
+            }
+
+            foreach ($denda as $item) {
+                $item->fill(['dihapuskan' => true, 'alasan_penghapusan' => trim($alasan)]);
+                $item->denganAlasan(trim($alasan))->save();
+            }
+
+            $this->refresh();
+
+            return (int) $denda->sum('nominal');
+        });
+    }
+
     public function labelStatus(): string
     {
         return self::LABEL_STATUS[$this->status] ?? $this->status;
@@ -137,7 +201,7 @@ class Invoice extends Model
      * @var array<string, string>
      */
     public const LABEL_STATUS = [
-        'pending' => 'Pending',
+        'pending' => 'Belum dibayar',
         'menunggu_verifikasi' => 'Menunggu verifikasi',
         'lunas' => 'Lunas',
         'dibatalkan' => 'Dibatalkan',
@@ -157,6 +221,14 @@ class Invoice extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(Period::class);
+    }
+
+    /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 
     /**

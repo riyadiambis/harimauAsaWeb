@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MencatatAudit;
 use Database\Factories\InvoiceItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +25,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class InvoiceItem extends Model
 {
     /** @use HasFactory<InvoiceItemFactory> */
-    use HasFactory;
+    use HasFactory, MencatatAudit;
+
+    /**
+     * BR-17: pemutihan denda. Kelahiran item tidak dicatat di sini karena
+     * nominal tagihannya sudah tercatat di Invoice.
+     *
+     * @return array<int, string>
+     */
+    public function kolomDiaudit(): array
+    {
+        return ['dihapuskan', 'alasan_penghapusan'];
+    }
 
     /**
      * @return array<string, string>

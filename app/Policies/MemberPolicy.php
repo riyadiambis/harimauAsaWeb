@@ -88,4 +88,13 @@ class MemberPolicy
     {
         return $this->ubahStatus($user) && $member->status === 'pending';
     }
+
+    /**
+     * B-18: menolak pendaftar. Orang yang sama dengan yang berhak menyetujui,
+     * dan sama-sama hanya selama masih pending.
+     */
+    public function tolak(User $user, Member $member): bool
+    {
+        return $this->setujui($user, $member);
+    }
 }

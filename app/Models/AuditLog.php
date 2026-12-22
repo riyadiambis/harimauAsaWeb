@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-#[Fillable(['actor_id', 'aksi', 'subject_type', 'subject_id', 'before', 'after', 'ip'])]
+#[Fillable(['actor_id', 'aksi', 'subject_type', 'subject_id', 'before', 'after', 'alasan', 'ip'])]
 class AuditLog extends Model
 {
     /**
@@ -24,6 +24,27 @@ class AuditLog extends Model
             'before' => 'array',
             'after' => 'array',
         ];
+    }
+
+    /**
+     * Mencatat peristiwa yang tidak lahir dari satu perubahan baris, misalnya
+     * perubahan pengaturan sistem atau pencocokan saldo.
+     *
+     * @param  array<string, mixed>|null  $sebelum
+     * @param  array<string, mixed>|null  $sesudah
+     */
+    public static function catat(string $aksi, string $subjek, int $subjekId, ?array $sebelum, ?array $sesudah, ?string $alasan = null): self
+    {
+        return self::create([
+            'actor_id' => auth()->id(),
+            'aksi' => $aksi,
+            'subject_type' => $subjek,
+            'subject_id' => $subjekId,
+            'before' => $sebelum,
+            'after' => $sesudah,
+            'alasan' => $alasan,
+            'ip' => app()->runningInConsole() ? null : request()->ip(),
+        ]);
     }
 
     /**

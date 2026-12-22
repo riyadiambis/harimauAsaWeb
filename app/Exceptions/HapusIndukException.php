@@ -37,6 +37,14 @@ class HapusIndukException extends RuntimeException
         );
     }
 
+    public static function kategoriMasihPunyaMateri(string $nama, int $jumlah): self
+    {
+        return new self(
+            "Kategori \"{$nama}\" masih punya {$jumlah} materi, termasuk yang sudah dihapus dari daftar. "
+            .'Pindahkan materinya ke kategori lain lebih dulu.'
+        );
+    }
+
     public static function wilayahMasihPunyaRanting(string $nama, int $jumlah): self
     {
         return new self(

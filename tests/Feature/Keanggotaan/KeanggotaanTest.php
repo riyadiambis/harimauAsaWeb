@@ -54,7 +54,7 @@ class KeanggotaanTest extends TestCase
     {
         $member = Member::factory()->create(['tingkatan' => 'merah_warga_1']);
 
-        $this->assertSame('Merah — Warga Tingkat 1', $member->labelTingkatan());
+        $this->assertSame('Merah (Warga 1)', $member->labelTingkatan());
     }
 
     /** B-1: nia baru ada setelah disetujui. */

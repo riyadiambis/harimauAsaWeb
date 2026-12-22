@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\CekUsernameController;
 use App\Http\Controllers\Auth\DaftarController;
 use App\Http\Controllers\Auth\GantiSandiController;
 use App\Http\Controllers\Auth\MasukController;
+use App\Http\Controllers\BuktiBayarController;
 use Illuminate\Support\Facades\Route;
 
 // Beranda PUBLIK. Tidak ada middleware auth di sini, dan jangan ditambahkan.
@@ -45,6 +46,9 @@ Route::middleware(['auth', 'sandi.diganti'])->group(function () {
     Route::put('/ganti-sandi', [GantiSandiController::class, 'update'])->name('ganti-sandi.update');
 
     Route::post('/keluar', [MasukController::class, 'destroy'])->name('keluar');
+
+    // Bukti transfer di disk privat. Yang boleh membukanya diputuskan PaymentPolicy.
+    Route::get('/kas/bukti/{payment}', BuktiBayarController::class)->name('kas.bukti');
 });
 
 // Menimpa POST /admin/logout milik Filament dengan jalur keluar aplikasi.

@@ -8,6 +8,7 @@ use App\Support\SandiSementara;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -23,19 +24,20 @@ class AnggotaTable
      * Pilihan status untuk aksi "Ubah status" (B-5).
      *
      * `pending` sengaja TIDAK ada di sini. Status itu hanya bisa ditinggalkan
-     * lewat aksi "Setujui pendaftar", dan tidak ada jalan kembali ke sana —
-     * spek tidak punya jalur menolak pendaftar, jadi tidak dikarang di sini.
+     * lewat aksi "Setujui" atau "Tolak pendaftar", dan tidak ada jalan kembali
+     * ke sana. `ditolak` juga tidak ada: ia hanya untuk pendaftar (B-18).
      *
      * @return array<string, string>
      */
     private static function pilihanStatus(): array
     {
-        return array_diff_key(Member::LABEL_STATUS, ['pending' => null]);
+        return array_diff_key(Member::LABEL_STATUS, ['pending' => null, 'ditolak' => null]);
     }
 
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             // Skenario uji 2: urutan bawaan memakai tingkatan_urutan, BUKAN enum
             // `tingkatan`. Kolom itu ada persis untuk ini — mengurutkan enum di
             // MySQL mengikuti urutan deklarasi, yang tidak dijamin sama dengan
@@ -95,7 +97,7 @@ class AnggotaTable
                     ->color(fn (string $state): string => match ($state) {
                         'aktif' => 'success',
                         'pending' => 'warning',
-                        'non_aktif' => 'danger',
+                        'non_aktif', 'ditolak' => 'danger',
                         'alumni' => 'gray',
                         default => 'gray',
                     })
@@ -143,7 +145,7 @@ class AnggotaTable
             // per baris, sehingga baris pending ikut menawarkan "Status"
             // dan baris warga kehilangan "No. warga".
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()->iconButton()->tooltip('Lihat rincian'),
 
                 // --- B-5: menyetujui pendaftar ---------------------------
                 //
@@ -179,13 +181,33 @@ class AnggotaTable
                             ->send();
                     }),
 
+                // --- B-18: menolak pendaftar -----------------------------
+                Action::make('tolak')
+                    ->label('Tolak')
+                    ->icon(Heroicon::OutlinedXCircle)
+                    ->iconButton()
+                    ->tooltip('Tolak pendaftar')
+                    ->color('danger')
+                    ->visible(fn (Member $record): bool => auth()->user()?->can('tolak', $record) ?? false)
+                    ->modalHeading(fn (Member $record): string => 'Tolak '.$record->user->nama.'?')
+                    ->modalDescription('NIA tidak terbit dan akunnya tidak bisa masuk. Alasannya tersimpan di riwayat perubahan.')
+                    ->modalSubmitActionLabel('Tolak')
+                    ->schema([
+                        Textarea::make('alasan')->label('Alasan')->required()->maxLength(500)->rows(3),
+                    ])
+                    ->action(function (Member $record, array $data): void {
+                        $record->tolak($data['alasan']);
+
+                        Notification::make()->success()->title('Pendaftar ditolak')->body($record->user->nama.' tidak bisa masuk.')->send();
+                    }),
+
                 // --- B-5: mengubah status ------------------------------------
                 Action::make('ubahStatus')
                     ->label('Status')
                     ->icon(Heroicon::OutlinedArrowPath)
                     ->iconButton()
                     ->tooltip('Ubah status keanggotaan')
-                    ->visible(fn (Member $record): bool => $record->status !== 'pending'
+                    ->visible(fn (Member $record): bool => ! in_array($record->status, ['pending', 'ditolak'], true)
                         && (auth()->user()?->can('ubahStatus', Member::class) ?? false))
                     ->modalHeading('Ubah status keanggotaan')
                     ->modalSubmitActionLabel('Simpan')

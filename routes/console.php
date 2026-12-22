@@ -8,9 +8,20 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Fitur 03 — penerbitan tagihan kas bulanan.
-// Tanggal 1, 00:05 WITA. Zona waktu eksplisit supaya tidak bergantung pada
-// nilai bawaan konfigurasi (C-14).
+// Semua jadwal menyebut zona waktunya sendiri supaya tidak bergantung pada nilai
+// bawaan konfigurasi (C-14), dan semuanya aman dijalankan berulang (BR-4).
+
+// BR-27: setiap hari, bukan hanya tanggal 1. Kalau server mati tanggal 1,
+// tagihannya terbit sendiri begitu server menyala lagi.
 Schedule::command('kas:terbitkan-tagihan')
-    ->monthlyOn(1, '00:05')
+    ->dailyAt('00:05')
+    ->timezone('Asia/Makassar');
+
+// BR-25: sesudah penerbitan, supaya tagihan yang baru ditambal ikut dihitung.
+Schedule::command('kas:terapkan-denda')
+    ->dailyAt('00:10')
+    ->timezone('Asia/Makassar');
+
+Schedule::command('kas:lepas-kode')
+    ->everyTenMinutes()
     ->timezone('Asia/Makassar');

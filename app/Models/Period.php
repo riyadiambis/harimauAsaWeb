@@ -20,6 +20,8 @@ use RuntimeException;
     'bulan',
     'tahun',
     'nominal_dasar',
+    'tingkat_wajib',
+    'kena_denda',
     'tanggal_buka',
     'tanggal_tutup',
     'status',
@@ -57,6 +59,8 @@ class Period extends Model
             'bulan' => 'integer',
             'tahun' => 'integer',
             'nominal_dasar' => 'integer',
+            'tingkat_wajib' => 'array',
+            'kena_denda' => 'boolean',
             'tanggal_buka' => 'date',
             'tanggal_tutup' => 'date',
         ];
@@ -64,6 +68,17 @@ class Period extends Model
 
     protected static function booted(): void
     {
+        // BR-30 dan BR-31: aturannya disalin saat periode lahir, dengan alasan
+        // yang sama seperti nominal_dasar (C-3). Pengaturan yang berubah bulan
+        // depan tidak boleh mengubah siapa yang ditagih atau didenda bulan ini.
+        static::creating(function (self $periode): void {
+            $periode->tingkat_wajib ??= Setting::nilai('tingkat_wajib_iuran');
+
+            if (! array_key_exists('kena_denda', $periode->getAttributes())) {
+                $periode->kena_denda = (bool) Setting::nilai('denda_aktif');
+            }
+        });
+
         // C-11: nominal_dasar hanya boleh berubah selama periode masih draft.
         //
         // Dipasang sebagai event model dan bukan hanya disembunyikan di panel:

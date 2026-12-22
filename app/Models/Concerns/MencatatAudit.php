@@ -16,6 +16,19 @@ use Illuminate\Database\Eloquent\Model;
  */
 trait MencatatAudit
 {
+    /**
+     * Alasan untuk perubahan berikutnya, sekali pakai (B-18). Diisi lewat
+     * denganAlasan() sebelum save(), lalu dikosongkan begitu tertulis.
+     */
+    private ?string $alasanAudit = null;
+
+    public function denganAlasan(?string $alasan): static
+    {
+        $this->alasanAudit = $alasan;
+
+        return $this;
+    }
+
     public static function bootMencatatAudit(): void
     {
         // Ketiga listener selalu didaftarkan, penyaringannya di dalam closure.
@@ -91,14 +104,8 @@ trait MencatatAudit
      */
     protected function tulisAudit(string $aksi, ?array $sebelum, ?array $sesudah): void
     {
-        AuditLog::create([
-            'actor_id' => auth()->id(),
-            'aksi' => $aksi,
-            'subject_type' => static::class,
-            'subject_id' => $this->getKey(),
-            'before' => $sebelum,
-            'after' => $sesudah,
-            'ip' => app()->runningInConsole() ? null : request()->ip(),
-        ]);
+        AuditLog::catat($aksi, static::class, (int) $this->getKey(), $sebelum, $sesudah, $this->alasanAudit);
+
+        $this->alasanAudit = null;
     }
 }

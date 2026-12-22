@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
- * Panel /admin/tagihan: BACA SAJA di fitur 03.
+ * Panel /admin/tagihan.
  *
  * Hak bacanya Guru Besar dan Sekben — keputusan sadar pemilik produk, bukan
  * turunan C-12. Sengaja BERBEDA dari periode kas yang hanya Sekben, dan tes ini
@@ -99,11 +99,11 @@ class TagihanPanelTest extends TestCase
         $this->assertFalse($guruBesar->can('viewAny', Period::class));
     }
 
-    // --- Baca saja: tidak ada satu pun aksi ----------------------------------
+    // --- Tidak ada jalur membuat, menyunting bebas, atau menghapus -----------
 
     #[TestWith(['is_sekben'])]
     #[TestWith(['is_guru_besar'])]
-    public function test_tidak_ada_aksi_apa_pun_di_fitur_ini(string $bendera): void
+    public function test_tagihan_tidak_bisa_dibuat_disunting_atau_dihapus(string $bendera): void
     {
         $pengguna = $this->penggunaDengan([$bendera]);
         $this->actingAs($pengguna);
@@ -116,7 +116,12 @@ class TagihanPanelTest extends TestCase
 
         $tabel = Livewire::test(ListTagihan::class)->instance()->getTable();
 
-        $this->assertSame([], $tabel->getRecordActions(), 'aksi baris');
+        // Aksi yang ada punya aturannya sendiri, diuji di PanelPengurusTest.
+        $this->assertSame(
+            ['catatPembayaran', 'bebaskanDenda'],
+            array_map(fn ($aksi): string => $aksi->getName(), array_values($tabel->getRecordActions())),
+            'aksi baris',
+        );
         $this->assertSame([], $tabel->getToolbarActions(), 'aksi toolbar');
     }
 
@@ -143,7 +148,7 @@ class TagihanPanelTest extends TestCase
             ->assertSuccessful()
             ->assertSee('September 2026')
             ->assertSee('5.000')
-            ->assertSee('Pending');
+            ->assertSee('Belum dibayar');
     }
 
     // --- Penyaring ------------------------------------------------------------

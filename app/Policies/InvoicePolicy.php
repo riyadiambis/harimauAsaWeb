@@ -40,9 +40,8 @@ class InvoicePolicy
     }
 
     /**
-     * Fitur 03 baca saja. Verifikasi pembayaran (fitur 06) dan pemutihan denda
-     * (fitur 04) yang akan membuka jalurnya, dengan aturannya sendiri — bukan
-     * dengan melonggarkan yang ini diam-diam.
+     * Tagihan tidak pernah disunting bebas. Pemutihan denda dan pencatatan
+     * pembayaran punya aturannya sendiri di bawah, tidak lewat pintu ini.
      */
     public function update(User $user, Invoice $invoice): bool
     {
@@ -56,6 +55,22 @@ class InvoicePolicy
     public function delete(User $user, Invoice $invoice): bool
     {
         return false;
+    }
+
+    /**
+     * Fitur 04: membebaskan denda. Sekben saja, sejalan dengan C-12.
+     */
+    public function bebaskanDenda(User $user, Invoice $invoice): bool
+    {
+        return $user->is_sekben && ! in_array($invoice->status, ['lunas', 'dibatalkan'], true);
+    }
+
+    /**
+     * Fitur 06: mencatat pembayaran yang tidak lewat halaman anggota.
+     */
+    public function catatPembayaran(User $user, Invoice $invoice): bool
+    {
+        return $user->is_sekben && $invoice->status === 'pending';
     }
 
     private function baca(User $user): bool

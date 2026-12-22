@@ -83,7 +83,7 @@ class TerbitkanTagihan extends Command
         }
 
         // 2. Kumpulkan Warga aktif yang memenuhi C-4 dan C-5.
-        $wargaIds = $this->kumpulkanWargaLayak($bulan, $tahun);
+        $wargaIds = $this->kumpulkanWargaLayak($periode);
 
         // 3. Cari yang belum punya tagihan di periode ini (C-7).
         $sudahPunya = Invoice::where('period_id', $periode->id)->pluck('user_id');
@@ -196,11 +196,24 @@ class TerbitkanTagihan extends Command
      * berikutnya. Yang tanggal_naik_warga-nya null belum pernah naik, jadi
      * belum punya titik mulai penagihan.
      *
+     * BR-30: kalau pengurus memutuskan `anggota` ikut membayar, titik mulai
+     * mereka adalah bulan sesudah bergabung. Naik jadi Warga tidak memberi
+     * bulan bebas, karena sebelumnya pun ia sudah wajib iuran.
+     *
      * @return Collection<int, int>
      */
-    private function kumpulkanWargaLayak(int $bulan, int $tahun): Collection
+    private function kumpulkanWargaLayak(Period $periode): Collection
     {
-        $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfDay();
+        $awalBulan = Carbon::create($periode->tahun, $periode->bulan, 1)->startOfDay();
+        $wajib = $periode->tingkat_wajib ?? ['warga'];
+
+        if (in_array('anggota', $wajib, true)) {
+            return Member::query()
+                ->whereIn('tingkat_keanggotaan', $wajib)
+                ->where('status', 'aktif')
+                ->where('tanggal_gabung', '<', $awalBulan)
+                ->pluck('user_id');
+        }
 
         return Member::query()
             ->where('tingkat_keanggotaan', 'warga')

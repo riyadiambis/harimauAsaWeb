@@ -181,7 +181,7 @@ class AnggotaTest extends TestCase
         $anggota = Member::factory()->create(['tingkatan' => 'merah_warga_1']);
 
         Livewire::test(ListAnggota::class)
-            ->assertTableColumnFormattedStateSet('tingkatan', 'Merah — Warga Tingkat 1', $anggota);
+            ->assertTableColumnFormattedStateSet('tingkatan', 'Merah (Warga 1)', $anggota);
     }
 
     public function test_label_status_dan_tingkat_terbaca(): void

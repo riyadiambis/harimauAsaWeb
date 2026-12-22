@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 /**
  * C-3: dibaca hanya saat periode dibuat, untuk disalin ke
@@ -28,6 +29,94 @@ class Setting extends Model
     protected function casts(): array
     {
         return ['value' => 'json'];
+    }
+
+    /**
+     * Isi awal tiap pengaturan, dipakai selama barisnya belum ada di database.
+     *
+     * Denda sengaja MATI (BR-31): ia belum disahkan musyawarah pengurus.
+     *
+     * @var array<string, mixed>
+     */
+    public const BAWAAN = [
+        'nominal_iuran' => 5000,
+        'tanggal_buka' => 1,
+        'tanggal_tutup' => 5,
+        'tingkat_wajib_iuran' => ['warga'],
+        'denda_aktif' => false,
+        'denda_nominal' => 1000,
+        'denda_batas' => 3,
+        'kode_berlaku_jam' => 3,
+        'kontak_pengurus' => null,
+        'nama_kantong' => null,
+        'nomor_kantong' => null,
+        'qris_path' => null,
+    ];
+
+    /**
+     * Nama tampilan, dipakai formulir pengaturan dan riwayat perubahan.
+     *
+     * @var array<string, string>
+     */
+    public const LABEL = [
+        'nominal_iuran' => 'Iuran per bulan',
+        'tanggal_buka' => 'Tanggal mulai bayar',
+        'tanggal_tutup' => 'Tanggal terakhir bebas denda',
+        'tingkat_wajib_iuran' => 'Yang wajib iuran',
+        'denda_aktif' => 'Denda menyala',
+        'denda_nominal' => 'Denda per bulan telat',
+        'denda_batas' => 'Paling banyak denda per tagihan',
+        'kode_berlaku_jam' => 'Masa berlaku kode bayar (jam)',
+        'kontak_pengurus' => 'WhatsApp pengurus',
+        'nama_kantong' => 'Nama pemilik kantong',
+        'nomor_kantong' => 'Nomor kantong',
+        'qris_path' => 'Gambar QRIS',
+    ];
+
+    /** Nilai pengaturan, atau isi awalnya kalau belum pernah disimpan. */
+    public static function nilai(string $kunci): mixed
+    {
+        return static::ambil($kunci, self::BAWAAN[$kunci] ?? null);
+    }
+
+    /**
+     * Menyimpan beberapa pengaturan sekaligus. Hanya yang benar-benar berubah
+     * yang ditulis, dan perubahannya masuk riwayat (BR-17).
+     *
+     * @param  array<string, mixed>  $baru
+     */
+    public static function simpan(array $baru): int
+    {
+        $sebelum = [];
+        $sesudah = [];
+
+        foreach (array_intersect_key($baru, self::BAWAAN) as $kunci => $nilai) {
+            $lama = self::nilai($kunci);
+
+            if ($lama === $nilai) {
+                continue;
+            }
+
+            $sebelum[$kunci] = $lama;
+            $sesudah[$kunci] = $nilai;
+        }
+
+        if ($sesudah === []) {
+            return 0;
+        }
+
+        DB::transaction(function () use ($sebelum, $sesudah): void {
+            foreach ($sesudah as $kunci => $nilai) {
+                // Kolom `value` tidak boleh null, jadi "kosong" berarti tanpa baris.
+                $nilai === null
+                    ? static::where('setting_key', $kunci)->delete()
+                    : static::updateOrCreate(['setting_key' => $kunci], ['value' => $nilai]);
+            }
+
+            AuditLog::catat('pengaturan', self::class, 0, $sebelum, $sesudah);
+        });
+
+        return count($sesudah);
     }
 
     public static function ambil(string $kunci, mixed $bawaan = null): mixed

@@ -2,31 +2,39 @@
 
 namespace App\Filament\Resources\Tagihan\Tables;
 
+use App\Filament\Resources\Verifikasi\VerifikasiResource;
 use App\Models\Invoice;
 use App\Models\Period;
 use App\Models\Ranting;
+use App\Rules\GambarAsli;
+use App\Support\Kas\Pembayaran;
+use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Enums\FontFamily;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 
 /**
- * Fitur 03: BACA SAJA. Tidak ada satu pun aksi di sini.
- *
- * Verifikasi pembayaran menyusul di fitur 06 dan pemutihan denda di fitur 04,
- * masing-masing dengan aturannya sendiri. Jangan menambahkan aksi ke tabel ini
- * lebih dulu hanya karena tempatnya kelihatan pas.
+ * Daftar tagihan. Guru Besar hanya membaca; aksinya muncul untuk Sekben saja,
+ * lewat InvoicePolicy::bebaskanDenda() dan catatPembayaran().
  */
 class TagihanTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->defaultSort('created_at', 'desc')
             // Nama, periode, dan ranting dibaca dari relasi; tanpa ini tiap baris
             // memicu query sendiri.
-            ->modifyQueryUsing(fn ($query) => $query->with(['user', 'period']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['user', 'period', 'items']))
             ->columns([
                 TextColumn::make('user.nama')
                     ->label('Nama')
@@ -51,6 +59,13 @@ class TagihanTable
                     ->money('IDR', locale: 'id', decimalPlaces: 0)
                     ->sortable(),
 
+                TextColumn::make('denda')
+                    ->label('Denda')
+                    ->fontFamily(FontFamily::Mono)
+                    ->getStateUsing(fn (Invoice $record): ?int => $record->totalDenda() ?: null)
+                    ->money('IDR', locale: 'id', decimalPlaces: 0)
+                    ->placeholder('Tidak ada'),
+
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -66,6 +81,9 @@ class TagihanTable
 
                 TextColumn::make('created_at')
                     ->label('Tanggal terbit')
+                    // Kolom periode sudah menjawabnya; disembunyikan supaya tombol
+                    // aksinya muat.
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->fontFamily(FontFamily::Mono)
                     ->date('Y-m-d')
                     ->sortable(),
@@ -100,7 +118,82 @@ class TagihanTable
                         ),
                     )),
             ])
-            ->recordActions([])
+            ->recordActions([
+                Action::make('catatPembayaran')
+                    ->label('Catat bayar')
+                    ->icon(Heroicon::OutlinedBanknotes)
+                    ->visible(fn (Invoice $record): bool => auth()->user()?->can('catatPembayaran', $record) ?? false)
+                    ->modalHeading(fn (Invoice $record): string => 'Catat pembayaran '.$record->user->nama)
+                    ->modalDescription(fn (Invoice $record): string => 'Tagihan '.$record->labelUntuk().' sebesar Rp'.number_format($record->nominal_tagihan, 0, ',', '.').'.')
+                    ->modalSubmitActionLabel('Simpan')
+                    ->schema([
+                        Select::make('metode')
+                            ->label('Cara bayar')
+                            ->options([
+                                'tunai' => 'Tunai, uangnya sudah kuterima',
+                                'transfer' => 'Transfer, buktinya dikirim lewat WhatsApp',
+                                'subsidi' => 'Ditanggung perguruan',
+                            ])
+                            ->required()
+                            ->native(false)
+                            ->live(),
+
+                        FileUpload::make('bukti')
+                            ->label('Gambar bukti transfer')
+                            ->helperText('Masuk ke antrean Verifikasi, belum langsung lunas. JPEG, PNG, atau WebP, maksimal 4 MB.')
+                            ->visible(fn (Get $get): bool => $get('metode') === 'transfer')
+                            ->required()
+                            ->image()
+                            ->disk('local')
+                            ->directory('bukti-bayar')
+                            ->visibility('private')
+                            ->maxSize(4096)
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->rules([new GambarAsli]),
+
+                        Textarea::make('catatan')
+                            ->label('Catatan')
+                            ->helperText('Misalnya kapan dan di mana uangnya diterima, atau kenapa ditanggung perguruan.')
+                            ->visible(fn (Get $get): bool => in_array($get('metode'), ['tunai', 'subsidi'], true))
+                            ->required()
+                            ->maxLength(500)
+                            ->rows(2),
+                    ])
+                    ->action(function (Invoice $record, array $data): void {
+                        $transfer = $data['metode'] === 'transfer';
+
+                        VerifikasiResource::jalankan(
+                            fn () => $transfer
+                                ? app(Pembayaran::class)->ajukanTransfer(
+                                    $record,
+                                    $data['bukti'],
+                                    hash('sha256', (string) Storage::disk('local')->get($data['bukti'])),
+                                    auth()->user(),
+                                )
+                                : app(Pembayaran::class)->catatLangsung($record, $data['metode'], $data['catatan'], auth()->user()),
+                            $transfer ? 'Bukti masuk antrean' : 'Pembayaran dicatat',
+                            $transfer ? 'Buka menu Verifikasi untuk memeriksanya.' : $record->user->nama.' lunas untuk '.$record->labelUntuk().'.',
+                        );
+                    }),
+
+                Action::make('bebaskanDenda')
+                    ->label('Hapus denda')
+                    ->icon(Heroicon::OutlinedReceiptPercent)
+                    ->color('gray')
+                    ->visible(fn (Invoice $record): bool => $record->totalDenda() > 0
+                        && (auth()->user()?->can('bebaskanDenda', $record) ?? false))
+                    ->modalHeading(fn (Invoice $record): string => 'Bebaskan denda '.$record->user->nama.'?')
+                    ->modalDescription(fn (Invoice $record): string => 'Denda Rp'.number_format($record->totalDenda(), 0, ',', '.').' dicoret dari tagihan '.$record->labelUntuk().'. Iurannya tetap harus dibayar.')
+                    ->modalSubmitActionLabel('Bebaskan')
+                    ->schema([
+                        Textarea::make('alasan')->label('Alasan')->required()->maxLength(250)->rows(2),
+                    ])
+                    ->action(fn (Invoice $record, array $data) => VerifikasiResource::jalankan(
+                        fn () => $record->bebaskanDenda($data['alasan']),
+                        'Denda dibebaskan',
+                        'Alasannya tersimpan di riwayat perubahan.',
+                    )),
+            ])
             ->toolbarActions([])
             ->emptyStateHeading('Belum ada tagihan')
             ->emptyStateDescription('Tagihan terbit sendiri tanggal 1 tiap bulan untuk Warga aktif.');

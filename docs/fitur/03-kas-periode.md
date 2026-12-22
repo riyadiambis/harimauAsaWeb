@@ -1,6 +1,6 @@
 # 03 — Periode kas & penerbitan tagihan
 
-**Status:** dikerjakan · **Butuh:** 02-anggota-struktur · **Berikutnya:** 04-kas-denda
+**Status:** selesai · **Butuh:** 02-anggota-struktur · **Berikutnya:** 04-kas-denda
 
 Dokumen mandiri. Tempel file ini saja untuk mengerjakan fitur ini.
 
@@ -130,7 +130,7 @@ Nilai denda, batas denda, dan panjang jendela kode unik ditambahkan di fitur 04 
 ## Job terjadwal
 
 ```
-kas:terbitkan-tagihan     Tanggal 1, 00:05 WITA
+kas:terbitkan-tagihan     Setiap hari, 00:05 WITA (BR-27)
 ```
 
 Yang dikerjakan, berurutan:
@@ -173,9 +173,9 @@ Semua seeder aman dijalankan ulang tanpa `migrate:fresh`, dan tidak meninggalkan
 - [x] `nominal_tagihan` dihitung ulang dari item, tidak pernah diisi langsung (C-10)
 - [x] Perintah `kas:terbitkan-tagihan` berfungsi dan idempoten
 - [x] Jadwal terdaftar dengan zona waktu eksplisit
-- [ ] Policy sesuai C-12
+- [x] Policy sesuai C-12
 - [x] Audit log sesuai C-15
-- [ ] Panel periode dan daftar tagihan
+- [x] Panel periode dan daftar tagihan
 - [x] `PengaturanSeeder`
 
 ## Skenario uji

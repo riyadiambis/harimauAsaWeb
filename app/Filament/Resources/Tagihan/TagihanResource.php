@@ -12,7 +12,7 @@ use Filament\Tables\Table;
 use UnitEnum;
 
 /**
- * Daftar tagihan, BACA SAJA di fitur 03.
+ * Daftar tagihan.
  *
  * Hak bacanya ditegakkan InvoicePolicy: Guru Besar dan Sekben. Sengaja lebih
  * longgar daripada PeriodKasResource di sebelahnya, yang hanya Sekben (C-12) —
