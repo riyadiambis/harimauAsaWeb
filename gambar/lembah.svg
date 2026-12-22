@@ -12,7 +12,7 @@
 <g id="jendela"><rect width="26" height="34" rx="3" fill="#ffd27a"/><path d="M13 0V34" stroke="#d98a3c" stroke-width="2.5"/></g>
 </defs>
 <rect width="1600" height="1000" fill="url(#langit)"/>
-<g fill="#eaf0ff"><circle cx="90" cy="120" r="2"/><circle cx="210" cy="60" r="1.6"/><circle cx="330" cy="170" r="2.4"/><circle cx="470" cy="80" r="1.6"/><circle cx="560" cy="210" r="1.8"/><circle cx="660" cy="110" r="2.4"/><circle cx="770" cy="50" r="1.6"/><circle cx="850" cy="190" r="2"/><circle cx="960" cy="90" r="1.6"/><circle cx="1050" cy="230" r="2"/><circle cx="1130" cy="70" r="2.2"/><circle cx="1390" cy="70" r="2"/><circle cx="1490" cy="190" r="2.4"/><circle cx="1550" cy="90" r="1.6"/><circle cx="150" cy="280" r="1.6"/><circle cx="420" cy="310" r="1.6"/><circle cx="720" cy="300" r="1.6"/><circle cx="1480" cy="330" r="1.6"/><circle cx="930" cy="330" r="1.5"/></g>
+<g fill="#eaf0ff"><circle cx="1390" cy="70" r="2"/><circle cx="1490" cy="190" r="2.4"/><circle cx="1550" cy="90" r="1.6"/><circle cx="1480" cy="330" r="1.6"/></g>
 <circle cx="1240" cy="230" r="190" fill="url(#cahaya)"/><circle cx="1240" cy="230" r="78" fill="#ffeccb"/><g fill="#f4d3a2"><circle cx="1214" cy="206" r="15"/><circle cx="1262" cy="250" r="21"/><circle cx="1258" cy="190" r="8"/><circle cx="1206" cy="258" r="9"/></g>
 <path d="M0 620 L120 540 L210 580 L350 450 L460 540 L560 500 L700 600 L860 520 L980 590 L1120 470 L1250 560 L1400 480 L1600 600 V780 H0Z" fill="url(#g1)"/>
 <path d="M350 450 L380 520 L350 560 L410 620 L460 540Z M1120 470 L1150 540 L1120 590 L1190 640 L1250 560Z" fill="#8290c4" opacity=".55"/>
