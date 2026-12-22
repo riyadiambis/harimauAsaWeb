@@ -34,7 +34,7 @@
 @endphp
 
 <x-layout.dasar class="bg-canvas">
-    <header id="atas" class="relative flex min-h-[660px] flex-col overflow-hidden bg-dalam text-surface md:min-h-[820px]">
+    <header id="atas" class="relative flex min-h-[660px] flex-col overflow-hidden bg-dalam text-surface md:h-[min(860px,100svh)] md:min-h-[620px]">
         <img
             src="{{ asset('gambar/lembah.svg') }}"
             data-pertarungan="penuh"

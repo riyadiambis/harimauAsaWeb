@@ -115,10 +115,29 @@ test('pesilat bertarung, bisa dijeda, dan suaranya mati sampai diminta', async (
     expect(galat).toEqual([]);
 });
 
-test('gerak dikurangi: gambar diam tetap dipakai', async ({ page }) => {
+test('gerak dikurangi: pesilat diam sampai diputar, lalu pilihannya diingat', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    await expect(page.locator('[data-laga]')).toHaveCount(0);
-    await expect(page.locator('img[data-pertarungan]')).toHaveAttribute('src', /lembah\.svg$/);
+    const pesilat = page.locator('[data-laga] g g').first();
+    const diam = await pesilat.getAttribute('transform');
+    await page.waitForTimeout(700);
+    expect(await pesilat.getAttribute('transform')).toBe(diam);
+    harusBersih(await page.evaluate(periksaHalaman));
+
+    await page.getByRole('button', { name: 'Putar animasi' }).click();
+    await expect.poll(() => pesilat.getAttribute('transform')).not.toBe(diam);
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.getByRole('button', { name: 'Jeda pertarungan' })).toBeVisible();
+});
+
+test('pesilat dan tombolnya langsung terlihat tanpa menggulir', async ({ page }) => {
+    const lebar = page.viewportSize().width;
+    await page.setViewportSize({ width: lebar, height: 700 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    await expect(page.getByRole('button', { name: 'Jeda pertarungan' })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('[data-laga] g g').first()).toBeInViewport({ ratio: 0.9 });
+    await page.screenshot({ path: `storage/playwright/beranda-layar-${lebar}.png` });
 });

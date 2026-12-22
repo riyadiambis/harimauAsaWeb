@@ -3,7 +3,18 @@ import { Pertarungan } from './pertarungan.js';
 
 window.Alpine = Alpine;
 
-const tenang = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Gerak dimatikan bila perangkat memintanya, kecuali pengunjung sudah menekan
+// "Putar animasi". Pilihannya diingat di browser itu saja.
+const KUNCI_GERAK = 'harimau-gerak';
+const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)');
+const simpanan = (kerja) => {
+    try {
+        return kerja(window.localStorage);
+    } catch {
+        return null;
+    }
+};
+const tenang = () => kurangiGerak.matches && simpanan((s) => s.getItem(KUNCI_GERAK)) !== 'ya';
 
 // Pemilih sabuk di beranda. Datanya dikirim dari Blade supaya isi pertama tetap
 // terbaca walau JavaScript gagal dimuat.
@@ -22,7 +33,7 @@ Alpine.data('pemilihSabuk', (daftar, awal) => ({
 
         this.n = n;
 
-        if (tenang.matches) {
+        if (tenang()) {
             return;
         }
 
@@ -55,16 +66,22 @@ Alpine.data('menuBawah', (bagian) => ({
     },
 }));
 
-// Pesilat di pemandangan bertarung. Saat gerak dikurangi, gambar diamnya tetap dipakai.
+// Pesilat di pemandangan bertarung.
 document.querySelectorAll('img[data-pertarungan]').forEach((gambar) => {
-    const lebarCukup = gambar.dataset.pertarungan !== 'komputer' || window.matchMedia('(min-width: 768px)').matches;
+    const kendali = gambar.dataset.pertarungan === 'penuh';
 
-    if (!tenang.matches && lebarCukup) {
-        new Pertarungan(gambar, {
-            kosong: gambar.dataset.kosong,
-            kendali: gambar.dataset.pertarungan === 'penuh',
-        });
+    // Halaman masuk dan daftar: hanya di komputer, dan tidak punya tombol jeda
+    // sehingga tidak dipasang sama sekali saat gerak dikurangi.
+    if (!kendali && (tenang() || !window.matchMedia('(min-width: 768px)').matches)) {
+        return;
     }
+
+    new Pertarungan(gambar, {
+        kosong: gambar.dataset.kosong,
+        kendali,
+        langsung: !tenang(),
+        saatDiputar: () => simpanan((s) => s.setItem(KUNCI_GERAK, 'ya')),
+    });
 });
 
 Alpine.start();
