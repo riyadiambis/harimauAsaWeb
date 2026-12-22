@@ -334,16 +334,20 @@ Status selalu memakai tulisan, tidak hanya warna. Teks di atas jingga memakai `m
 - Dibuat dengan Blade yang sama, dengan komponen terpisah untuk lebar di bawah 760 px. Dasbor web memakai menu samping.
 
 ### Gerak
-| Tempat | Gerak |
-|---|---|
-| Ganti sabuk | Harimau berganti dengan pegas, pilihan sabuk melebar |
-| Jendela lunas | Daun jendela terbuka, lalu lampu menyala sekali |
-| Beranda | Riak sungai dan lampu lamin bergerak pelan |
-| Sisa waktu kode | Garis ombak memendek |
-| Bukti terkirim | Gulungan muncul dengan pegas |
-| Tombol | Mengecil sedikit saat ditekan |
+Semua sudah bisa dicoba di demo. Kodenya ada di `layar/mesin.js` branch `demo-tampilan`.
 
-Warna dan kejernihan tidak memakai pantulan pegas. Semua gerak mati kalau perangkat meminta gerak dikurangi. Baru gerak tombol dan pilihan sabuk HP yang ada di demo.
+| Tempat | Gerak | Lama |
+|---|---|---|
+| Rumah kas | Jendela menyala satu per satu dari Januari ke Desember | 70 ms per jendela |
+| Ganti sabuk | Harimau baru membesar dengan pegas, pilihan sabuk melebar | 520 ms |
+| Beranda | Riak sungai, lampu lamin, dan cahaya bulan bergerak pelan | Terus-menerus |
+| Sisa waktu kode | Garis ombak berjalan | Terus-menerus |
+| Bukti terkirim, ditolak, kode habis | Gambar muncul dengan pegas, lalu judul naik | 680 ms |
+| Bagan struktur | Garis turun dari Guru Besar, cabang membuka ke bawah | 340 sampai 420 ms |
+| Menu bawah HP | Penanda meluncur dari tab sebelumnya | 460 ms |
+| Tombol | Mengecil sedikit saat ditekan | 250 ms |
+
+Pegas hanya untuk posisi dan ukuran. Warna dan kejernihan tidak memantul. Semua gerak mati kalau perangkat meminta gerak dikurangi. Isi halaman tidak menunggu digulir untuk muncul.
 
 ### Yang harus ikut diubah
 `docs/design-tokens.md`, aturan tampilan di `CLAUDE.md`, token di `resources/css/app.css`, dan `tests/Browser/tokens.js`. Kalau tidak, Claude Code akan mengembalikan tampilan ke gaya lama karena aturan lama melarang gradien dan warna baru.
