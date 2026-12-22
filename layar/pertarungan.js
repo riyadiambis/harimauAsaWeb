@@ -6,8 +6,9 @@
  * tangan dan kaki) lalu siku dan lutut dicari dengan IK dua tulang. Suara
  * disintesis Web Audio dan baru menyala setelah pengunjung menekan tombolnya.
  *
- * Tanpa JavaScript, atau saat perangkat meminta gerak dikurangi, gambar aslinya
- * (dengan pesilat diam) tetap tampil.
+ * Tanpa JavaScript, gambar aslinya (dengan pesilat diam) tetap tampil. Saat
+ * perangkat meminta gerak dikurangi, pesilat diam dulu dan ada tombol untuk
+ * memutarnya.
  */
 const NS = 'http://www.w3.org/2000/svg';
 const [LEBAR, TINGGI, TANAH] = [1600, 1000, 892];
@@ -304,11 +305,14 @@ const IKON = {
 window.Pertarungan = class Pertarungan {
     /**
      * @param {HTMLImageElement} gambar pemandangan berisi pesilat diam
-     * @param {{ kosong: string, kendali?: boolean }} pilihan `kosong` alamat gambar tanpa pesilat
+     * @param {{ kosong: string, kendali?: boolean, langsung?: boolean, saatDiputar?: () => void }} pilihan
+     *        `kosong` alamat gambar tanpa pesilat, `langsung` bertarung tanpa menunggu tombol
      */
-    constructor(gambar, { kosong, kendali = true }) {
+    constructor(gambar, { kosong, kendali = true, langsung = true, saatDiputar = null }) {
         this.kosong = kosong;
-        this.jalan = true;
+        this.jalan = langsung;
+        this.pernah = langsung;
+        this.saatDiputar = saatDiputar;
         this.bersuara = false;
         this.terlihat = true;
         this.i = 0;
@@ -331,7 +335,9 @@ window.Pertarungan = class Pertarungan {
         this.garisJejak = buat('path', { fill: 'none', stroke: WARNA.lampu, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0 }, this.dunia);
         this.pesilat = [new Pesilat(this.dunia, 1), new Pesilat(this.dunia, -1)];
         this.efek = buat('g', { fill: 'none', 'stroke-linecap': 'round' }, this.dunia);
-        this.kunang = Array.from({ length: 9 }, (_, i) => ({ el: buat('circle', { r: 2.6, fill: WARNA.lampu }, this.svg), x: 560 + i * 58, y: 700 + ((i * 47) % 150), f: i * 1.7 }));
+        this.kunang = Array.from({ length: 9 }, (_, i) => ({ el: buat('circle', { r: 2.6, fill: WARNA.lampu, opacity: 0 }, this.svg), x: 560 + i * 58, y: 700 + ((i * 47) % 150), f: i * 1.7 }));
+
+        this.lukis(0, 0, ALUR[0], ALUR[0]);
 
         if (kendali) {
             this.buatKendali();
@@ -390,7 +396,7 @@ window.Pertarungan = class Pertarungan {
         const tombol = (klik) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.style.cssText = 'display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:24px;background:#0d1840;color:#ffffff;cursor:pointer;padding:0';
+            b.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;font-family:inherit;white-space:nowrap;width:48px;height:48px;border:0;border-radius:24px;background:#0d1840;color:#ffffff;cursor:pointer;padding:0';
             b.addEventListener('click', klik);
             this.panel.append(b);
 
@@ -400,17 +406,29 @@ window.Pertarungan = class Pertarungan {
             this.bersuara = !this.bersuara;
             if (this.bersuara) {
                 this.suara ??= new Suara();
-                this.jalan = true;
+                this.putar();
             }
             this.aturSuara();
             this.lukisKendali();
         });
         this.tombolJeda = tombol(() => {
-            this.jalan = !this.jalan;
+            if (this.jalan) {
+                this.jalan = false;
+            } else {
+                this.putar();
+            }
             this.aturSuara();
             this.lukisKendali();
         });
         this.lukisKendali();
+    }
+
+    putar() {
+        this.jalan = true;
+        if (!this.pernah) {
+            this.pernah = true;
+            this.saatDiputar?.();
+        }
     }
 
     lukisKendali() {
@@ -420,7 +438,16 @@ window.Pertarungan = class Pertarungan {
             b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[ikon]}"/></svg>`;
         };
         isi(this.tombolSuara, this.bersuara ? 'suara' : 'bisu', this.bersuara ? 'Matikan suara' : 'Nyalakan suara');
-        isi(this.tombolJeda, this.jalan ? 'jeda' : 'main', this.jalan ? 'Jeda pertarungan' : 'Lanjutkan pertarungan');
+        isi(this.tombolJeda, this.jalan ? 'jeda' : 'main', this.jalan ? 'Jeda pertarungan' : this.pernah ? 'Lanjutkan pertarungan' : 'Putar animasi');
+        // Belum pernah diputar: tulisannya ditampilkan supaya orang tahu ada animasi.
+        this.tombolJeda.style.cssText = this.tombolJeda.style.cssText.replace(/width: [^;]+;/, `width: ${this.pernah ? '48px' : 'auto'};`).replace(/padding: [^;]+;/, `padding: ${this.pernah ? '0px' : '0px 20px 0px 14px'};`);
+        // Ajakannya terang dan, di HP, naik supaya tidak menutupi pesilat.
+        this.tombolJeda.style.background = this.pernah ? '#0d1840' : '#ffffff';
+        this.tombolJeda.style.color = this.pernah ? '#ffffff' : '#0d1840';
+        this.panel.style.bottom = this.pernah || window.innerWidth >= 768 ? '60px' : '172px';
+        if (!this.pernah) {
+            this.tombolJeda.append('Putar animasi');
+        }
     }
 
     get hidup() {

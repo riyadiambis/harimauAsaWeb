@@ -9,15 +9,15 @@ const ambil = (v, p) => p.trim() === 'true' ? true : p.trim() === 'false' ? fals
 const isi = (t, v) => { const m = t.match(/^\s*\{\{([^}]+)\}\}\s*$/); return m ? ambil(v, m[1]) : t.replace(/\{\{([^}]+)\}\}/g, (_, p) => ambil(v, p) ?? ''); };
 const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 // ---------- gerak: pegas untuk posisi dan ukuran, lurus untuk warna dan kejernihan
-const TENANG = matchMedia('(prefers-reduced-motion: reduce)'), PEGAS = 'cubic-bezier(.3,1.5,.5,1)', HALUS = 'cubic-bezier(.2,.8,.3,1)';
+const MINTA = matchMedia('(prefers-reduced-motion: reduce)'), IZIN = () => { try { return localStorage.getItem('harimau-gerak') === 'ya'; } catch { return false; } }, TENANG = { get matches() { return MINTA.matches && !IZIN(); } }, PEGAS = 'cubic-bezier(.3,1.5,.5,1)', HALUS = 'cubic-bezier(.2,.8,.3,1)';
 const gerak = (el, k, ms, o = {}) => { if (el && el.animate && !TENANG.matches) return el.animate(k, { duration: ms, easing: PEGAS, fill: 'backwards', ...o }); };
 const semua = (w, q) => [...w.querySelectorAll(q)];
 const tabAktif = () => { const a = document.querySelector('nav[aria-label="Menu bawah"] a[aria-current]'); return a && a.getBoundingClientRect().left; };
 const rekam = (w) => ({ img: new Set(semua(w, 'img').map((i) => i.getAttribute('src'))), buka: semua(w, 'button[aria-expanded]').map((b) => b.getAttribute('aria-expanded')), tekan: semua(w, 'button[aria-pressed]').map((b) => b.getAttribute('aria-pressed')) });
 let laga = null;
 function pasangLaga(w) { // tetap hidup walau isi layar digambar ulang
-  const g = w.querySelector('img[src$="lembah.svg"]'); if (!g || TENANG.matches || !window.Pertarungan) return;
-  if (laga && !laga.selesai) laga.pindah(g); else laga = new Pertarungan(g, { kosong: 'gambar/lembah-kosong.svg', kendali: !!g.closest('header') });
+  const g = w.querySelector('img[src$="lembah.svg"]'); if (!g || !window.Pertarungan) return; const atas = !!g.closest('header'); if (!atas && TENANG.matches) return;
+  if (laga && !laga.selesai) laga.pindah(g); else laga = new Pertarungan(g, { kosong: 'gambar/lembah-kosong.svg', kendali: atas, langsung: !TENANG.matches, saatDiputar: () => { try { localStorage.setItem('harimau-gerak', 'ya'); } catch {} } });
 }
 function bandingkan(w, d) {
   if (laga) pasangLaga(w);
