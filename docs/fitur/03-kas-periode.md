@@ -86,21 +86,21 @@ Kolom `kumpulan_id` tidak dibuat sekarang. Ia ditambahkan lewat migration di fit
 
 ### Isi awal `settings`
 
-| setting_key | nilai awal | keterangan |
-|---|---|---|
-| `nominal_iuran` | 5000 | dipakai sebagai nilai awal `periods.nominal_dasar` |
-| `tanggal_buka` | 1 | tanggal jendela bayar dibuka |
-| `tanggal_tutup` | 5 | tanggal terakhir bebas denda |
+| setting_key     | nilai awal | keterangan                                         |
+| --------------- | ---------- | -------------------------------------------------- |
+| `nominal_iuran` | 5000       | dipakai sebagai nilai awal `periods.nominal_dasar` |
+| `tanggal_buka`  | 1          | tanggal jendela bayar dibuka                       |
+| `tanggal_tutup` | 5          | tanggal terakhir bebas denda                       |
 
 Nilai denda, batas denda, dan panjang jendela kode unik ditambahkan di fitur 04 dan 05. Jangan dibuat sekarang.
 
 ### Aturan hapus induk
 
-| Yang dihapus | Akibat |
-|---|---|
-| `periods` yang masih punya invoice | ditolak (restrict) |
-| `users` (permanen) | invoice-nya ikut terhapus (cascade) |
-| `invoices` | soft delete, item-nya tetap ada |
+| Yang dihapus                       | Akibat                              |
+| ---------------------------------- | ----------------------------------- |
+| `periods` yang masih punya invoice | ditolak (restrict)                  |
+| `users` (permanen)                 | invoice-nya ikut terhapus (cascade) |
+| `invoices`                         | soft delete, item-nya tetap ada     |
 
 ---
 
@@ -117,9 +117,9 @@ Nilai denda, batas denda, dan panjang jendela kode unik ditambahkan di fitur 04 
 - **C-9** Anggota yang **berubah status setelah tagihannya terbit** tetap punya tagihan itu. Jadi alumni tanggal 10 Agustus tidak menghapus tagihan Agustus yang terbit tanggal 1. Alasannya: ia memang anggota aktif selama sebagian bulan itu, dan pembatalan otomatis berarti mengubah status seseorang diam-diam menghapus kewajiban yang sudah tercatat tanpa keputusan sadar siapa pun. Kalau memang perlu dibebaskan, itu pemutihan oleh Sekben dengan alasan tercatat (fitur 04)
 - **C-10** `nominal_tagihan` **tidak pernah diisi langsung**. Ia selalu hasil hitung ulang dari jumlah `invoice_items` yang tidak `dihapuskan` (BR-1). Penerbitan membuat satu item bertipe `iuran` bernominal `periods.nominal_dasar`, lalu `nominal_tagihan` mengikuti
 - **C-11** Arti tiga status periode:
-  - `draft` — periode sudah dibuat tapi tagihannya belum diterbitkan. Masih boleh disunting dan dihapus
-  - `aktif` — tagihan sudah diterbitkan. `nominal_dasar` tidak boleh diubah lagi, periode tidak boleh dihapus
-  - `ditutup` — periode selesai, ditandai manual oleh Sekben. Tidak ada tagihan baru yang boleh terbit ke periode ini
+    - `draft` — periode sudah dibuat tapi tagihannya belum diterbitkan. Masih boleh disunting dan dihapus
+    - `aktif` — tagihan sudah diterbitkan. `nominal_dasar` tidak boleh diubah lagi, periode tidak boleh dihapus
+    - `ditutup` — periode selesai, ditandai manual oleh Sekben. Tidak ada tagihan baru yang boleh terbit ke periode ini
 - **C-12** Yang berhak mengelola periode kas: **`is_sekben` saja**. Guru Besar tidak, kecuali ia juga memegang `is_sekben`. Ini turunan PRD bagian 5.2 yang menyebut seluruh urusan kas ada pada Sekben Umum, dan sejalan dengan pola B-2 yang memisahkan wewenang keilmuan dari wewenang kas
 - **C-13** Tagihan tidak pernah dihapus permanen. Soft delete (BR-8)
 - **C-14** Semua perintah terjadwal harus bisa dijalankan manual dengan aman untuk uji coba. Menjalankannya di komputer pengembangan tidak boleh butuh langkah khusus

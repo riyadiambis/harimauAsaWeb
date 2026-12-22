@@ -24,6 +24,19 @@ class HapusIndukException extends RuntimeException
         );
     }
 
+    /**
+     * Tabel "Aturan hapus induk" fitur 03: periode kas yang masih punya invoice
+     * ditolak (restrict).
+     */
+    public static function periodeKasMasihPunyaTagihan(string $label, int $jumlah): self
+    {
+        return new self(
+            "Periode kas \"{$label}\" masih punya {$jumlah} tagihan. "
+            .'Tagihan yang sudah terbit tidak dihapus bersama periodenya — '
+            .'tutup periodenya saja kalau sudah selesai (C-11).'
+        );
+    }
+
     public static function wilayahMasihPunyaRanting(string $nama, int $jumlah): self
     {
         return new self(

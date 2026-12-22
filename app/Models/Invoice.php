@@ -123,6 +123,26 @@ class Invoice extends Model
         );
     }
 
+    public function labelStatus(): string
+    {
+        return self::LABEL_STATUS[$this->status] ?? $this->status;
+    }
+
+    /**
+     * Empat status tagihan sesuai skema fitur 03. `menunggu_verifikasi` baru
+     * terpakai di fitur 05 dan 06, tapi ia sudah jadi nilai sah di kolomnya —
+     * jadi daftar ini memuatnya supaya tabel tidak menampilkan baris kosong
+     * begitu status itu mulai dipakai.
+     *
+     * @var array<string, string>
+     */
+    public const LABEL_STATUS = [
+        'pending' => 'Pending',
+        'menunggu_verifikasi' => 'Menunggu verifikasi',
+        'lunas' => 'Lunas',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
     /**
      * @return BelongsTo<User, $this>
      */

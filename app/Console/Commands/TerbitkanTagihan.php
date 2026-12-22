@@ -7,6 +7,7 @@ use App\Models\InvoiceItem;
 use App\Models\Member;
 use App\Models\Period;
 use App\Models\Setting;
+use App\Support\HasilPenerbitanTagihan;
 use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
@@ -22,18 +23,40 @@ use Illuminate\Support\Facades\DB;
  *
  * Audit (C-15) tidak ditulis di sini. Ia menempel di model lewat trait
  * MencatatAudit, jadi pelakunya null sendiri saat perintah jalan di konsol.
+ *
+ * `--bulan` dan `--tahun` ada untuk C-1: menambal bulan yang terlewat, dan
+ * dipakai tombol "terbitkan tagihan" di panel periode kas. Tanpa keduanya
+ * perintah selalu memakai bulan berjalan, persis seperti saat dijadwalkan.
  */
 class TerbitkanTagihan extends Command
 {
-    protected $signature = 'kas:terbitkan-tagihan';
+    protected $signature = 'kas:terbitkan-tagihan
+        {--bulan= : Bulan periode (1-12). Bawaannya bulan berjalan}
+        {--tahun= : Tahun periode. Bawaannya tahun berjalan}';
 
     protected $description = 'Terbitkan tagihan kas bulanan untuk semua Warga aktif yang memenuhi syarat';
 
     public function handle(): int
     {
         $sekarang = Carbon::now();
-        $bulan = $sekarang->month;
-        $tahun = $sekarang->year;
+
+        // Sengaja memeriksa null, bukan memakai ?: — `--bulan=0` adalah nilai
+        // yang diberikan orang dan harus ditolak, bukan diam-diam diganti bulan
+        // berjalan.
+        $bulan = (int) ($this->option('bulan') ?? $sekarang->month);
+        $tahun = (int) ($this->option('tahun') ?? $sekarang->year);
+
+        if ($bulan < 1 || $bulan > 12) {
+            $this->error("Bulan {$bulan} tidak sah. Isi 1 sampai 12.");
+
+            return self::FAILURE;
+        }
+
+        if ($tahun < 2000 || $tahun > 2100) {
+            $this->error("Tahun {$tahun} tidak sah.");
+
+            return self::FAILURE;
+        }
 
         $this->info("Memeriksa periode {$bulan}/{$tahun} (waktu jalan: {$sekarang->format('Y-m-d H:i')})…");
 
@@ -54,6 +77,7 @@ class TerbitkanTagihan extends Command
         // C-11: periode `ditutup` tidak boleh menerima tagihan baru.
         if ($periode->status === 'ditutup') {
             $this->warn('Periode sudah ditutup. Tidak ada tagihan yang diterbitkan.');
+            $this->umumkanHasil(new HasilPenerbitanTagihan($periode->label()));
 
             return self::SUCCESS;
         }
@@ -116,7 +140,22 @@ class TerbitkanTagihan extends Command
         $this->info("Selesai. Tagihan baru: {$berhasil} · dilewati karena sudah ada: {$dilewati}".
             ($bentrok > 0 ? " · ditolak database karena bentrok: {$bentrok}" : ''));
 
+        $this->umumkanHasil(new HasilPenerbitanTagihan($periode->label(), $berhasil, $dilewati, $bentrok));
+
         return self::SUCCESS;
+    }
+
+    /**
+     * Menaruh tally eksekusi ini di container.
+     *
+     * Panel memanggil perintah ini lewat Artisan::call() lalu mengambil angkanya
+     * dari sini — supaya notifikasi untuk Sekben tidak perlu mengurai teks
+     * keluaran, dan tidak ada satu pun baris logika penerbitan yang ditulis dua
+     * kali.
+     */
+    private function umumkanHasil(HasilPenerbitanTagihan $hasil): void
+    {
+        $this->laravel->instance(HasilPenerbitanTagihan::class, $hasil);
     }
 
     /**

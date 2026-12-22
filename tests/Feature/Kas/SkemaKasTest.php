@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Kas;
 
+use App\Exceptions\HapusIndukException;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Period;
@@ -169,7 +170,12 @@ class SkemaKasTest extends TestCase
 
     // --- Aturan hapus induk --------------------------------------------------
 
-    public function test_periode_yang_masih_punya_tagihan_tidak_bisa_dihapus(): void
+    /**
+     * Jaring terakhir di database. Lewat DB mentah, bukan model, supaya yang
+     * terbukti foreign key-nya — pagar di model Period sudah menangkapnya lebih
+     * dulu untuk jalur Eloquent (lihat tes berikutnya).
+     */
+    public function test_database_menolak_hapus_periode_yang_masih_punya_tagihan(): void
     {
         $periode = Period::factory()->create();
         Invoice::factory()->create(['period_id' => $periode->id]);
@@ -177,7 +183,26 @@ class SkemaKasTest extends TestCase
         $this->expectException(QueryException::class);
         $this->expectExceptionMessageMatches('/1451|foreign key|FOREIGN KEY/i');
 
-        $periode->delete();
+        DB::table('periods')->where('id', $periode->id)->delete();
+    }
+
+    /**
+     * Lewat Eloquent, pagar model yang menjawab lebih dulu — supaya pengurus
+     * membaca kalimat, bukan SQLSTATE[23000].
+     */
+    public function test_model_menolak_hapus_periode_yang_masih_punya_tagihan(): void
+    {
+        $periode = Period::factory()->create();
+        Invoice::factory()->create(['period_id' => $periode->id]);
+
+        $this->expectException(HapusIndukException::class);
+        $this->expectExceptionMessageMatches('/masih punya 1 tagihan/');
+
+        try {
+            $periode->delete();
+        } finally {
+            $this->assertModelExists($periode);
+        }
     }
 
     public function test_periode_kosong_boleh_dihapus(): void

@@ -8,10 +8,12 @@ use App\Models\Member;
 use App\Models\Period;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\HasilPenerbitanTagihan;
 use Database\Seeders\PengaturanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
@@ -350,5 +352,72 @@ class TerbitkanTagihanTest extends TestCase
 
         $this->assertSame(1, Invoice::where('user_id', $user->id)->count());
         $this->assertSame(5000, Invoice::where('user_id', $user->id)->first()->nominal_tagihan);
+    }
+
+    // --- C-1: --bulan dan --tahun untuk menambal bulan terlewat --------------
+
+    /**
+     * Jalur yang dipakai tombol "terbitkan tagihan" di panel periode kas.
+     */
+    public function test_opsi_bulan_dan_tahun_menyasar_periode_lain(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 9, 10));
+
+        $this->buatWargaAktif();
+
+        $this->artisan('kas:terbitkan-tagihan', ['--bulan' => 7, '--tahun' => 2026])
+            ->assertSuccessful();
+
+        $periode = Period::sole();
+
+        $this->assertSame(7, $periode->bulan);
+        $this->assertSame(2026, $periode->tahun);
+        $this->assertSame('2026-07-01', $periode->tanggal_buka->format('Y-m-d'));
+        $this->assertSame(1, $periode->invoices()->count());
+
+        Carbon::setTestNow();
+    }
+
+    #[TestWith([13])]
+    #[TestWith([0])]
+    public function test_bulan_di_luar_1_sampai_12_ditolak(int $bulan): void
+    {
+        $this->buatWargaAktif();
+
+        $this->artisan('kas:terbitkan-tagihan', ['--bulan' => $bulan])
+            ->expectsOutputToContain('tidak sah')
+            ->assertFailed();
+
+        $this->assertSame(0, Period::count());
+        $this->assertSame(0, Invoice::count());
+    }
+
+    // --- Tally untuk pemanggil non-konsol ------------------------------------
+
+    /**
+     * Panel membaca angka ini dari container, bukan dengan mengurai teks
+     * keluaran perintah.
+     */
+    public function test_hasil_penerbitan_tersedia_di_container(): void
+    {
+        $this->buatWargaAktif();
+        $this->buatWargaAktif();
+
+        Carbon::setTestNow(Carbon::create(2026, 9, 10));
+
+        $this->artisan('kas:terbitkan-tagihan')->assertSuccessful();
+
+        $hasil = app(HasilPenerbitanTagihan::class);
+        $this->assertSame('September 2026', $hasil->periode);
+        $this->assertSame(2, $hasil->baru);
+        $this->assertSame(0, $hasil->dilewati);
+
+        $this->artisan('kas:terbitkan-tagihan')->assertSuccessful();
+
+        $hasil = app(HasilPenerbitanTagihan::class);
+        $this->assertSame(0, $hasil->baru);
+        $this->assertSame(2, $hasil->dilewati);
+
+        Carbon::setTestNow();
     }
 }

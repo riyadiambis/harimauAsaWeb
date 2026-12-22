@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Exceptions\HapusIndukException;
+use App\Exceptions\PeriodeKasTerkunciException;
 use App\Models\Concerns\MencatatAudit;
 use Database\Factories\PeriodFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use RuntimeException;
 
 /**
  * Periode kas bulanan. Bukan `periode_kepengurusan` (fitur 02) — yang itu masa
@@ -59,6 +62,66 @@ class Period extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // C-11: nominal_dasar hanya boleh berubah selama periode masih draft.
+        //
+        // Dipasang sebagai event model dan bukan hanya disembunyikan di panel:
+        // tombol yang hilang tidak menahan Tinker, seeder, maupun panel
+        // berikutnya. Yang dibaca status LAMA, jadi menyunting nominal periode
+        // draft yang di saat yang sama ditandai aktif tetap boleh.
+        static::updating(function (self $periode): void {
+            if (! $periode->isDirty('nominal_dasar')) {
+                return;
+            }
+
+            $status = $periode->getOriginal('status');
+
+            if ($status !== 'draft') {
+                throw PeriodeKasTerkunciException::nominalDasarSetelahTerbit($periode->label(), $status);
+            }
+        });
+
+        static::deleting(function (self $periode): void {
+            $penolakan = $periode->alasanTidakBisaDihapus();
+
+            if ($penolakan !== null) {
+                throw $penolakan;
+            }
+        });
+    }
+
+    /**
+     * Alasan periode ini tidak bisa dihapus, atau null kalau boleh.
+     *
+     * Dipakai dua kali: pagar `deleting` melemparnya, tombol hapus di panel
+     * membaca kalimatnya untuk notifikasi. Satu sumber, jadi Tinker dan panel
+     * tidak pernah menjelaskan penolakan yang sama dengan kata berbeda.
+     */
+    public function alasanTidakBisaDihapus(): ?RuntimeException
+    {
+        // Foreign key restrictOnDelete sudah menolak, tapi galatnya
+        // SQLSTATE[23000] yang tidak bisa dibaca pengurus.
+        //
+        // withTrashed() disengaja: tagihan yang di-soft-delete masih jadi baris
+        // di database, jadi foreign key tetap menahannya. Tanpa ini pagar model
+        // meloloskannya dan pengurus tetap kena galat SQL.
+        $jumlah = $this->invoices()->withTrashed()->count();
+
+        if ($jumlah > 0) {
+            return HapusIndukException::periodeKasMasihPunyaTagihan($this->label(), $jumlah);
+        }
+
+        // C-11: draft "masih boleh disunting dan dihapus", aktif "tidak boleh
+        // dihapus". Periode aktif yang kebetulan belum punya tagihan — tidak ada
+        // Warga yang layak bulan itu — tetap tidak boleh dihapus.
+        if ($this->status !== 'draft') {
+            return PeriodeKasTerkunciException::hapusSetelahTerbit($this->label(), $this->status);
+        }
+
+        return null;
+    }
+
     /**
      * @return HasMany<Invoice, $this>
      */
@@ -71,6 +134,31 @@ class Period extends Model
     {
         return self::NAMA_BULAN[$this->bulan].' '.$this->tahun;
     }
+
+    public function labelStatus(): string
+    {
+        return self::LABEL_STATUS[$this->status] ?? $this->status;
+    }
+
+    /**
+     * C-11: nominal dasar terkunci begitu periode tidak lagi draft.
+     */
+    public function nominalDasarTerkunci(): bool
+    {
+        return $this->status !== 'draft';
+    }
+
+    /**
+     * C-11. Dipakai badge tabel dan pilihan penyaring, supaya keduanya tidak
+     * pernah berbeda pendapat soal kata yang dipakai.
+     *
+     * @var array<string, string>
+     */
+    public const LABEL_STATUS = [
+        'draft' => 'Draft',
+        'aktif' => 'Aktif',
+        'ditutup' => 'Ditutup',
+    ];
 
     /** @var array<int, string> */
     public const NAMA_BULAN = [
