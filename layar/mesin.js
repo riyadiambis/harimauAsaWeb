@@ -14,13 +14,20 @@ const gerak = (el, k, ms, o = {}) => { if (el && el.animate && !TENANG.matches) 
 const semua = (w, q) => [...w.querySelectorAll(q)];
 const tabAktif = () => { const a = document.querySelector('nav[aria-label="Menu bawah"] a[aria-current]'); return a && a.getBoundingClientRect().left; };
 const rekam = (w) => ({ img: new Set(semua(w, 'img').map((i) => i.getAttribute('src'))), buka: semua(w, 'button[aria-expanded]').map((b) => b.getAttribute('aria-expanded')), tekan: semua(w, 'button[aria-pressed]').map((b) => b.getAttribute('aria-pressed')) });
+let laga = null;
+function pasangLaga(w) { // tetap hidup walau isi layar digambar ulang
+  const g = w.querySelector('img[src$="lembah.svg"]'); if (!g || TENANG.matches || !window.Pertarungan) return;
+  if (laga && !laga.selesai) laga.pindah(g); else laga = new Pertarungan(g, { kosong: 'gambar/lembah-kosong.svg', kendali: !!g.closest('header') });
+}
 function bandingkan(w, d) {
+  if (laga) pasangLaga(w);
   semua(w, 'img').forEach((i) => { if (!d.img.has(i.getAttribute('src'))) gerak(i, [{ opacity: 0, transform: 'scale(.86) translateY(10px)' }, { opacity: 1, offset: .4 }, { transform: 'none' }], 520); });
   semua(w, 'button[aria-expanded]').forEach((b, i) => { if (b.getAttribute('aria-expanded') === d.buka[i]) return; gerak(b.querySelector('svg:last-of-type'), [{ transform: b.getAttribute('aria-expanded') === 'true' ? 'rotate(0deg)' : 'rotate(180deg)' }, {}], 380); if (b.getAttribute('aria-expanded') === 'true') gerak(b.nextElementSibling, [{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'none' }], 420); });
   semua(w, 'button[aria-pressed]').forEach((b, i) => { if (b.getAttribute('aria-pressed') !== 'true' || d.tekan[i] === 'true') return; gerak(b.querySelector('svg,span'), [{ transform: 'scale(.72)' }, { transform: 'none' }], 460); });
   const daftar = w.querySelector('[aria-label="Pilih daftar"]'); if (daftar) semua(w, 'li').forEach((l, i) => gerak(l, [{ opacity: 0, transform: 'translateX(18px)' }, { opacity: 1, transform: 'none' }], 320, { delay: i * 30, easing: HALUS }));
 }
 function hidupkan(w, n, lama) {
+  pasangLaga(w);
   // jendela rumah kas menyala satu per satu
   semua(w, '[aria-label^="Status kas"] button').forEach((b, i) => { semua(b, 'path').forEach((p) => gerak(p, [{ opacity: 0 }, { opacity: 1 }], 360, { delay: 180 + i * 70, easing: 'ease-out' })); gerak(b.querySelector('svg'), [{ transform: 'scale(.8)' }, { transform: 'none' }], 420, { delay: 180 + i * 70 }); });
   // garis waktu kode terus bergelombang
@@ -70,7 +77,7 @@ function buka() {
   if (!window.LAYAR[n]) { const el = document.getElementById(n); if (el) { el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; } n = 'Main'; }
   n = sempit() ? (keHp[n] || n) : (keWeb[n] || n);
   if (n === sekarang) return; sekarang = n;
-  hidup.forEach((k) => k.componentWillUnmount && k.componentWillUnmount()); hidup = []; const lama = tabAktif();
+  hidup.forEach((k) => k.componentWillUnmount && k.componentWillUnmount()); hidup = []; if (laga) { laga.hentikan(); laga = null; } const lama = tabAktif();
   document.title = window.LAYAR[n].judul + ' | Harimau Asa'; akar.className = /^(Hp|Android)/.test(n) ? 'hp' : '';
   const w = document.createElement('div'); w.className = 'masuk'; akar.replaceChildren(w); pasang(n, {}, w); window.scrollTo(0, 0); hidupkan(w, n, lama);
 }

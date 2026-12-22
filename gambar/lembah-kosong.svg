@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMidYMax slice">
+<style>@media (prefers-reduced-motion:no-preference){.a1{animation:a 7s ease-in-out infinite alternate}.a2{animation:a 11s ease-in-out infinite alternate-reverse}.lp{animation:l 4.5s ease-in-out infinite alternate}.bl{animation:b 8s ease-in-out infinite alternate}.bt circle{animation:k 3.6s ease-in-out infinite alternate}.bt circle:nth-child(2n){animation-duration:5.2s}}@keyframes a{from{transform:translateX(-16px)}to{transform:translateX(20px)}}@keyframes l{0%{opacity:.35}40%{opacity:.62}55%{opacity:.5}to{opacity:.75}}@keyframes b{from{opacity:.7}to{opacity:1}}@keyframes k{from{opacity:.25}to{opacity:1}}</style><defs>
+<linearGradient id="langit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1840"/><stop offset=".34" stop-color="#1d3576"/><stop offset=".56" stop-color="#4a68ae"/><stop offset=".68" stop-color="#b98fa0"/><stop offset=".76" stop-color="#f3a765"/></linearGradient>
+<linearGradient id="sungai" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0ab72"/><stop offset=".3" stop-color="#8f86b4"/><stop offset="1" stop-color="#2a4a92"/></linearGradient>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a72b4"/><stop offset="1" stop-color="#9d8bae"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30498f"/><stop offset="1" stop-color="#5a639f"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2f6c"/><stop offset="1" stop-color="#2b4180"/></linearGradient>
+<linearGradient id="atap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#253a78"/><stop offset="1" stop-color="#131f4c"/></linearGradient>
+<radialGradient id="cahaya"><stop offset="0" stop-color="#ffe6b8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe6b8" stop-opacity="0"/></radialGradient>
+<g id="pohon"><path d="M-5 0 L-2 -70 L2 -70 L6 0Z" fill="#0f1a45"/><ellipse cx="0" cy="-84" rx="46" ry="26" fill="#15245a"/><ellipse cx="-26" cy="-70" rx="28" ry="17" fill="#122052"/><ellipse cx="28" cy="-72" rx="30" ry="18" fill="#122052"/><ellipse cx="10" cy="-96" rx="28" ry="12" fill="#21367a"/></g>
+<g id="palem" fill="none" stroke="#0e1842" stroke-linecap="round"><path d="M0 0 Q-10 -60 6 -130" stroke-width="8"/><path d="M6 -130 Q40 -156 74 -124 M6 -130 Q44 -132 60 -96 M6 -130 Q-30 -162 -64 -132 M6 -130 Q-30 -136 -50 -98 M6 -130 Q10 -172 40 -178 M6 -130 Q-4 -168 -34 -176" stroke-width="9"/></g>
+<g id="jendela"><rect width="26" height="34" rx="3" fill="#ffd27a"/><path d="M13 0V34" stroke="#d98a3c" stroke-width="2.5"/></g>
+</defs>
+<rect width="1600" height="1000" fill="url(#langit)"/>
+<g class="bt" fill="#eaf0ff"><circle cx="1390" cy="70" r="2"/><circle cx="1490" cy="190" r="2.4"/><circle cx="1550" cy="90" r="1.6"/><circle cx="1480" cy="330" r="1.6"/></g>
+<circle class="bl" cx="1240" cy="230" r="190" fill="url(#cahaya)"/><circle cx="1240" cy="230" r="78" fill="#ffeccb"/><g fill="#f4d3a2"><circle cx="1214" cy="206" r="15"/><circle cx="1262" cy="250" r="21"/><circle cx="1258" cy="190" r="8"/><circle cx="1206" cy="258" r="9"/></g>
+<path d="M0 620 L120 540 L210 580 L350 450 L460 540 L560 500 L700 600 L860 520 L980 590 L1120 470 L1250 560 L1400 480 L1600 600 V780 H0Z" fill="url(#g1)"/>
+<path d="M350 450 L380 520 L350 560 L410 620 L460 540Z M1120 470 L1150 540 L1120 590 L1190 640 L1250 560Z" fill="#8290c4" opacity=".55"/>
+<path d="M0 660 Q130 590 270 640 T540 650 Q680 600 820 660 T1100 650 Q1260 580 1400 640 T1600 640 V800 H0Z" fill="url(#g2)"/>
+<path d="M0 720 Q180 660 340 710 T660 735 Q800 748 940 735 T1240 712 Q1420 670 1600 706 V820 H0Z" fill="url(#g3)"/>
+<rect y="742" width="1600" height="258" fill="url(#sungai)"/>
+<g class="a1" stroke="#ffe0b0" stroke-linecap="round" stroke-width="4" opacity=".65"><path d="M430 762H560M620 776H700M500 792H590M740 760H850M770 800H880M590 816H650M880 778H930"/></g>
+<g class="a2" stroke="#dfe6ff" stroke-linecap="round" stroke-width="3" opacity=".35"><path d="M120 800H260M300 830H380M60 850H170M930 840H1050M660 850H760M430 850H520"/></g>
+<path d="M0 742 Q160 726 300 748 Q390 760 330 782 Q200 806 0 800Z" fill="#14225a"/>
+<use xlink:href="#pohon" x="60" y="750"/><use xlink:href="#pohon" x="150" y="746"/><use xlink:href="#palem" x="236" y="752"/>
+<path d="M960 812 Q1040 752 1200 750 T1600 730 V1000 H1160 Q980 900 960 812Z" fill="#121f52"/>
+<use xlink:href="#pohon" x="1020" y="776"/><use xlink:href="#palem" x="1556" y="770"/><use xlink:href="#pohon" x="1500" y="750"/>
+<ellipse class="lp" cx="1270" cy="690" rx="250" ry="80" fill="url(#cahaya)" opacity=".55"/>
+<g stroke="#0c1540" stroke-width="10"><path d="M1090 700V790M1150 700V800M1210 700V806M1270 700V808M1330 700V808M1390 700V804M1450 700V796"/></g>
+<rect x="1072" y="692" width="396" height="14" rx="3" fill="#0c1540"/>
+<rect x="1084" y="626" width="372" height="68" fill="#1c2c66"/>
+<path d="M1050 632 L1112 548 H1428 L1490 632Z" fill="url(#atap)"/>
+<path d="M1112 548H1428" stroke="#3f57a0" stroke-width="5"/>
+<path d="M1112 550 Q1092 536 1090 508 Q1106 524 1126 548Z M1428 550 Q1448 536 1450 508 Q1434 524 1414 548Z" fill="#f2913d"/>
+<use xlink:href="#jendela" x="1100" y="644"/><use xlink:href="#jendela" x="1146" y="644"/><use xlink:href="#jendela" x="1192" y="644"/><use xlink:href="#jendela" x="1322" y="644"/><use xlink:href="#jendela" x="1368" y="644"/><use xlink:href="#jendela" x="1414" y="644"/>
+<path d="M1246 694V640H1294V694Z" fill="#ffbf66"/><path d="M1270 640V694" stroke="#d98a3c" stroke-width="3"/>
+<path d="M1252 706 L1226 812 M1288 706 L1262 812 M1247 726H1283M1242 746H1278M1237 766H1273M1232 786H1268" stroke="#0c1540" stroke-width="6"/>
+<path d="M0 900 Q220 846 470 878 Q700 906 900 886 Q1200 850 1600 896 V1000 H0Z" fill="#0b1438"/>
+<g fill="none" stroke="#16245c" stroke-width="7" stroke-linecap="round"><path d="M70 1000 Q90 930 60 880M90 1000 Q130 930 150 900M50 1000 Q30 940 0 920M1530 1000 Q1510 930 1540 880M1510 1000 Q1480 940 1450 920"/></g>
+</svg>
