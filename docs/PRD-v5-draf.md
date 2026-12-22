@@ -306,7 +306,7 @@ Malam latihan di tepi sungai, dengan lamin yang lampunya menyala. Dua unsur jadi
 | nila | `#12214f` | Panel gelap |
 | biru | `#1d3576` | Tautan, ikon |
 | tinta | `#14214a` | Teks utama |
-| tinta-redup | `#46557f` | Keterangan |
+| tinta-redup | `#2f3b60` | Keterangan |
 | jingga | `#f2913d` | Tombol utama dan menu aktif |
 | lampu | `#ffc061` | Yang menyala di latar gelap |
 | senja | `#ffb877` | Kartu sekunder |
@@ -316,8 +316,10 @@ Malam latihan di tepi sungai, dengan lamin yang lampunya menyala. Dua unsur jadi
 Status selalu memakai tulisan, tidak hanya warna. Teks di atas jingga memakai `malam`, bukan putih.
 
 ### Huruf dan bentuk
-- Judul dan nominal: Gabarito 700/800. Isi: Plus Jakarta Sans 400 sampai 700.
-- Teks isi 16 sampai 17 px. Keterangan paling kecil 14 px, label bulan 13 px.
+- Judul dan nominal 24 px ke atas: Gabarito 700, jarak baris 1,16. Selain itu Plus Jakarta Sans 500 sampai 700.
+- Font disimpan di aplikasi sendiri, tidak diambil dari Google, supaya tetap tampil di jaringan lambat.
+- **Teks paling kecil 16 px di semua layar**, termasuk keterangan, lencana, dan label bulan.
+- Teks di atas ilustrasi harus putih, tebal 600, dan berbayang. Tidak ada bintang atau hiasan di belakang huruf.
 - Lembar besar 36 sampai 48 px, kartu 28 px, tombol berbentuk pil.
 - Tanpa gaya buku tulis kotak-kotak, tanpa cahaya neon, tanpa bayangan tebal.
 
@@ -351,7 +353,7 @@ Warna dan kejernihan tidak memakai pantulan pegas. Semua gerak mati kalau perang
 - **Keamanan:** bcrypt, batas login 5 kali per menit, jenis unggahan dibaca dari isinya, folder unggahan tidak bisa menjalankan PHP.
 - **Kecepatan:** halaman publik di bawah 2 detik pada 3G. Ilustrasi berupa SVG kecil, foto berupa WebP.
 - **Keandalan:** cadangan harian disimpan 30 hari. Pemulihan wajib diuji sebelum menerima uang sungguhan.
-- **Aksesibilitas:** kontras teks minimal 4,5 banding 1, bisa dipakai dengan papan ketik, gerak mati bila perangkat meminta.
+- **Aksesibilitas:** kontras teks minimal 4,5 banding 1, target 7 banding 1 untuk teks isi, bisa dipakai dengan papan ketik, gerak mati bila perangkat meminta.
 - **Stack:** Laravel 13, Blade, Tailwind, Alpine.js, MySQL 8, Filament v5, Playwright. Akses publik lewat Cloudflare Tunnel.
 
 ### Hosting di server mimi
@@ -408,6 +410,7 @@ Skenario uji wajib v4.0 bab 16 tetap berlaku, ditambah:
 |---|---|---|---|
 | T0 | **Selesai.** Demo statis untuk ditunjukkan ke pengurus | - | Tautan demo bisa dibuka dari HP |
 | T1 | **Selesai.** Fitur 03 di branch `fitur-03-kas` | - | Tidak ada pekerjaan yang hanya ada di laptop |
+| T1b | Pasang aplikasi di mimi, akses lewat Tailscale tanpa domain | T1 | Masuk, panel, dan tagihan berjalan di HP lewat Tailscale |
 | T2 | Ganti token desain, CLAUDE.md, CSS, dan tes token | T1, desain disetujui | Halaman masuk dan daftar memakai tema baru |
 | T3 | Tutup fitur 03: BR-27 dan BR-30, perbaiki isi seeder struktur, gabungkan ke `main` | T1 | Bulan bolong tertambal sendiri |
 | T4 | Tolak pendaftar (B-18) | T1 | Pendaftar ditolak tanpa NIA |
@@ -416,7 +419,7 @@ Skenario uji wajib v4.0 bab 16 tetap berlaku, ditambah:
 | T7 | Fitur 05 bayar, web dan HP | T5, T6 | Satu pembayaran sampai bukti terkirim |
 | T8 | Fitur 06 verifikasi dan buku kas | T7 | Bukti disetujui, jendela menyala, saldo cocok |
 | T9 | Fitur 07 dasbor dan Profil saya | T5, T8 | Warga dan Anggota melihat isi berbeda |
-| T10 | Pasang di mimi, uji pemulihan cadangan, uji coba 5 warga | T9, P1 sampai P3 | Siap menerima uang sungguhan |
+| T10 | Pindah ke domain, uji pemulihan cadangan, uji coba 5 warga | T9, P1 sampai P3 | Siap menerima uang sungguhan |
 | T11 | Beranda publik, profil, struktur | T2, T5 | Halaman publik bisa dibagikan |
 | T12 | Fitur 08, 10, 12, lalu 13 | T10 | Dikerjakan satu per satu |
 
