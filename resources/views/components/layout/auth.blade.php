@@ -6,6 +6,8 @@
     <main class="relative flex min-h-screen flex-col md:items-end md:justify-center md:px-[5vw] md:py-24">
         <img
             src="{{ asset('gambar/lembah.svg') }}"
+            data-pertarungan="komputer"
+            data-kosong="{{ asset('gambar/lembah-kosong.svg') }}"
             alt=""
             class="absolute inset-x-0 top-0 h-[280px] w-full object-cover object-[88%_100%] md:h-full md:object-[40%_100%]"
         >

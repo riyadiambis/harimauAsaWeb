@@ -94,3 +94,31 @@ test('memilih sabuk mengganti harimau dan keterangannya', async ({ page }) => {
     await expect(page.getByAltText('Harimau putih')).toBeVisible();
     await expect(page.getByText('mampu mengendalikan diri')).toBeVisible();
 });
+
+test('pesilat bertarung, bisa dijeda, dan suaranya mati sampai diminta', async ({ page }) => {
+    const galat = [];
+    page.on('pageerror', (e) => galat.push(e.message));
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const pesilat = page.locator('[data-laga] g g').first();
+    const awal = await pesilat.getAttribute('transform');
+    await expect.poll(() => pesilat.getAttribute('transform')).not.toBe(awal);
+
+    await page.getByRole('button', { name: 'Nyalakan suara' }).click();
+    await expect(page.getByRole('button', { name: 'Matikan suara' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Jeda pertarungan' }).click();
+    await page.waitForTimeout(100);
+    const diam = await pesilat.getAttribute('transform');
+    await page.waitForTimeout(400);
+    expect(await pesilat.getAttribute('transform')).toBe(diam);
+    expect(galat).toEqual([]);
+});
+
+test('gerak dikurangi: gambar diam tetap dipakai', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    await expect(page.locator('[data-laga]')).toHaveCount(0);
+    await expect(page.locator('img[data-pertarungan]')).toHaveAttribute('src', /lembah\.svg$/);
+});

@@ -70,6 +70,12 @@ Pegas `ease-pegas` untuk posisi dan ukuran. Warna dan kejernihan lurus. Semua ma
 
 ---
 
+### Pertarungan di beranda
+
+`resources/js/pertarungan.js`. Pose kunci ada di bagian atas berkas, urutan jurus di `ALUR`. Dua pesilat harus selalu berakhir dengan saling hormat. Suara dibuat Web Audio, **mati sampai ditekan**, dan berhenti saat pemandangan tidak terlihat. Selalu sediakan tombol jeda.
+
+---
+
 ## Gambar
 
 Ada di `public/gambar`. Ilustrasi dibuat dengan Gemini, logo resmi dari AD/ART dan tidak digambar ulang. Gambar hiasan memakai `alt=""`.

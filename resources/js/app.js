@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { Pertarungan } from './pertarungan.js';
 
 window.Alpine = Alpine;
 
@@ -53,5 +54,17 @@ Alpine.data('menuBawah', (bagian) => ({
         });
     },
 }));
+
+// Pesilat di pemandangan bertarung. Saat gerak dikurangi, gambar diamnya tetap dipakai.
+document.querySelectorAll('img[data-pertarungan]').forEach((gambar) => {
+    const lebarCukup = gambar.dataset.pertarungan !== 'komputer' || window.matchMedia('(min-width: 768px)').matches;
+
+    if (!tenang.matches && lebarCukup) {
+        new Pertarungan(gambar, {
+            kosong: gambar.dataset.kosong,
+            kendali: gambar.dataset.pertarungan === 'penuh',
+        });
+    }
+});
 
 Alpine.start();

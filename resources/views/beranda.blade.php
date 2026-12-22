@@ -37,6 +37,8 @@
     <header id="atas" class="relative flex min-h-[660px] flex-col overflow-hidden bg-dalam text-surface md:min-h-[820px]">
         <img
             src="{{ asset('gambar/lembah.svg') }}"
+            data-pertarungan="penuh"
+            data-kosong="{{ asset('gambar/lembah-kosong.svg') }}"
             alt="Dua pesilat berlatih di tepi sungai saat malam, dekat rumah lamin yang lampunya menyala"
             class="absolute inset-0 size-full object-cover object-[48%_100%]"
         >

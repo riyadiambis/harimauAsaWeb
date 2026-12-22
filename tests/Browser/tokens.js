@@ -44,7 +44,10 @@ export function periksaHalaman() {
         return s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0' && r.width > 0 && r.height > 0;
     };
     const nama = (el) => `${el.tagName.toLowerCase()} "${(el.textContent || el.id).trim().slice(0, 30)}"`;
-    const semua = [...document.querySelectorAll('body, body *')].filter(terlihat);
+    const semua = [...document.querySelectorAll('body, body *')]
+        // Panggung pertarungan sengaja lebih lebar dari layar dan dipotong wadahnya.
+        .filter((el) => !el.closest('[data-laga]'))
+        .filter(terlihat);
 
     // --- 1. Warna di luar token ---------------------------------------------
     const warnaLiar = new Set();
