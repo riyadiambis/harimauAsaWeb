@@ -6,6 +6,7 @@ window.Alpine = Alpine;
 // Gerak dimatikan bila perangkat memintanya, kecuali pengunjung sudah menekan
 // "Putar animasi". Pilihannya diingat di browser itu saja.
 const KUNCI_GERAK = 'harimau-gerak';
+const KUNCI_SUARA = 'harimau-suara';
 const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)');
 const simpanan = (kerja) => {
     try {
@@ -80,6 +81,9 @@ document.querySelectorAll('img[data-pertarungan]').forEach((gambar) => {
         kosong: gambar.dataset.kosong,
         kendali,
         langsung: !tenang(),
+        // Menyala sendiri, kecuali pengunjung pernah mematikannya.
+        bersuara: simpanan((s) => s.getItem(KUNCI_SUARA)) !== 'mati',
+        saatSuara: (nyala) => simpanan((s) => s.setItem(KUNCI_SUARA, nyala ? 'nyala' : 'mati')),
         saatDiputar: () => simpanan((s) => s.setItem(KUNCI_GERAK, 'ya')),
     });
 });

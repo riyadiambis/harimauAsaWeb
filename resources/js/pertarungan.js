@@ -3,7 +3,8 @@
  *
  * Tanpa pustaka dan tanpa berkas audio. Gerak dihitung dari pose kunci (posisi
  * tangan dan kaki) lalu siku dan lutut dicari dengan IK dua tulang. Suara
- * disintesis Web Audio dan baru menyala setelah pengunjung menekan tombolnya.
+ * disintesis Web Audio dan menyala sendiri. Bila browser menahannya, suara
+ * mulai pada klik, sentuhan, atau ketikan pertama di halaman.
  *
  * Tanpa JavaScript, gambar aslinya (dengan pesilat diam) tetap tampil. Saat
  * perangkat meminta gerak dikurangi, pesilat diam dulu dan ada tombol untuk
@@ -301,18 +302,23 @@ const IKON = {
     main: 'M8 5L19 12L8 19Z',
 };
 
+// Jenis kejadian yang diakui browser sebagai izin untuk bersuara.
+const SENTUHAN = ['click', 'touchend', 'keydown'];
+
 export class Pertarungan {
     /**
      * @param {HTMLImageElement} gambar pemandangan berisi pesilat diam
-     * @param {{ kosong: string, kendali?: boolean, langsung?: boolean, saatDiputar?: () => void }} pilihan
+     * @param {{ kosong: string, kendali?: boolean, langsung?: boolean, bersuara?: boolean, saatDiputar?: () => void, saatSuara?: (nyala: boolean) => void }} pilihan
      *        `kosong` alamat gambar tanpa pesilat, `langsung` bertarung tanpa menunggu tombol
      */
-    constructor(gambar, { kosong, kendali = true, langsung = true, saatDiputar = null }) {
+    constructor(gambar, { kosong, kendali = true, langsung = true, bersuara = false, saatDiputar = null, saatSuara = null }) {
         this.kosong = kosong;
         this.jalan = langsung;
         this.pernah = langsung;
         this.saatDiputar = saatDiputar;
-        this.bersuara = false;
+        this.saatSuara = saatSuara;
+        // Tanpa tombol berarti tidak bisa dimatikan, jadi jangan bersuara.
+        this.bersuara = bersuara && kendali;
         this.terlihat = true;
         this.i = 0;
         this.t = 0;
@@ -340,6 +346,12 @@ export class Pertarungan {
 
         if (kendali) {
             this.buatKendali();
+            this.sentuh = (e) => {
+                if (!this.panel.contains(e.target)) {
+                    this.aturSuara();
+                }
+            };
+            SENTUHAN.forEach((j) => document.addEventListener(j, this.sentuh, true));
         }
 
         this.pengamat = new IntersectionObserver(([m]) => {
@@ -402,9 +414,10 @@ export class Pertarungan {
             return b;
         };
         this.tombolSuara = tombol(() => {
-            this.bersuara = !this.bersuara;
+            // Suara yang masih ditahan browser dianggap mati, jadi klik ini menyalakannya.
+            this.bersuara = !this.terdengar;
+            this.saatSuara?.(this.bersuara);
             if (this.bersuara) {
-                this.suara ??= new Suara();
                 this.putar();
             }
             this.aturSuara();
@@ -436,7 +449,7 @@ export class Pertarungan {
             b.title = label;
             b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[ikon]}"/></svg>`;
         };
-        isi(this.tombolSuara, this.bersuara ? 'suara' : 'bisu', this.bersuara ? 'Matikan suara' : 'Nyalakan suara');
+        isi(this.tombolSuara, this.terdengar ? 'suara' : 'bisu', this.terdengar ? 'Matikan suara' : 'Nyalakan suara');
         isi(this.tombolJeda, this.jalan ? 'jeda' : 'main', this.jalan ? 'Jeda pertarungan' : this.pernah ? 'Lanjutkan pertarungan' : 'Putar animasi');
         // Belum pernah diputar: tulisannya ditampilkan supaya orang tahu ada animasi.
         this.tombolJeda.style.cssText = this.tombolJeda.style.cssText.replace(/width: [^;]+;/, `width: ${this.pernah ? '48px' : 'auto'};`).replace(/padding: [^;]+;/, `padding: ${this.pernah ? '0px' : '0px 20px 0px 14px'};`);
@@ -453,7 +466,16 @@ export class Pertarungan {
         return this.jalan && this.terlihat && !document.hidden;
     }
 
+    /** Suara diminta dan browser sudah mengizinkannya. */
+    get terdengar() {
+        return this.bersuara && this.suara?.ctx.state === 'running';
+    }
+
     aturSuara() {
+        if (this.bersuara && this.hidup && !this.suara) {
+            this.suara = new Suara();
+            this.suara.ctx.addEventListener('statechange', () => this.lukisKendali());
+        }
         this.suara?.atur(this.bersuara && this.hidup);
     }
 
@@ -461,7 +483,7 @@ export class Pertarungan {
         if (!k) {
             return;
         }
-        const bunyi = this.bersuara && this.suara;
+        const bunyi = this.terdengar && this.suara;
         if (k.desir) {
             this.jejak = { siapa: k.desir[0], bagian: k.desir[1], titik: [], umur: 0 };
             bunyi && bunyi.desir();
@@ -497,7 +519,7 @@ export class Pertarungan {
         this.lalu = kini;
         if (this.hidup) {
             this.maju(nyata);
-            if (this.bersuara && this.suara) {
+            if (this.terdengar) {
                 this.suara.iringi();
             }
         }
@@ -592,6 +614,7 @@ export class Pertarungan {
         this.pengamat.disconnect();
         this.ukur.disconnect();
         document.removeEventListener('visibilitychange', this.tampak);
+        SENTUHAN.forEach((j) => document.removeEventListener(j, this.sentuh, true));
         this.suara?.ctx.close();
         this.kotak.remove();
         this.panel?.remove();

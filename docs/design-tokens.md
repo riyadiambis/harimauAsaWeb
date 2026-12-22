@@ -72,7 +72,7 @@ Pegas `ease-pegas` untuk posisi dan ukuran. Warna dan kejernihan lurus. Semua ma
 
 ### Pertarungan di beranda
 
-`resources/js/pertarungan.js`. Pose kunci ada di bagian atas berkas, urutan jurus di `ALUR`. Dua pesilat harus selalu berakhir dengan saling hormat. Suara dibuat Web Audio, **mati sampai ditekan**, dan berhenti saat pemandangan tidak terlihat. Selalu sediakan tombol jeda. Saat `prefers-reduced-motion`, pesilat diam dan tombolnya bertulisan "Putar animasi".
+`resources/js/pertarungan.js`. Pose kunci ada di bagian atas berkas, urutan jurus di `ALUR`. Dua pesilat harus selalu berakhir dengan saling hormat. Suara dibuat Web Audio, **menyala sendiri** (atau pada klik pertama bila browser menahannya), pilihan mematikannya diingat, dan berhenti saat pemandangan tidak terlihat. Selalu sediakan tombol jeda. Saat `prefers-reduced-motion`, pesilat diam dan tombolnya bertulisan "Putar animasi".
 
 ---
 

@@ -95,7 +95,7 @@ test('memilih sabuk mengganti harimau dan keterangannya', async ({ page }) => {
     await expect(page.getByText('mampu mengendalikan diri')).toBeVisible();
 });
 
-test('pesilat bertarung, bisa dijeda, dan suaranya mati sampai diminta', async ({ page }) => {
+test('pesilat bertarung, bisa dijeda, dan suaranya menyala sendiri', async ({ page }) => {
     const galat = [];
     page.on('pageerror', (e) => galat.push(e.message));
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -104,6 +104,15 @@ test('pesilat bertarung, bisa dijeda, dan suaranya mati sampai diminta', async (
     const awal = await pesilat.getAttribute('transform');
     await expect.poll(() => pesilat.getAttribute('transform')).not.toBe(awal);
 
+    // Browser boleh menahan suara sampai ada klik pertama, di mana pun kliknya.
+    await page.getByRole('heading', { level: 1 }).click();
+    await page.getByRole('button', { name: 'Matikan suara' }).click();
+    await expect(page.getByRole('button', { name: 'Nyalakan suara' })).toBeVisible();
+
+    // Pilihan mematikan suara diingat.
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByRole('heading', { level: 1 }).click();
+    await page.waitForTimeout(300);
     await page.getByRole('button', { name: 'Nyalakan suara' }).click();
     await expect(page.getByRole('button', { name: 'Matikan suara' })).toBeVisible();
 
