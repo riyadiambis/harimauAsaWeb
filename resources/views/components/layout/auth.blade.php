@@ -1,24 +1,19 @@
 @props(['judul'])
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $judul }} — {{ config('app.name') }}</title>
+{{-- HP: pemandangan di atas, formulir naik sebagai lembar.
+     Komputer: pemandangan memenuhi layar, formulir jadi kartu di kanan. --}}
+<x-layout.dasar :judul="$judul" class="bg-dalam">
+    <main class="relative flex min-h-screen flex-col md:items-end md:justify-center md:px-[5vw] md:py-24">
+        <img
+            src="{{ asset('gambar/lembah.svg') }}"
+            alt=""
+            class="absolute inset-x-0 top-0 h-[280px] w-full object-cover object-[88%_100%] md:h-full md:object-[40%_100%]"
+        >
 
-    @fonts
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-canvas font-sans text-isi text-ink antialiased">
-    {{-- min-h-screen + justify-center: kartu di tengah saat muat, dan wadahnya
-         ikut memanjang (bukan terpotong) kalau form lebih tinggi dari layar. --}}
-    <main class="flex min-h-screen flex-col justify-center px-4 py-10 sm:px-6">
-        <div class="mx-auto flex w-full max-w-[420px] flex-col gap-8">
-            <p class="text-center text-judul-bagian text-brand">Pertalian Silat Harimau Asa</p>
+        <x-logo class="absolute left-5 top-8 md:left-[5vw]" />
 
+        <div class="relative mt-[200px] flex w-full flex-1 flex-col gap-6 rounded-t-lembar bg-surface px-6 pb-10 pt-7 md:mt-0 md:w-[440px] md:flex-none md:rounded-lembar md:p-8">
             {{ $slot }}
         </div>
     </main>
-</body>
-</html>
+</x-layout.dasar>

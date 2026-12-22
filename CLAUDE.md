@@ -28,12 +28,17 @@ Kalau isi file fitur bertentangan dengan PRD, **file fitur yang menang** (lebih 
 
 Detail lengkap di `docs/design-tokens.md`. Yang paling sering dilanggar:
 
-- DILARANG memakai warna di luar variabel CSS terdaftar
-- DILARANG ikon dekoratif besar sebagai pengisi ruang kosong. Ikon hanya bila ukurannya disebut eksplisit dalam spesifikasi
-- Bayangan maksimal `0 1px 3px rgba(38,37,31,0.06)`. Tanpa gradien, tanpa glow
-- Jarak antar section 32px, padding kartu 24px, radius kartu 16px
-- Jarak antar elemen di dalam kartu pakai `gap` di parent flex, bukan margin per anak
+- DILARANG memakai warna di luar token `@theme` di `resources/css/app.css`
+- Teks paling kecil **16px**, termasuk label, lencana, dan keterangan
+- Teks di atas jingga (`action`) selalu `malam`, bukan putih
+- Teks di atas ilustrasi: putih, berat 600, berbayang gelap
+- Gabarito (`font-judul`) hanya untuk judul 24px ke atas. Selain itu Plus Jakarta Sans
+- Tampilan HP dirancang sendiri, bukan versi komputer yang dikecilkan. Target sentuh minimal 48px
+- Pegas hanya untuk posisi dan ukuran, tidak untuk warna dan kejernihan. Semua gerak mati saat `prefers-reduced-motion`
+- Jarak antar elemen pakai `gap` di parent flex, bukan margin per anak
 - Judul pakai sentence case, bukan Title Case
+
+Contoh rupa semua halaman: branch `demo-tampilan` dan https://riyadiambis.github.io/harimauAsaWeb/
 
 ## Aturan bisnis yang paling sering dilanggar
 

@@ -7,32 +7,34 @@
     'galat' => true,
 ])
 
+@php
+    $bermasalah = $galat && $errors->has($nama);
+    $penjelas = trim(($keterangan ? "{$nama}-keterangan " : '').($bermasalah ? "{$nama}-galat" : ''));
+@endphp
+
 {{-- Jarak antar elemen pakai gap di parent, bukan margin per anak. --}}
-<div class="flex flex-col gap-2">
-    <label for="{{ $nama }}" class="text-label text-ink-muted">{{ $label }}</label>
+<div class="flex flex-col gap-1.5">
+    <label for="{{ $nama }}" class="text-label font-semibold text-ink">{{ $label }}</label>
 
     <input
         id="{{ $nama }}"
         name="{{ $nama }}"
         type="{{ $tipe }}"
         @if ($tipe !== 'password') value="{{ $nilai }}" @endif
-        {{-- Fokus hanya mengubah warna border jadi --ink-muted. Tanpa ring: dua
-             lapis garis membuat kolom ber-autofocus terlihat jauh lebih berat
-             daripada sisa halaman, dan itu melawan gaya soft minimalism. --}}
+        @if ($penjelas) aria-describedby="{{ $penjelas }}" @endif
+        @if ($bermasalah) aria-invalid="true" @endif
         {{ $attributes->merge([
-            'class' => 'w-full rounded-kontrol border border-line bg-surface px-3.5 py-2.5 text-isi text-ink placeholder:text-ink-faint focus:border-ink-muted focus:outline-none',
+            'class' => 'h-14 w-full rounded-kontrol border-2 bg-canvas px-4 text-isi text-ink '.($bermasalah ? 'border-state-late' : 'border-line-kontrol'),
         ]) }}
     >
 
     {{ $slot }}
 
     @if ($keterangan)
-        <p class="text-label text-ink-muted">{{ $keterangan }}</p>
+        <p id="{{ $nama }}-keterangan" class="text-label text-ink-muted">{{ $keterangan }}</p>
     @endif
 
-    @if ($galat)
-        @error($nama)
-            <p class="text-label text-state-late">{{ $message }}</p>
-        @enderror
+    @if ($bermasalah)
+        <p id="{{ $nama }}-galat" class="text-label font-semibold text-state-late">{{ $errors->first($nama) }}</p>
     @endif
 </div>

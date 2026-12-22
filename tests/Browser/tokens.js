@@ -1,24 +1,5 @@
-// Palet resmi docs/design-tokens.md. Dipakai untuk memeriksa tidak ada warna
-// di luar daftar (larangan #2).
-export const PALET = {
-    canvas: [242, 241, 237],
-    surface: [251, 250, 248],
-    'surface-alt': [234, 232, 226],
-    line: [226, 224, 217],
-    ink: [38, 37, 31],
-    'ink-muted': [110, 108, 100],
-    'ink-faint': [155, 153, 143],
-    brand: [122, 59, 51],
-    action: [47, 46, 40],
-    'action-hover': [69, 68, 60],
-    'state-paid': [74, 107, 82],
-    'state-wait': [138, 109, 59],
-    'state-late': [140, 59, 52],
-    'state-none': [180, 178, 169],
-};
-
 export const HALAMAN = [
-    // Beranda publik — dibuka tanpa akun.
+    // Beranda publik - dibuka tanpa akun.
     { nama: 'beranda', jalur: '/' },
     { nama: 'masuk', jalur: '/masuk' },
     { nama: 'daftar', jalur: '/daftar' },
@@ -30,120 +11,116 @@ export const HALAMAN = [
 export const AKUN_UJI = { username: 'wargacoba1', sandi: 'wargawarga1' };
 
 /**
- * Dijalankan di dalam browser. Mengumpulkan semua pelanggaran token dalam satu
- * lintasan supaya satu kali jalan menampilkan seluruh masalah, bukan yang pertama saja.
+ * Dijalankan di dalam browser. Mengumpulkan semua pelanggaran docs/design-tokens.md
+ * dalam satu lintasan supaya satu kali jalan menampilkan seluruh masalah.
  */
-export function periksaHalaman(palet) {
-    const izin = Object.values(palet);
-    const cocok = (r, g, b) => izin.some(([pr, pg, pb]) => pr === r && pg === g && pb === b);
-
-    const uraiWarna = (nilai) => {
-        const m = String(nilai).match(/rgba?\(([^)]+)\)/);
-        if (!m) return null;
-        const bagian = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
-        const [r, g, b, a = 1] = bagian;
-        return { r, g, b, a };
+export function periksaHalaman() {
+    const kanvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const keRgb = (warna) => {
+        kanvas.clearRect(0, 0, 1, 1);
+        kanvas.fillStyle = warna;
+        kanvas.fillRect(0, 0, 1, 1);
+        return [...kanvas.getImageData(0, 0, 1, 1).data];
     };
+
+    // Palet dibaca dari @theme, bukan disalin ke sini, supaya tidak pernah berbeda.
+    const akar = getComputedStyle(document.documentElement);
+    const palet = new Set();
+    for (const lembar of document.styleSheets) {
+        let teks = '';
+        try {
+            teks = [...lembar.cssRules].map((r) => r.cssText).join('\n');
+        } catch {
+            continue;
+        }
+        for (const [, nama] of teks.matchAll(/(--color-[\w-]+)\s*:/g)) {
+            palet.add(keRgb(akar.getPropertyValue(nama)).slice(0, 3).join());
+        }
+    }
 
     const terlihat = (el) => {
         const s = getComputedStyle(el);
-        if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') return false;
         const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0;
+        return s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0' && r.width > 0 && r.height > 0;
     };
+    const nama = (el) => `${el.tagName.toLowerCase()} "${(el.textContent || el.id).trim().slice(0, 30)}"`;
+    const semua = [...document.querySelectorAll('body, body *')].filter(terlihat);
 
-    const semua = [...document.querySelectorAll('body *')].filter(terlihat);
-
-    // --- 1. Warna di luar palet -------------------------------------------
-    const warnaLiar = [];
-    const properti = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor'];
-
+    // --- 1. Warna di luar token ---------------------------------------------
+    const warnaLiar = new Set();
     for (const el of semua) {
         const s = getComputedStyle(el);
-        for (const prop of properti) {
-            const w = uraiWarna(s[prop]);
-            if (!w || w.a === 0) continue;
-            // Border hanya relevan kalau lebarnya bukan nol.
-            if (prop.startsWith('border')) {
-                const sisi = prop.replace('Color', 'Width');
-                if (parseFloat(s[sisi]) === 0) continue;
-            }
-            if (!cocok(w.r, w.g, w.b)) {
-                warnaLiar.push(`${el.tagName.toLowerCase()}.${el.className || '-'} ${prop}=${s[prop]}`);
+        const dipakai = [s.color, s.backgroundColor];
+        if (parseFloat(s.borderTopWidth) > 0) {
+            dipakai.push(s.borderTopColor);
+        }
+        for (const w of dipakai) {
+            const [r, g, b, a] = keRgb(w);
+            if (a > 0 && !palet.has([r, g, b].join())) {
+                warnaLiar.add(`${nama(el)} ${w}`);
             }
         }
     }
 
-    // --- 2. Ikon dekoratif yang tidak diminta ------------------------------
-    const ikon = [...document.querySelectorAll('svg, i.fa, [class*="icon"]')].map(
-        (el) => `${el.tagName.toLowerCase()}.${el.className || '-'}`
-    );
-
-    // --- 3. Tumpang tindih antar saudara -----------------------------------
-    const tumpang = [];
-    const statis = (el) => {
-        const p = getComputedStyle(el).position;
-        return p === 'static' || p === 'relative';
+    // --- 2 dan 3. Teks di bawah 16px, dan kontras kurang --------------------
+    const terang = ([r, g, b]) => {
+        const [x, y, z] = [r, g, b].map((v) => {
+            const n = v / 255;
+            return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * x + 0.7152 * y + 0.0722 * z;
     };
-
-    for (const induk of [...document.querySelectorAll('body *')]) {
-        const anak = [...induk.children].filter((el) => terlihat(el) && statis(el));
-        for (let i = 0; i < anak.length; i++) {
-            for (let j = i + 1; j < anak.length; j++) {
-                const a = anak[i].getBoundingClientRect();
-                const b = anak[j].getBoundingClientRect();
-                const potong =
-                    Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
-                    Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-                if (potong > 1) {
-                    tumpang.push(
-                        `${anak[i].tagName.toLowerCase()}.${anak[i].className || '-'} ↔ ${anak[j].tagName.toLowerCase()}.${anak[j].className || '-'}`
-                    );
-                }
+    const latar = (el) => {
+        for (let b = el; b; b = b.parentElement) {
+            const w = keRgb(getComputedStyle(b).backgroundColor);
+            if (w[3] > 250) {
+                return w;
             }
         }
-    }
-
-    // --- 4. Pola kartu: radius 16px harus berpasangan dengan padding 24px ---
-    const kartuSalah = [];
+        return [255, 255, 255];
+    };
+    const terlaluKecil = new Set();
+    const kontrasKurang = new Set();
     for (const el of semua) {
-        const s = getComputedStyle(el);
-        if (parseFloat(s.borderTopLeftRadius) !== 16) continue;
-        const pad = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].map((p) => parseFloat(s[p]));
-        if (pad.some((v) => v !== 24)) {
-            kartuSalah.push(`padding=${pad.join('/')} pada .${el.className || '-'}`);
+        const punyaTeks = [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+        if (!punyaTeks && el.tagName !== 'INPUT') {
+            continue;
         }
-        if (s.boxShadow !== 'none' && !s.boxShadow.includes('0.06')) {
-            kartuSalah.push(`bayangan=${s.boxShadow}`);
+        const s = getComputedStyle(el);
+        if (parseFloat(s.fontSize) < 16) {
+            terlaluKecil.add(`${nama(el)} ${s.fontSize}`);
+        }
+        const a = terang(keRgb(s.color));
+        const b = terang(latar(el));
+        const nilai = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (nilai < 4.5) {
+            kontrasKurang.add(`${nama(el)} ${nilai.toFixed(1)}`);
         }
     }
 
-    // --- 5. Font sungguh termuat -------------------------------------------
-    const fontBody = getComputedStyle(document.body).fontFamily;
-    const fontTermuat = document.fonts.check('400 15px "Plus Jakarta Sans"');
+    // --- 4. Target sentuh di bawah 48px. Tautan di dalam kalimat dikecualikan.
+    const targetKecil = semua
+        .filter((el) => el.matches('button, input:not([type="checkbox"]), a') && getComputedStyle(el).display !== 'inline')
+        .filter((el) => el.getBoundingClientRect().height < 47.5)
+        .map((el) => `${nama(el)} ${el.getBoundingClientRect().height}px`);
 
-    // --- 6. Meluber mendatar ------------------------------------------------
-    const meluber = document.documentElement.scrollWidth > window.innerWidth + 1;
-
-    // --- 7. Jarak antar section di kolom utama -----------------------------
-    const kolom = document.querySelector('main > div');
-    const gapKolom = kolom ? getComputedStyle(kolom).rowGap : null;
-
-    // --- 8. Padding halaman -------------------------------------------------
-    const main = document.querySelector('main');
-    const padMain = main ? getComputedStyle(main).paddingLeft : null;
+    // --- 5. Teks terpotong atau keluar layar ---------------------------------
+    const keluarLayar = semua
+        .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.left < -1 || r.right > window.innerWidth + 1;
+        })
+        .map(nama);
 
     return {
-        warnaLiar: [...new Set(warnaLiar)],
-        ikon,
-        tumpang: [...new Set(tumpang)],
-        kartuSalah: [...new Set(kartuSalah)],
-        fontBody,
-        fontTermuat,
-        meluber,
-        gapKolom,
-        padMain,
-        lebarDokumen: document.documentElement.scrollWidth,
-        lebarViewport: window.innerWidth,
+        jumlahToken: palet.size,
+        warnaLiar: [...warnaLiar],
+        terlaluKecil: [...terlaluKecil],
+        kontrasKurang: [...kontrasKurang],
+        targetKecil,
+        keluarLayar,
+        gambarRusak: [...document.images].filter((g) => g.complete && !g.naturalWidth).map((g) => g.src),
+        fontTermuat: document.fonts.check('500 17px "Plus Jakarta Sans"') && document.fonts.check('700 36px "Gabarito"'),
+        meluber: document.documentElement.scrollWidth > window.innerWidth + 1,
     };
 }

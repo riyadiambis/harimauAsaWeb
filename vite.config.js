@@ -8,16 +8,15 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
-            // docs/design-tokens.md: Plus Jakarta Sans untuk teks, JetBrains Mono
-            // khusus angka. Di-host sendiri lewat plugin — mini PC ini tidak
-            // selalu punya jalur keluar, jadi jangan bergantung pada CDN saat
-            // halaman dibuka.
+            // docs/design-tokens.md: Gabarito untuk judul, Plus Jakarta Sans untuk
+            // isi. Di-host sendiri lewat plugin - mini PC ini tidak selalu punya
+            // jalur keluar, jadi jangan bergantung pada CDN saat halaman dibuka.
             fonts: [
                 bunny('Plus Jakarta Sans', {
-                    weights: [400, 500, 600],
+                    weights: [500, 600, 700],
                 }),
-                bunny('JetBrains Mono', {
-                    weights: [500],
+                bunny('Gabarito', {
+                    weights: [700],
                 }),
             ],
         }),

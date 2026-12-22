@@ -77,6 +77,48 @@ class BerandaTest extends TestCase
             ->assertSee('2020');
     }
 
+    /** Isi dari AD/ART: enam tingkat sabuk, waktu latihan, dan syarat anggota. */
+    public function test_memuat_isi_resmi_dari_ad_art(): void
+    {
+        $respons = $this->get('/');
+
+        foreach (['Hitam atau polos', 'Kuning', 'Oren', 'Merah, warga tingkat 1', 'Merah, warga tingkat 2', 'Putih, warga tingkat 3'] as $sabuk) {
+            $respons->assertSee('aria-label="'.$sabuk.'"', false);
+        }
+
+        $respons->assertSeeTextInOrder(['16.00', 'sampai 18.00', '20.00', 'sampai 22.00'])
+            ->assertSee('14 tahun atau kelas 3 SMP')
+            ->assertSee('20 Agustus 2020');
+    }
+
+    /** BR-19 dan BR-21: username dan kode rahasia perguruan tidak ada di halaman publik. */
+    public function test_tidak_membocorkan_username_dan_kode_rahasia(): void
+    {
+        $user = $this->penggunaDengan(['is_sekben']);
+        $isi = $this->actingAs($user)->get('/')->getContent();
+
+        foreach ([$user->username, 'kode angka', 'kode bentuk', 'sumpah warga'] as $rahasia) {
+            $this->assertStringNotContainsStringIgnoringCase($rahasia, $isi);
+        }
+    }
+
+    /** Tamu diajak mendaftar; yang sudah masuk tidak. */
+    public function test_ajakan_daftar_hanya_untuk_tamu(): void
+    {
+        $this->get('/')->assertSee('href="'.route('daftar').'"', false);
+
+        $this->actingAs($this->penggunaDengan([]))->get('/')
+            ->assertDontSee('href="'.route('daftar').'"', false);
+    }
+
+    public function test_menampilkan_kabar_setelah_ganti_sandi(): void
+    {
+        $this->actingAs($this->penggunaDengan([]))
+            ->withSession(['status' => 'Kata sandi berhasil diganti.'])
+            ->get('/')
+            ->assertSee('Kata sandi berhasil diganti.');
+    }
+
     /** design-tokens larangan 5: tidak boleh ada teks pengisi. */
     public function test_tanpa_teks_pengisi(): void
     {

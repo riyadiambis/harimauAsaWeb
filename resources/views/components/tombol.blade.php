@@ -1,9 +1,19 @@
-{{-- Tombol utama: latar --action, teks --surface, tanpa border. --}}
-<button
-    {{ $attributes->merge([
-        'type' => 'submit',
-        'class' => 'w-full rounded-kontrol bg-action px-4 py-2.5 text-isi font-medium text-surface transition-colors hover:bg-action-hover focus-visible:ring-1 focus-visible:ring-ink-muted focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none',
-    ]) }}
->
-    {{ $slot }}
-</button>
+@props(['href' => null, 'jenis' => 'utama'])
+
+@php
+    $warna = [
+        'utama' => 'bg-action text-malam hover:bg-action-hover',
+        'gelap' => 'bg-malam text-surface hover:bg-panel',
+        'terang' => 'bg-surface text-malam hover:bg-surface-alt',
+        'malam' => 'bg-panel text-surface hover:bg-panel-aktif',
+    ][$jenis];
+
+    $kelas = "tekan inline-flex min-h-14 cursor-pointer items-center justify-center rounded-full px-7 text-center text-isi font-bold {$warna}";
+@endphp
+
+{{-- Teks di atas jingga selalu --malam. Putih di atas jingga tidak cukup kontras. --}}
+@if ($href)
+    <a href="{{ $href }}" {{ $attributes->merge(['class' => $kelas]) }}>{{ $slot }}</a>
+@else
+    <button {{ $attributes->merge(['type' => 'submit', 'class' => $kelas]) }}>{{ $slot }}</button>
+@endif

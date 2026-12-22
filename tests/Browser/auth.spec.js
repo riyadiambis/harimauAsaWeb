@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { AKUN_UJI, HALAMAN, PALET, periksaHalaman } from './tokens.js';
+import { AKUN_UJI, HALAMAN, periksaHalaman } from './tokens.js';
+
+function harusBersih(hasil) {
+    expect(hasil.jumlahToken, 'token warna terbaca').toBeGreaterThan(5);
+    expect(hasil.fontTermuat, 'font termuat').toBe(true);
+    expect(hasil.warnaLiar, 'warna di luar token').toEqual([]);
+    expect(hasil.terlaluKecil, 'teks di bawah 16px').toEqual([]);
+    expect(hasil.kontrasKurang, 'kontras di bawah 4,5').toEqual([]);
+    expect(hasil.targetKecil, 'target sentuh di bawah 48px').toEqual([]);
+    expect(hasil.keluarLayar, 'elemen keluar layar').toEqual([]);
+    expect(hasil.gambarRusak, 'gambar rusak').toEqual([]);
+    expect(hasil.meluber, 'meluber mendatar').toBe(false);
+}
 
 async function masuk(page) {
     await page.goto('/masuk', { waitUntil: 'networkidle' });
@@ -10,7 +22,7 @@ async function masuk(page) {
 
 for (const { nama, jalur, butuhLogin } of HALAMAN) {
     test.describe(nama, () => {
-        test(`sesuai design-tokens`, async ({ page }, info) => {
+        test(`sesuai design-tokens`, async ({ page }) => {
             const lebar = page.viewportSize().width;
 
             if (butuhLogin) {
@@ -25,27 +37,12 @@ for (const { nama, jalur, butuhLogin } of HALAMAN) {
                 fullPage: true,
             });
 
-            const hasil = await page.evaluate(periksaHalaman, PALET);
-
-            expect(hasil.fontBody, 'font body').toContain('Plus Jakarta Sans');
-            expect(hasil.fontTermuat, 'Plus Jakarta Sans termuat').toBe(true);
-            expect(hasil.warnaLiar, 'warna di luar palet').toEqual([]);
-            expect(hasil.ikon, 'ikon yang tidak diminta').toEqual([]);
-            expect(hasil.tumpang, 'elemen tumpang tindih').toEqual([]);
-            expect(hasil.kartuSalah, 'pola kartu').toEqual([]);
-            expect(
-                hasil.meluber,
-                `meluber mendatar (${hasil.lebarDokumen}px > ${hasil.lebarViewport}px)`
-            ).toBe(false);
-            expect(hasil.gapKolom, 'jarak antar section').toBe('32px');
-            expect(hasil.padMain, 'padding halaman').toBe(lebar >= 640 ? '24px' : '16px');
-
-            info.annotations.push({ type: 'catatan', description: JSON.stringify(hasil, null, 2) });
+            harusBersih(await page.evaluate(periksaHalaman));
         });
     });
 }
 
-test('pesan gagal masuk tampil sesuai token', async ({ page }, info) => {
+test('pesan gagal masuk tampil sesuai token', async ({ page }) => {
     const lebar = page.viewportSize().width;
 
     await page.goto('/masuk', { waitUntil: 'networkidle' });
@@ -60,13 +57,7 @@ test('pesan gagal masuk tampil sesuai token', async ({ page }, info) => {
     await page.waitForFunction(() => document.fonts.status === 'loaded');
     await page.screenshot({ path: `storage/playwright/masuk-galat-${lebar}.png`, fullPage: true });
 
-    const hasil = await page.evaluate(periksaHalaman, PALET);
-
-    expect(hasil.warnaLiar, 'warna di luar palet').toEqual([]);
-    expect(hasil.tumpang, 'elemen tumpang tindih').toEqual([]);
-    expect(hasil.meluber, 'meluber mendatar').toBe(false);
-
-    info.annotations.push({ type: 'catatan', description: JSON.stringify(hasil, null, 2) });
+    harusBersih(await page.evaluate(periksaHalaman));
 });
 
 test('cek ketersediaan username jalan sambil mengetik', async ({ page }) => {
@@ -89,8 +80,17 @@ test('cek ketersediaan username jalan sambil mengetik', async ({ page }) => {
         page.getByText('Gunakan 4–20 karakter: huruf kecil, angka, dan garis bawah.')
     ).toBeVisible();
 
-    // Warna indikator harus tetap dari palet resmi.
-    const hasil = await page.evaluate(periksaHalaman, PALET);
-    expect(hasil.warnaLiar, 'warna di luar palet').toEqual([]);
-    expect(hasil.tumpang, 'elemen tumpang tindih').toEqual([]);
+    // Indikator harus tetap mengikuti token.
+    harusBersih(await page.evaluate(periksaHalaman));
+});
+
+test('memilih sabuk mengganti harimau dan keterangannya', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const putih = page.getByRole('button', { name: 'Putih, warga tingkat 3' });
+    await putih.click();
+
+    await expect(putih).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByAltText('Harimau putih')).toBeVisible();
+    await expect(page.getByText('mampu mengendalikan diri')).toBeVisible();
 });

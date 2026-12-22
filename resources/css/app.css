@@ -10,52 +10,108 @@
  */
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-judul: 'Gabarito', 'Plus Jakarta Sans', ui-sans-serif, sans-serif;
 
-    --color-canvas: #f2f1ed;
-    --color-surface: #fbfaf8;
-    --color-surface-alt: #eae8e2;
-    --color-line: #e2e0d9;
-    --color-ink: #26251f;
-    --color-ink-muted: #6e6c64;
-    --color-ink-faint: #9b998f;
+    /* Permukaan terang */
+    --color-canvas: #edf1fb;
+    --color-surface: #ffffff;
+    --color-surface-alt: #dbe4f8;
+    --color-line: #c5d1ee;
+    --color-line-kontrol: #7587b5;
+    --color-ink: #14214a;
+    --color-ink-muted: #2f3b60;
+    --color-brand: #1d3576;
 
-    --color-brand: #7a3b33;
-    --color-action: #2f2e28;
-    --color-action-hover: #45443c;
+    /* Permukaan gelap */
+    --color-dalam: #0b1438;
+    --color-malam: #0d1840;
+    --color-nila: #12214f;
+    --color-panel: #1a2d66;
+    --color-panel-aktif: #34539f;
+    --color-awan: #eef2ff;
 
-    --color-state-paid: #4a6b52;
-    --color-state-wait: #8a6d3b;
-    --color-state-late: #8c3b34;
-    --color-state-none: #b4b2a9;
+    /* Cahaya */
+    --color-action: #f2913d;
+    --color-action-hover: #ffa65a;
+    --color-lampu: #ffc061;
+    --color-senja: #ffb877;
+    --color-persik: #ffd0a3;
 
-    --text-judul-halaman: 28px;
-    --text-judul-halaman--line-height: 1.25;
-    --text-judul-halaman--font-weight: 600;
+    --color-state-paid: #14563a;
+    --color-state-wait: #23408c;
+    --color-state-late: #8b1d16;
+    --color-state-late-latar: #ffdad4;
 
-    --text-judul-bagian: 20px;
-    --text-judul-bagian--line-height: 1.35;
-    --text-judul-bagian--font-weight: 600;
+    --color-sabuk-hitam: #11131c;
+    --color-sabuk-kuning: #ffd23f;
+    --color-sabuk-oren: #f2822b;
+    --color-sabuk-merah1: #d63a2f;
+    --color-sabuk-merah2: #a81f22;
+    --color-sabuk-putih: #ffffff;
 
-    --text-judul-kartu: 16px;
-    --text-judul-kartu--line-height: 1.4;
-    --text-judul-kartu--font-weight: 500;
+    --text-sampul: clamp(48px, 6vw, 82px);
+    --text-sampul--line-height: 1.12;
+    --text-sampul--font-weight: 700;
 
-    --text-isi: 15px;
-    --text-isi--line-height: 1.7;
+    --text-judul-halaman: 36px;
+    --text-judul-halaman--line-height: 1.16;
+    --text-judul-halaman--font-weight: 700;
 
-    --text-label: 13px;
+    --text-judul-bagian: clamp(30px, 3.8vw, 48px);
+    --text-judul-bagian--line-height: 1.16;
+    --text-judul-bagian--font-weight: 700;
+
+    --text-judul-kartu: 22px;
+    --text-judul-kartu--line-height: 1.25;
+    --text-judul-kartu--font-weight: 700;
+
+    --text-isi: 17px;
+    --text-isi--line-height: 1.6;
+
+    --text-label: 16px;
     --text-label--line-height: 1.5;
 
-    --text-nominal: 24px;
-    --text-nominal--line-height: 1.3;
-    --text-nominal--font-weight: 500;
+    --radius-lembar: 40px;
+    --radius-kartu: 28px;
+    --radius-kontrol: 16px;
 
-    --radius-kartu: 16px;
-    --radius-kontrol: 10px;
-    --radius-badge: 6px;
+    --ease-pegas: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
 
-    --shadow-kartu: 0 1px 3px rgba(38, 37, 31, 0.06);
+@layer base {
+    body {
+        font-weight: 500;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-action);
+        outline-offset: 2px;
+    }
+
+    /* Tombol dan tautan berbentuk tombol mengecil sedikit saat ditekan. */
+    .tekan {
+        transition:
+            transform 250ms var(--ease-pegas),
+            background-color 150ms linear;
+    }
+
+    .tekan:active {
+        transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tekan,
+        .tekan:active {
+            transform: none;
+            transition: none;
+        }
+    }
 }
 
 /* Alpine: sembunyikan elemen sampai komponennya siap, supaya tidak berkedip. */

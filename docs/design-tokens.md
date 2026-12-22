@@ -1,141 +1,92 @@
-# Design tokens — Portal Harimau Asa
+# Design tokens - Portal Harimau Asa
 
-Sumber kebenaran tampilan. Baca sebelum menyentuh view, komponen, atau CSS apa pun.
+Sumber kebenaran tampilan. Baca sebelum menyentuh view, komponen, atau CSS.
 
-Gaya: **soft minimalism** — netral hangat, kontras rendah, ruang kosong lega, sudut membulat, bayangan nyaris tak terlihat.
+Menggantikan gaya soft minimalism sejak 22 Desember 2026. Gagasan lengkap ada di PRD v5 bab 9. Contoh rupa semua halaman: https://riyadiambis.github.io/harimauAsaWeb/ (branch `demo-tampilan`).
+
+**Gagasan:** malam latihan di tepi sungai, dengan lamin yang lampunya menyala. Dua tanda pengenal: **rumah kas** (12 jendela, menggantikan pita 12 bulan) dan **harimau yang tumbuh** sesuai sabuk.
 
 ---
 
 ## Warna
 
-```css
---canvas:       #F2F1ED;  /* latar halaman (greige hangat, bukan putih) */
---surface:      #FBFAF8;  /* permukaan kartu */
---surface-alt:  #EAE8E2;  /* kartu sekunder, sidebar, area kosong, skeleton */
---line:         #E2E0D9;  /* garis pemisah dan border (0.5–1px) */
---ink:          #26251F;  /* teks utama (hitam kehangatan, bukan #000) */
---ink-muted:    #6E6C64;  /* teks sekunder, label, keterangan */
---ink-faint:    #9B998F;  /* placeholder, teks nonaktif */
+Nilainya didefinisikan sekali di `@theme` pada `resources/css/app.css`.
 
---brand:        #7A3B33;  /* oxblood — identitas perguruan, dipakai HEMAT */
---action:       #2F2E28;  /* tombol utama (charcoal) */
---action-hover: #45443C;
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `canvas` | #edf1fb | Latar halaman, isi kolom formulir |
+| `surface` | #ffffff | Kartu dan lembar, teks di latar gelap |
+| `surface-alt` | #dbe4f8 | Tombol lembut, kartu sekunder |
+| `line` | #c5d1ee | Garis pemisah |
+| `line-kontrol` | #7587b5 | Border kolom formulir |
+| `ink` | #14214a | Teks utama |
+| `ink-muted` | #2f3b60 | Keterangan |
+| `brand` | #1d3576 | Tautan |
+| `dalam`, `malam`, `nila` | #0b1438, #0d1840, #12214f | Kaki halaman, menu, panel gelap |
+| `panel`, `panel-aktif` | #1a2d66, #34539f | Tombol di latar gelap |
+| `awan` | #eef2ff | Keterangan di latar gelap |
+| `action`, `action-hover` | #f2913d, #ffa65a | Tombol utama, pilihan aktif |
+| `lampu`, `senja`, `persik` | #ffc061, #ffb877, #ffd0a3 | Yang menyala, kartu hangat |
+| `state-paid`, `state-wait`, `state-late` | #14563a, #23408c, #8b1d16 | Lunas, diperiksa, telat atau galat |
+| `sabuk-*` | enam warna | Hanya untuk menggambarkan sabuk |
 
---state-paid:   #4A6B52;  /* lunas */
---state-wait:   #8A6D3B;  /* menunggu verifikasi */
---state-late:   #8C3B34;  /* telat / kena denda */
---state-none:   #B4B2A9;  /* belum jatuh tempo */
-```
-
-**Aturan:** halaman didominasi netral. `--brand` maksimal muncul 4–5 titik per halaman (logo, label section, tautan, aksen linimasa). Tanpa gradien, tanpa glow, tanpa bayangan tebal.
-
-**Judul halaman memakai `--ink`, bukan `--brand`.** Daftar di atas tidak menyebut judul halaman, dan itu disengaja — judul yang berwarna brand membuat setiap halaman punya titik oxblood besar, persis kebalikan dari "dipakai hemat".
-
-Satu pengecualian: bila judulnya sendiri **adalah nama perguruan** ("Pertalian Silat Harimau Asa" di beranda), ia dihitung sebagai logo/identitas dan boleh `--brand`. Judul yang menamai isi halaman — "Anggota", "Struktur kepengurusan", "Galeri" — tetap `--ink`.
-
-Badge status: warna status di atas latar terang, dibuat dengan opacity 12% di atas `--surface`.
+Status selalu memakai tulisan, tidak hanya warna. Kontras teks minimal 4,5 banding 1, target 7 banding 1 untuk teks isi.
 
 ---
 
 ## Tipografi
 
-- **Plus Jakarta Sans** — judul dan teks isi (buatan Tokotype, studio Indonesia)
-- **JetBrains Mono** — khusus angka rupiah, kode unik, NIA, no warga, dan tanggal di tabel
-
-| Peran | Ukuran | Berat |
+| Token | Ukuran | Font |
 |---|---|---|
-| Judul halaman | 28px | 600 |
-| Judul bagian | 20px | 600 |
-| Judul kartu | 16px | 500 |
-| Teks isi | 15px | 400 |
-| Label & keterangan | 13px | 400 |
-| Nominal besar | 24px mono | 500 |
+| `text-sampul` | 48 sampai 82px, 700 | Gabarito |
+| `text-judul-halaman` | 36px, 700 | Gabarito |
+| `text-judul-bagian` | 30 sampai 48px, 700 | Gabarito |
+| `text-judul-kartu` | 22px, 700 | Plus Jakarta Sans |
+| `text-isi` | 17px, 500 | Plus Jakarta Sans |
+| `text-label` | 16px, 500 atau 600 | Plus Jakarta Sans |
 
-Line-height teks isi 1.7. Judul pakai **sentence case**, bukan Title Case.
-
----
-
-## Tata letak
-
-- Lebar konten maksimal 1120px, padding halaman 24px (mobile 16px)
-- Radius: kartu 16px, tombol & input 10px, badge 6px
-- Jarak antar section 32px, antar kartu 16px, padding dalam kartu 24px
-- Sidebar zona anggota 240px, latar `--surface-alt`
-- Bayangan maksimal `0 1px 3px rgba(38,37,31,0.06)`
-
-**Tombol**
-- Utama: latar `--action`, teks `--surface`, tanpa border
-- Sekunder: transparan, border `--line`, teks `--ink`
-- Input: latar `--surface`, border `--line`, fokus border `--ink-muted` (bukan biru sistem)
+**Tidak ada teks di bawah 16px.** Jarak baris judul paling rapat 1,12. Judul memakai sentence case.
 
 ---
 
-## Adaptasi mobile
+## Bentuk dan tata letak
 
-- Desktop 1440px, mobile 390px. Responsif mulai 360px
-- Sidebar → hamburger di top bar, muncul sebagai drawer dari samping
-- Semua grid → satu kolom vertikal
-- Tabel lebar → kartu vertikal, atau horizontal scroll khusus di area tabel saja
-- **Bagan struktur** → daftar bertingkat (indent) yang bisa di-expand, BUKAN pohon bergaris. Pohon 3 tingkat tidak muat di 390px
+- Lebar isi maksimal 1240px, padding halaman 20px di HP dan 40px di komputer
+- Radius: lembar 40px, kartu 28px, kontrol 16px, tombol berbentuk pil
+- Bentuk sengaja dikontraskan (misalnya kartu waktu latihan). Jangan disamakan semua
+- Tanpa bayangan pada kartu. Kedalaman dibuat dari beda warna
+- Kolom formulir tinggi 56px, target sentuh minimal 48px
+
+### HP (di bawah 768px)
+- Dirancang untuk 412px dan harus rapi di 360px
+- Isi naik sebagai lembar di atas pemandangan. Menu bawah melayang
+- Bagan struktur jadi daftar menjorok yang bisa dibuka dan ditutup
 
 ---
 
-## Pola komponen
+## Gerak
 
-### Kartu
-`padding: 24px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);`
-Tanpa ikon dekoratif, tanpa bayangan tebal.
+Pegas `ease-pegas` untuk posisi dan ukuran. Warna dan kejernihan lurus. Semua mati saat `prefers-reduced-motion`. Isi halaman tidak boleh menunggu digulir untuk muncul. Daftar lengkap di PRD v5 bab 9.
 
-### Kartu dengan avatar + teks
-`display: flex; flex-direction: column; gap: 8px;`
-Avatar 48px bulat, latar `--surface-alt`, isi inisial.
-Jarak antar elemen pakai `gap` di parent — JANGAN margin per anak.
-Tidak ada ikon lain di dalam kartu ini selain avatar.
+---
 
-### Badge status
-`padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 500;`
-Empat varian: lunas (`--state-paid`), menunggu (`--state-wait`), telat (`--state-late`), belum jatuh tempo (`--state-none`).
+## Gambar
 
-### Badge tingkatan sabuk
-Sama seperti badge status, tapi warnanya netral (`--surface-alt` + teks `--ink-muted`) supaya tidak bersaing dengan status pembayaran.
-
-### Pita 12 bulan
-Elemen tanda pengenal aplikasi ini. Kerjakan dengan rapi.
-- Desktop: flex row, gap 6px, kotak 24×24px, radius 6px, 12 kotak Jan–Des dalam satu baris
-- Mobile: grid 6 kolom × 2 baris
-- Warna kotak mengikuti empat status di atas
-- Hover/tap menampilkan nama bulan dan status
+Ada di `public/gambar`. Ilustrasi dibuat dengan Gemini, logo resmi dari AD/ART dan tidak digambar ulang. Gambar hiasan memakai `alt=""`.
 
 ---
 
 ## Larangan
 
-Ini yang paling sering dilanggar dan paling merusak hasil:
-
-1. **Ikon dekoratif besar sebagai pengisi ruang kosong.** Kalau kartu terasa kosong, perbesar padding atau perkecil kartu — jangan tambah ikon. Ikon hanya boleh muncul kalau spesifikasi menyebut ukurannya eksplisit
-2. **Warna di luar daftar di atas**
-3. **Bayangan lebih tebal dari yang ditentukan**, gradien, glow
-4. **Title Case pada judul**
-5. **Lorem ipsum atau placeholder abu-abu** di halaman yang mau ditinjau — pakai konten contoh yang realistis
-
----
-
-## Yang membuat tampilan terasa dirancang, bukan hasil generator
-
-Tiga hal ini sengaja tidak simetris. Jangan "dirapikan" jadi grid biasa:
-
-1. **Kolase foto di halaman About** — tiga foto bertumpuk dengan sedikit rotasi dan tumpang tindih, bukan tiga kolom sejajar
-2. **Linimasa sejarah** — bentuk lingkaran berpanah mendatar, bukan daftar bullet
-3. **Pita 12 bulan** — deretan kotak status yang tidak ada di template mana pun
-
-Selebihnya: konten asli mengalahkan segalanya. Satu foto latihan sungguhan mengubah kesan halaman lebih besar daripada semua token di dokumen ini.
+1. Warna di luar token
+2. Teks putih di atas jingga
+3. Teks di bawah 16px
+4. Judul berhuruf besar di tiap kata
+5. Teks pengisi di halaman yang mau ditinjau
+6. Kode angka, kode bentuk, dan isi sumpah warga di halaman mana pun
 
 ---
 
 ## Verifikasi (wajib setelah mengubah tampilan)
 
-Pakai Playwright:
-1. Screenshot viewport 1440px dan 390px
-2. Periksa: ada elemen tumpang tindih? ada ikon yang tidak diminta? jarak antar section 32px? warna di luar daftar? kontras teks cukup?
-3. Perbaiki, screenshot ulang
-4. Ulangi sampai bersih — baru lapor
+`npx playwright test` memeriksa 1440px dan 390px: warna di luar token, teks di bawah 16px, kontras, elemen keluar layar, dan target sentuh.
