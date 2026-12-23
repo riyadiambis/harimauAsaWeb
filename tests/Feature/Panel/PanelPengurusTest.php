@@ -433,4 +433,22 @@ class PanelPengurusTest extends TestCase
         $this->actingAs($this->pengurus('is_admin'));
         Livewire::test(RingkasanTugas::class)->assertSee('Pemegang hak akses')->assertDontSee('Saldo kas')->assertDontSee('Pendaftar menunggu');
     }
+
+    /** Nota memuat nama toko dan rekening, jadi hanya yang boleh membaca buku kas. */
+    public function test_nota_buku_kas_tersimpan_privat(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($sekben = $this->pengurus('is_sekben'));
+
+        Livewire::test(ListBukuKas::class)
+            ->callAction('catat', ['kategori' => 'donasi', 'nominal' => 50000, 'tanggal' => today()->toDateString(), 'keterangan' => 'Donasi', 'bukti_path' => UploadedFile::fake()->image('nota.png')])
+            ->assertHasNoActionErrors();
+
+        $mutasi = MutasiKas::sole();
+        Storage::disk('local')->assertExists($mutasi->bukti_path);
+
+        $this->get(route('kas.nota', $mutasi))->assertOk();
+        $this->actingAs($this->pengurus('is_guru_besar'))->get(route('kas.nota', $mutasi))->assertOk();
+        $this->actingAs($this->pengurus('is_admin'))->get(route('kas.nota', $mutasi))->assertForbidden();
+    }
 }

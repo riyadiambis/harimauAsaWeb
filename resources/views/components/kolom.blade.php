@@ -24,7 +24,7 @@
         @if ($penjelas) aria-describedby="{{ $penjelas }}" @endif
         @if ($bermasalah) aria-invalid="true" @endif
         {{ $attributes->merge([
-            'class' => 'h-14 w-full rounded-kontrol border-2 bg-canvas px-4 text-isi text-ink '.($bermasalah ? 'border-state-late' : 'border-line-kontrol'),
+            'class' => 'h-14 w-full rounded-kontrol border-2 bg-surface px-4 text-isi text-ink '.($bermasalah ? 'border-state-late' : 'border-line-kontrol'),
         ]) }}
     >
 

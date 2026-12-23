@@ -200,3 +200,141 @@
         @apply hidden;
     }
 }
+
+/*
+ * Pindah halaman terasa seperti satu aplikasi: isinya melebur, dan penanda menu
+ * bawah meluncur dari tab sebelumnya. Browser yang belum mendukung cukup pindah
+ * seperti biasa.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+.penanda {
+    view-transition-name: penanda;
+}
+
+::view-transition-group(penanda) {
+    animation-duration: 460ms;
+    animation-timing-function: var(--ease-pegas);
+}
+
+::view-transition-group(foto) {
+    animation-duration: 320ms;
+}
+
+/* Gerak yang terus berjalan. Kelas .gerak dipasang resources/js/gerak.js. */
+.kunang {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.kunang i {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-lampu);
+    opacity: 0;
+}
+
+.gerak .kunang i {
+    animation: terbang 12s ease-in-out infinite;
+}
+
+@keyframes terbang {
+    0%,
+    100% {
+        opacity: 0;
+        transform: translate(0, 0);
+    }
+
+    20% {
+        opacity: 0.9;
+    }
+
+    35% {
+        opacity: 0.25;
+        transform: translate(-26px, -18px);
+    }
+
+    55% {
+        opacity: 0.95;
+        transform: translate(14px, -34px);
+    }
+
+    80% {
+        opacity: 0.15;
+        transform: translate(30px, -8px);
+    }
+}
+
+.gerak .napas {
+    transform-origin: 50% 92%;
+    animation: napas 4.2s ease-in-out infinite;
+}
+
+@keyframes napas {
+    50% {
+        transform: scale(1.008, 1.02);
+    }
+}
+
+.ombak {
+    position: relative;
+    overflow: hidden;
+}
+
+.gerak .ombak::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--color-surface), transparent);
+    opacity: 0.55;
+    animation: ombak 2.4s linear infinite;
+}
+
+@keyframes ombak {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+.percik {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-action);
+    pointer-events: none;
+}
+
+/* Riak sungai di latar terang. Digambar di sini supaya tidak ada berkas tambahan. */
+.riak,
+.riak-komputer {
+    --riak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='120' fill='none' stroke='%23dbe4f8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 26q16-9 32 0t32 0M150 62q16-9 32 0t32 0 32 0M46 100q16-9 32 0t32 0' /%3E%3C/svg%3E");
+}
+
+.riak {
+    background-color: var(--color-canvas);
+    background-image: var(--riak);
+}
+
+@media (min-width: 48rem) {
+    .riak-komputer {
+        background-image: var(--riak);
+    }
+
+    /* Di komputer, latarnya sudah milik bingkai portal. */
+    .riak-komputer .riak {
+        background: none;
+    }
+}

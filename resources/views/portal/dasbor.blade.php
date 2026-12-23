@@ -7,13 +7,14 @@
 
 <x-layout.portal judul="Beranda saya" aktif="rumah">
     {{-- Harimau sesuai sabuk: tanda pengenal halaman ini. --}}
-    <section aria-label="Tingkat sabukmu" class="relative overflow-hidden px-5 pt-9 text-surface md:mb-5 md:grid md:grid-cols-[3fr_2fr] md:items-center md:gap-8 md:rounded-[36px] md:bg-nila md:px-10 md:py-8">
+    <section aria-label="Tingkat sabukmu" class="relative isolate overflow-hidden px-5 pt-9 text-surface md:mb-5 md:grid md:grid-cols-[3fr_2fr] md:items-center md:gap-8 md:rounded-[36px] md:bg-nila md:px-10 md:py-8">
+        <x-kunang />
         <div>
             <h1 class="font-judul text-judul-halaman text-balance">Halo, {{ strtok($user->nama, ' ') }}</h1>
             <p class="mt-3 flex items-center gap-3 text-[20px] font-bold"><span aria-hidden="true" class="h-4 w-12 flex-none rounded-[4px] border-2 border-surface {{ $sabuk['warna'] }}"></span>{{ $sabuk['nama'] }}</p>
             <p class="mt-1 max-w-[26em] text-awan">{{ $sabuk['arti'] }}</p>
         </div>
-        <img src="{{ $sabuk['gambar'] }}" alt="{{ $sabuk['alt'] }}" width="640" height="485" class="mx-auto h-auto w-full max-w-[230px] md:max-w-[340px]">
+        <img src="{{ $sabuk['gambar'] }}" alt="{{ $sabuk['alt'] }}" width="640" height="485" data-masuk class="napas mx-auto h-auto w-full max-w-[230px] md:max-w-[340px]">
     </section>
 
     <x-lembar class="flex flex-col gap-5">
@@ -50,14 +51,14 @@
         @endif
 
         <div class="grid items-start gap-5 md:grid-cols-2">
-            <section aria-labelledby="judul-pengumuman" class="rounded-kartu bg-surface p-6">
+            <section aria-labelledby="judul-pengumuman" class="rounded-[48px_20px_20px_20px] bg-surface-alt p-7">
                 <h2 id="judul-pengumuman" class="font-judul text-[24px] font-bold">Pengumuman</h2>
                 @if ($pengumuman->isEmpty())
                     <p class="mt-2 text-ink-muted">Belum ada pengumuman baru.</p>
                 @else
                     <ul class="mt-2">
                         @foreach ($pengumuman as $post)
-                            <li class="border-line not-last:border-b">
+                            <li class="border-line-kontrol/50 not-last:border-b">
                                 <a href="{{ $post->alamat() }}" class="block py-3">
                                     <span class="block font-bold">{{ $post->judul }}</span>
                                     <span class="block text-label text-ink-muted">{{ $post->penting ? 'Penting, ' : '' }}{{ $post->published_at->translatedFormat('j F Y') }}</span>
@@ -68,7 +69,8 @@
                 @endif
             </section>
 
-            <section aria-labelledby="judul-data" class="rounded-kartu bg-surface p-6">
+            <section aria-labelledby="judul-data" class="overflow-hidden rounded-[20px_48px_20px_20px] bg-surface p-7">
+                <div aria-hidden="true" class="-mx-7 -mt-7 mb-5 h-4 border-b border-line {{ $sabuk['warna'] }}"></div>
                 <h2 id="judul-data" class="font-judul text-[24px] font-bold">Data diri</h2>
                 <dl class="mt-2">
                     @foreach (array_filter([
@@ -90,7 +92,7 @@
             @else
                 <a href="{{ route('menjadi-warga') }}" class="tekan flex min-h-18 items-center gap-4 rounded-[40px_16px_40px_16px] bg-brand px-6 py-4 font-bold text-surface"><x-ikon nama="saya" />Cara menjadi Warga<x-ikon nama="lanjut" class="ml-auto size-6" /></a>
             @endif
-            <a href="{{ route('kumpulan') }}" class="tekan flex min-h-18 items-center gap-4 rounded-[16px_40px_16px_40px] bg-surface-alt px-6 py-4 font-bold"><x-ikon nama="kumpulan" />Kumpulan dana<x-ikon nama="lanjut" class="ml-auto size-6" /></a>
+            <a href="{{ route('kumpulan') }}" class="tekan flex min-h-18 items-center gap-4 rounded-[16px_40px_16px_40px] bg-senja px-6 py-4 font-bold text-malam"><x-ikon nama="kumpulan" />Kumpulan dana<x-ikon nama="lanjut" class="ml-auto size-6" /></a>
         </nav>
     </x-lembar>
 </x-layout.portal>

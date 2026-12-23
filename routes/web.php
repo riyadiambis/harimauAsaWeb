@@ -37,6 +37,7 @@ Route::get('/', BerandaController::class)->name('beranda');
 Route::get('/artikel', [KabarController::class, 'index'])->name('kabar');
 Route::get('/artikel/{slug}', [KabarController::class, 'artikel'])->name('artikel');
 Route::redirect('/pengumuman', '/artikel#pengumuman');
+Route::redirect('/pengumuman-internal', '/artikel#pengumuman');
 Route::get('/pengumuman/{slug}', [KabarController::class, 'pengumuman'])->name('pengumuman');
 Route::get('/galeri', [KabarController::class, 'galeri'])->name('galeri');
 
@@ -91,6 +92,7 @@ Route::middleware(['auth', 'sandi.diganti'])->group(function () {
 
     // Bukti transfer di disk privat. Yang boleh membukanya diputuskan PaymentPolicy.
     Route::get('/kas/bukti/{payment}', BuktiBayarController::class)->name('kas.bukti');
+    Route::get('/buku-kas/nota/{mutasi}', [BuktiBayarController::class, 'nota'])->whereNumber('mutasi')->name('kas.nota');
 });
 
 // Menimpa POST /admin/logout milik Filament dengan jalur keluar aplikasi.

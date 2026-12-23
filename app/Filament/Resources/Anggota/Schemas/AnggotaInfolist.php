@@ -34,6 +34,19 @@ class AnggotaInfolist
                         ->copyable()
                         ->copyMessage('Username disalin'),
 
+                    TextEntry::make('user.no_hp')
+                        ->label('Nomor WhatsApp')
+                        ->copyable()
+                        // Editor boleh membuka rincian (B-17), tapi tidak
+                        // punya urusan menghubungi anggota.
+                        ->visible(fn (Member $record): bool => auth()->user()?->can('ubahData', $record) ?? false)
+                        ->placeholder('Belum diisi'),
+
+                    TextEntry::make('persetujuan')
+                        ->label('Yang menyetujui pendaftaran')
+                        ->formatStateUsing(fn (string $state): string => Member::LABEL_PERSETUJUAN[$state] ?? $state)
+                        ->placeholder('Belum dicatat'),
+
                     TextEntry::make('nia')
                         ->label('NIA')
                         ->fontFamily(FontFamily::Mono)

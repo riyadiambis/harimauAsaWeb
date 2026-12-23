@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { pasangGerak } from './gerak.js';
 import { Pertarungan } from './pertarungan.js';
 
 window.Alpine = Alpine;
@@ -44,26 +45,6 @@ Alpine.data('pemilihSabuk', (daftar, awal) => ({
             { duration: 520, easing: 'cubic-bezier(.3,1.5,.5,1)' }
         );
         this.$refs.harimau.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
-    },
-}));
-
-// Menu bawah HP: menandai bagian yang sedang terlihat.
-Alpine.data('menuBawah', (bagian) => ({
-    aktif: bagian[0],
-
-    init() {
-        const pengamat = new IntersectionObserver(
-            (masuk) => masuk.forEach((m) => m.isIntersecting && (this.aktif = m.target.id)),
-            { rootMargin: '-45% 0px -50% 0px' }
-        );
-
-        bagian.forEach((id) => {
-            const el = document.getElementById(id);
-
-            if (el) {
-                pengamat.observe(el);
-            }
-        });
     },
 }));
 
@@ -144,6 +125,47 @@ Alpine.data('unggahBukti', (batas) => ({
     },
 }));
 
+// Foto galeri dibuka di tempat. Tanpa JavaScript, tautannya tetap membuka fotonya.
+Alpine.data('galeri', (foto) => ({
+    foto,
+    n: 0,
+
+    get aktif() {
+        return this.foto[this.n];
+    },
+
+    // Foto kecilnya membesar jadi foto penuh, di browser yang mendukungnya.
+    ganti(kerja, asal) {
+        if (!asal || tenang() || !document.startViewTransition) {
+            kerja();
+
+            return;
+        }
+
+        asal.style.viewTransitionName = 'foto';
+        document.startViewTransition(async () => {
+            asal.style.viewTransitionName = '';
+            kerja();
+            await this.$nextTick();
+        });
+    },
+
+    buka(i, asal) {
+        this.ganti(() => {
+            this.n = i;
+            this.$refs.layar.showModal();
+        }, asal);
+    },
+
+    geser(arah) {
+        this.n = (this.n + arah + this.foto.length) % this.foto.length;
+
+        if (!tenang()) {
+            this.$refs.besar.animate([{ opacity: 0, transform: `translateX(${arah * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        }
+    },
+}));
+
 // Pesilat di pemandangan bertarung.
 document.querySelectorAll('img[data-pertarungan]').forEach((gambar) => {
     const kendali = gambar.dataset.pertarungan === 'penuh';
@@ -161,8 +183,12 @@ document.querySelectorAll('img[data-pertarungan]').forEach((gambar) => {
         // Menyala sendiri, kecuali pengunjung pernah mematikannya.
         bersuara: simpanan((s) => s.getItem(KUNCI_SUARA)) !== 'mati',
         saatSuara: (nyala) => simpanan((s) => s.setItem(KUNCI_SUARA, nyala ? 'nyala' : 'mati')),
-        saatDiputar: () => simpanan((s) => s.setItem(KUNCI_GERAK, 'ya')),
+        saatDiputar: () => {
+            simpanan((s) => s.setItem(KUNCI_GERAK, 'ya'));
+            document.documentElement.classList.add('gerak');
+        },
     });
 });
 
 Alpine.start();
+pasangGerak(tenang);

@@ -130,14 +130,14 @@ class BerandaTest extends TestCase
     }
 
     /**
-     * Beranda sungguhan dikerjakan fitur 11. Sesi ini sengaja tidak memasang
-     * hero slider, galeri, maupun kartu pengumuman.
+     * Slider foto diganti pemandangan (PRD v5 K5), dan bagian galeri baru
+     * muncul kalau sudah ada fotonya.
      */
-    public function test_belum_memuat_bagian_yang_wilayah_fitur_11(): void
+    public function test_tanpa_slider_dan_galeri_kosong_tidak_tampil(): void
     {
         $isi = $this->get('/')->getContent();
 
-        foreach (['hero', 'galeri', 'carousel', 'slider'] as $bagian) {
+        foreach (['id="galeri"', 'carousel', 'slider'] as $bagian) {
             $this->assertStringNotContainsStringIgnoringCase($bagian, $isi, $bagian);
         }
     }

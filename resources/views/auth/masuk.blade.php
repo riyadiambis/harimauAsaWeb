@@ -54,6 +54,12 @@
             Belum punya akun?
             <x-tautan href="{{ route('daftar') }}">Daftar</x-tautan>
         </p>
-        <p class="text-label text-ink-muted">Lupa kata sandi? Hubungi pengurus.</p>
+        <p class="text-label text-ink-muted">Lupa kata sandi?
+            @if ($tautanPengurus)
+                <x-tautan :href="$tautanPengurus" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center">Hubungi pengurus</x-tautan>
+            @else
+                Hubungi pengurus.
+            @endif
+        </p>
     </div>
 </x-layout.auth>

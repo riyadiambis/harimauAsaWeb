@@ -23,7 +23,7 @@
                 @if ($ranting !== null)
                     <div class="flex flex-col gap-1.5">
                         <label for="ranting_id" class="text-label font-semibold">Ranting</label>
-                        <select id="ranting_id" name="ranting_id" aria-describedby="ranting-keterangan" class="h-14 w-full rounded-kontrol border-2 border-line-kontrol bg-canvas px-4 text-isi">
+                        <select id="ranting_id" name="ranting_id" aria-describedby="ranting-keterangan" class="h-14 w-full rounded-kontrol border-2 border-line-kontrol bg-surface px-4 text-isi">
                             <option value="">Belum tahu</option>
                             @foreach ($ranting as $r)
                                 <option value="{{ $r->id }}" @selected((int) old('ranting_id') === $r->id)>{{ $r->nama }}, {{ $r->wilayah->nama }}</option>
@@ -39,7 +39,7 @@
         </section>
 
         <div class="flex flex-col gap-5">
-            <section aria-labelledby="judul-data" class="rounded-kartu bg-surface p-6">
+            <section aria-labelledby="judul-data" class="rounded-kartu bg-surface-alt p-6">
                 <h2 id="judul-data" class="font-judul text-[24px] font-bold">Data keanggotaan</h2>
                 <dl class="mt-2">
                     @foreach (array_filter([
@@ -52,7 +52,7 @@
                         'Bergabung' => $member?->tanggal_gabung?->translatedFormat('j F Y'),
                         'Hak akses' => $user->daftarHakAkses(),
                     ]) as $nama => $isi)
-                        <div class="flex justify-between gap-4 border-b border-line py-3"><dt class="text-ink-muted">{{ $nama }}</dt><dd class="min-w-0 text-right font-bold wrap-break-word">{{ $isi }}</dd></div>
+                        <div class="flex justify-between gap-4 border-b border-line-kontrol/50 py-3"><dt class="text-ink-muted">{{ $nama }}</dt><dd class="min-w-0 text-right font-bold wrap-break-word">{{ $isi }}</dd></div>
                     @endforeach
                 </dl>
             </section>
@@ -64,11 +64,11 @@
                     [route('struktur'), 'Struktur dan daftar anggota'],
                     $user->punyaHakAkses() ? [url('/admin'), 'Panel pengelola'] : null,
                 ]) as [$alamat, $tulisan])
-                    <a href="{{ $alamat }}" class="tekan flex min-h-14 items-center justify-between rounded-kontrol bg-surface-alt px-5 font-bold">{{ $tulisan }}<x-ikon nama="lanjut" /></a>
+                    <a href="{{ $alamat }}" class="tekan flex min-h-14 items-center justify-between rounded-kontrol bg-surface px-5 font-bold">{{ $tulisan }}<x-ikon nama="lanjut" /></a>
                 @endforeach
                 <form method="POST" action="{{ route('keluar') }}">
                     @csrf
-                    <button class="tekan flex min-h-14 w-full cursor-pointer items-center justify-between rounded-kontrol bg-surface-alt px-5 font-bold">Keluar<x-ikon nama="keluar" /></button>
+                    <button class="tekan flex min-h-14 w-full cursor-pointer items-center justify-between rounded-kontrol bg-surface px-5 font-bold">Keluar<x-ikon nama="keluar" /></button>
                 </form>
             </nav>
         </div>

@@ -59,6 +59,8 @@ class SiapPublikTest extends TestCase
             $jawaban = $this->from('/daftar')->post('/daftar', [
                 'nama' => "Pendaftar {$i}",
                 'username' => "pendaftar{$i}",
+                'no_hp' => '081234567890',
+                'persetujuan' => 'sendiri',
                 'password' => 'rahasia123',
                 'password_confirmation' => 'rahasia123',
             ]);

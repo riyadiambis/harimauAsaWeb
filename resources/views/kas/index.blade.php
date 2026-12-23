@@ -29,7 +29,7 @@
         <x-rumah-lamin :jendela="$jendela" :tahun="$tahun" :dipilih="$dipilih" />
     </section>
 
-    <div class="-mt-9 -mb-28 flex flex-col gap-5 rounded-t-lembar bg-canvas px-4 pt-5 pb-32 md:mt-5 md:mb-0 md:grid md:grid-cols-[3fr_2fr] md:items-start md:rounded-none md:p-0">
+    <div class="-mt-9 -mb-28 flex flex-col gap-5 riak rounded-t-lembar px-4 pt-5 pb-32 md:mt-5 md:mb-0 md:grid md:grid-cols-[3fr_2fr] md:items-start md:rounded-none md:p-0">
         @if ($tagihan->isEmpty())
             <section class="rounded-kartu bg-surface p-6 md:col-span-2">
                 <h2 class="font-judul text-[24px] font-bold">Belum ada tagihan</h2>

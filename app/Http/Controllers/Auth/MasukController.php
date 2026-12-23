@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\MasukRequest;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,9 @@ class MasukController extends Controller
 {
     public function create(): View
     {
-        return view('auth.masuk');
+        return view('auth.masuk', [
+            'tautanPengurus' => Setting::tautanPengurus('Halo, saya lupa kata sandi web Harimau Asa. Mohon dibantu.'),
+        ]);
     }
 
     public function store(MasukRequest $request): RedirectResponse

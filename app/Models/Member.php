@@ -25,6 +25,7 @@ use Illuminate\Validation\Rule;
     'tanggal_gabung',
     'tanggal_naik_warga',
     'status',
+    'persetujuan',
 ])]
 class Member extends Model
 {
@@ -121,6 +122,12 @@ class Member extends Model
         'non_aktif' => 'Non-aktif',
         'alumni' => 'Alumni',
         'ditolak' => 'Ditolak',
+    ];
+
+    /** Siapa yang menyetujui pendaftarannya. */
+    public const LABEL_PERSETUJUAN = [
+        'sendiri' => 'Sendiri, sudah 18 tahun ke atas',
+        'wali' => 'Orang tua atau wali, belum 18 tahun',
     ];
 
     /**

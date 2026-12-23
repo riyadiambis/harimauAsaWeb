@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MutasiKas;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -17,9 +18,22 @@ class BuktiBayarController extends Controller
     {
         Gate::authorize('view', $payment);
 
-        abort_if($payment->bukti_path === null || ! Storage::disk('local')->exists($payment->bukti_path), 404);
+        return $this->kirim($payment->bukti_path);
+    }
 
-        return Storage::disk('local')->response($payment->bukti_path, headers: [
+    /** Nota di buku kas. Yang boleh membukanya diputuskan MutasiKasPolicy. */
+    public function nota(MutasiKas $mutasi): StreamedResponse
+    {
+        Gate::authorize('view', $mutasi);
+
+        return $this->kirim($mutasi->bukti_path);
+    }
+
+    private function kirim(?string $path): StreamedResponse
+    {
+        abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, headers: [
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);

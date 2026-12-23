@@ -27,7 +27,9 @@ class DaftarRequest extends FormRequest
     }
 
     /**
-     * Tepat empat field sesuai A-2 — nama, username, sandi, konfirmasi sandi.
+     * A-2 ditambah PRD v5 bab 13.2: nomor WhatsApp supaya pengurus bisa
+     * menghubungi, ranting kalau sudah tahu, dan persetujuan wali untuk yang
+     * belum 18 tahun. Umurnya sendiri tidak ditanyakan.
      *
      * @return array<string, mixed>
      */
@@ -39,6 +41,9 @@ class DaftarRequest extends FormRequest
             // username milik akun yang sudah dihapus tetap terhitung terpakai —
             // sama seperti unique index di database.
             'username' => [...User::aturanUsername(), Rule::unique('users', 'username')],
+            'no_hp' => ['required', 'regex:/^(\+?62|0)8[0-9]{7,12}$/'],
+            'ranting_id' => ['nullable', Rule::exists('ranting', 'id')],
+            'persetujuan' => ['required', Rule::in(['sendiri', 'wali'])],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
@@ -55,6 +60,11 @@ class DaftarRequest extends FormRequest
             'username.max' => 'Username maksimal 20 karakter.',
             'username.regex' => 'Username hanya boleh berisi huruf kecil, angka, dan garis bawah (_).',
             'username.unique' => 'Username ini sudah dipakai. Coba yang lain.',
+            'no_hp.required' => 'Nomor WhatsApp wajib diisi.',
+            'no_hp.regex' => 'Tulis nomor HP seperti 081234567890, tanpa spasi.',
+            'ranting_id.exists' => 'Pilih ranting dari daftar.',
+            'persetujuan.required' => 'Pilih salah satu. Kalau belum 18 tahun, minta izin orang tua atau wali dulu.',
+            'persetujuan.in' => 'Pilih salah satu.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',

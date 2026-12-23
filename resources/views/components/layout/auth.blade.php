@@ -14,7 +14,7 @@
 
         <x-logo class="absolute left-5 top-8 md:left-[5vw]" />
 
-        <div class="relative mt-[200px] flex w-full flex-1 flex-col gap-6 rounded-t-lembar bg-surface px-6 pb-10 pt-7 md:mt-0 md:w-[440px] md:flex-none md:rounded-lembar md:p-8">
+        <div class="relative mt-[200px] flex w-full flex-1 flex-col gap-6 rounded-t-lembar bg-canvas px-6 pb-10 pt-7 md:mt-0 md:w-[440px] md:flex-none md:rounded-lembar md:p-8">
             {{ $slot }}
         </div>
     </main>

@@ -125,7 +125,8 @@
             </div>
         </section>
 
-        <section id="asal-usul" class="px-5 py-12 md:px-10 md:py-24">
+        <div class="bg-nila text-senja"><x-tepi /></div>
+        <section id="asal-usul" class="bg-senja px-5 pt-8 pb-10 text-malam md:px-10 md:pt-12 md:pb-20">
             <div class="mx-auto grid max-w-[1240px] gap-6 md:grid-cols-2 md:gap-20">
                 <blockquote class="font-judul text-[clamp(38px,4.8vw,64px)] leading-[1.12] font-bold text-balance">
                     Semakin berilmu, semakin merunduk.
@@ -134,15 +135,16 @@
                     <h2 class="text-judul-kartu">Asal-usul</h2>
                     <p>Mpom Bahri melatih dan mewariskan ilmu kuntau. Ahmad Syifa Aqmal kemudian menyusunnya menjadi pencak silat yang lebih terstruktur.</p>
                     <p>Perguruan ini berdiri pada 20 Agustus 2020 di Melak Ulu.</p>
-                    <div class="flex flex-wrap gap-x-6">
-                        <x-tautan :href="route('profil')" class="flex min-h-12 items-center">Baca profil lengkap</x-tautan>
-                        <x-tautan :href="route('struktur')" class="flex min-h-12 items-center">Lihat pengurus</x-tautan>
+                    <div class="mt-2 flex flex-wrap gap-x-6">
+                        <x-tombol :href="route('profil')" jenis="gelap">Baca profil lengkap</x-tombol>
+                        <a href="{{ route('struktur') }}" class="flex min-h-14 items-center font-bold underline underline-offset-4">Lihat pengurus</a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="latihan" class="px-5 pb-12 md:px-10 md:pb-24">
+        <div class="bg-senja text-canvas"><x-tepi balik /></div>
+        <section id="latihan" class="riak px-5 pt-8 pb-12 md:px-10 md:pt-10 md:pb-20">
             <div class="mx-auto grid max-w-[1240px] items-center gap-6 md:grid-cols-[2fr_3fr] md:gap-16">
                 <div class="flex flex-col gap-3">
                     <h2 class="font-judul text-judul-bagian text-balance">Latihan dua kali seminggu, sore atau malam</h2>
@@ -163,7 +165,8 @@
             </div>
         </section>
 
-        <section id="kegiatan" class="px-5 pb-14 md:px-10 md:pb-24">
+        <div class="text-brand"><x-tepi /></div>
+        <section id="kegiatan" class="bg-brand px-5 pt-8 pb-12 text-surface md:px-10 md:pt-12 md:pb-20">
             <div class="mx-auto grid max-w-[1240px] items-center gap-6 md:grid-cols-2 md:gap-16">
                 <img
                     src="{{ asset('gambar/ujian.webp') }}"
@@ -177,9 +180,9 @@
                     <h2 class="font-judul text-judul-bagian">Kegiatan rutin</h2>
                     <dl>
                         @foreach ($kegiatan as [$nama, $kapan])
-                            <div class="border-t border-line py-4">
+                            <div class="border-t border-panel-aktif py-4">
                                 <dt class="text-judul-kartu">{{ $nama }}</dt>
-                                <dd class="text-ink-muted">{{ $kapan }}</dd>
+                                <dd class="text-awan">{{ $kapan }}</dd>
                             </div>
                         @endforeach
                     </dl>
@@ -187,8 +190,9 @@
             </div>
         </section>
 
+        <div class="bg-brand text-canvas"><x-tepi balik /></div>
         @if ($kabar->isNotEmpty())
-            <section id="kabar" class="px-5 pb-14 md:px-10 md:pb-24">
+            <section id="kabar" class="riak px-5 pt-6 pb-12 md:px-10 md:pt-8 md:pb-20">
                 <div class="mx-auto max-w-[1240px]">
                     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                         <h2 class="font-judul text-judul-bagian">Kabar</h2>
@@ -204,11 +208,11 @@
         @endif
 
         @if ($galeri->isNotEmpty())
-            <section id="galeri" class="px-5 pb-14 md:px-10 md:pb-24">
+            <section id="galeri" class="bg-persik px-5 py-12 text-malam md:px-10 md:py-20">
                 <div class="mx-auto max-w-[1240px]">
                     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                         <h2 class="font-judul text-judul-bagian">Galeri</h2>
-                        <x-tautan :href="route('galeri')" class="flex min-h-12 items-center">Semua foto</x-tautan>
+                        <a href="{{ route('galeri') }}" class="flex min-h-12 items-center font-bold underline underline-offset-4">Semua foto</a>
                     </div>
                     <div class="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
                         @foreach ($galeri as $foto)
@@ -219,12 +223,13 @@
             </section>
         @endif
 
-        <section id="gabung" class="bg-action px-5 py-12 text-malam md:px-10 md:py-20">
+        <div class="{{ $galeri->isNotEmpty() ? 'bg-persik' : '' }} text-action"><x-tepi balik /></div>
+        <section id="gabung" class="bg-action px-5 pt-6 pb-12 text-malam md:px-10 md:py-20">
             <div class="mx-auto grid max-w-[1240px] items-center gap-8 md:grid-cols-2 md:gap-16">
                 <div class="flex flex-col items-start gap-4">
                     <h2 class="font-judul text-[clamp(38px,4.6vw,60px)] leading-[1.12] font-bold text-balance">Mulai dari sabuk hitam</h2>
                     @guest
-                        <p class="max-w-[30em]">Isi nama, username, dan kata sandi. Pengurus akan meninjau pendaftaranmu.</p>
+                        <p class="max-w-[30em]">Isi nama, nomor WhatsApp, dan kata sandi. Pengurus akan meninjau pendaftaranmu.</p>
                         <x-tombol :href="route('daftar')" jenis="gelap">Daftar jadi anggota</x-tombol>
                     @else
                         <p class="max-w-[30em]">Ajak teman atau keluarga ikut berlatih bersama.</p>
@@ -243,34 +248,6 @@
         </section>
     </main>
 
-    <footer class="bg-dalam px-5 pt-10 pb-32 text-awan md:px-10 md:pb-12">
-        <div class="mx-auto max-w-[1240px]">
-            <p class="text-judul-kartu text-surface">Pertalian Silat Harimau Asa</p>
-            <p>Melak Ulu, Melak, Kutai Barat, Kalimantan Timur</p>
-        </div>
-    </footer>
-
-    {{-- Menu bawah HP. Hanya bagian yang sudah ada; tautan halaman lain menyusul fitur 09 dan 10. --}}
-    <nav
-        aria-label="Menu bawah"
-        x-data="menuBawah(['atas', 'tingkat', 'latihan', 'gabung'])"
-        class="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-10 mx-auto flex h-17 max-w-[460px] items-center justify-between rounded-full bg-malam p-2 text-awan md:hidden"
-    >
-        @foreach ([
-            ['atas', 'Beranda', 'M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4Z'],
-            ['tingkat', 'Sabuk', 'M2 9H9M15 9H22V14H15M9 14H2V9M9 7H15V16H9Z M10 16L7 21M14 16L17 21'],
-            ['latihan', 'Latihan', 'M12 4A8 8 0 1 1 12 20A8 8 0 1 1 12 4 M12 8V12L15 14'],
-            ['gabung', 'Gabung', 'M12 4A4 4 0 1 1 12 12A4 4 0 1 1 12 4 M4 20Q12 12 20 20'],
-        ] as [$id, $label, $garis])
-            <a
-                href="#{{ $id }}"
-                aria-label="{{ $label }}"
-                :aria-current="aktif === '{{ $id }}' ? 'true' : null"
-                class="tekan group flex h-13 min-w-13 items-center justify-center gap-2 rounded-full px-3.5 font-bold aria-[current=true]:bg-action aria-[current=true]:px-5 aria-[current=true]:text-malam"
-            >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $garis }}"/></svg>
-                <span class="hidden text-label group-aria-[current=true]:inline">{{ $label }}</span>
-            </a>
-        @endforeach
-    </nav>
+    <x-kaki />
+    <x-menu-publik />
 </x-layout.dasar>

@@ -197,4 +197,17 @@ class PortalAnggotaTest extends TestCase
 
         $this->assertSame($sedikit, $hitung());
     }
+
+    /** Di HP menu atasnya tersembunyi, jadi menu bawah harus memuat semuanya. */
+    public function test_menu_hp_pengunjung_memuat_semua_halaman_publik(): void
+    {
+        foreach (['/', '/profil', '/struktur', '/artikel', '/galeri'] as $alamat) {
+            $isi = $this->get($alamat)->assertOk()->getContent();
+            $menu = str($isi)->between('aria-label="Menu bawah"', '</nav>');
+
+            foreach (['beranda', 'profil', 'struktur', 'kabar', 'galeri'] as $rute) {
+                $this->assertStringContainsString('href="'.route($rute).'"', $menu, "{$rute} hilang dari menu HP di {$alamat}");
+            }
+        }
+    }
 }

@@ -7,9 +7,11 @@ use App\Filament\Resources\BukuKas\Widgets\SaldoKas;
 use App\Filament\Resources\Verifikasi\VerifikasiResource;
 use App\Models\MutasiKas;
 use App\Models\User;
+use App\Rules\GambarAsli;
 use App\Support\Kas\BukuKas;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -93,6 +95,17 @@ class ListBukuKas extends ListRecords
                     DatePicker::make('tanggal')->label('Tanggal')->default(today())->maxDate(today())->required(),
 
                     TextInput::make('keterangan')->label('Keterangan')->required()->maxLength(200),
+
+                    FileUpload::make('bukti_path')
+                        ->label('Foto nota')
+                        ->helperText('Boleh dikosongkan. JPEG, PNG, atau WebP, maksimal 4 MB.')
+                        ->image()
+                        ->disk('local')
+                        ->directory('nota-kas')
+                        ->visibility('private')
+                        ->maxSize(4096)
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->rules([new GambarAsli]),
 
                     Select::make('diketahui_oleh')
                         ->label('Diketahui oleh')

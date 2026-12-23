@@ -128,7 +128,7 @@ class HalamanKasTest extends TestCase
         $nominal = $tagihan->fresh()->nominal_bayar;
         $this->get(route('kas.bayar', $tagihan))
             ->assertSee('Transfer tepat sejumlah')
-            ->assertSee('<span class="text-lampu">'.$tagihan->fresh()->kode_unik.'</span>', false)
+            ->assertSee('<span data-kode class="inline-block text-lampu">'.$tagihan->fresh()->kode_unik.'</span>', false)
             ->assertSee('1234 5678 90')
             ->assertSee('Berlaku sampai pukul 13.00');
 

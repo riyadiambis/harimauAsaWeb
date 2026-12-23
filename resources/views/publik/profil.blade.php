@@ -48,7 +48,7 @@
                     <p class="mt-2 max-w-[40em]">Bentuk segi enam melambangkan enam karakter: kuat, tangkas, waspada, berani, tenang, dan melindungi.</p>
                 </div>
             </div>
-            <ul class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-6">
+            <ul data-lambang class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-6">
                 @foreach ($lambang as [$berkas, $nama, $arti])
                     <li>
                         <img src="{{ asset("gambar/lambang-{$berkas}.webp") }}" alt="" width="416" height="464" loading="lazy" class="mb-3 h-auto w-full max-w-[208px] [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]">
@@ -59,13 +59,13 @@
             </ul>
         </section>
 
-        <div class="grid gap-10 md:grid-cols-3 md:gap-12">
+        <div class="grid gap-3 md:grid-cols-3 md:gap-5">
             @foreach (['Asas perguruan' => $asas, 'Hak anggota' => $hak, 'Kewajiban anggota' => $kewajiban] as $judul => $isi)
-                <section>
+                <section class="{{ ['rounded-[56px_20px_20px_20px] bg-persik text-malam', 'rounded-kartu bg-surface-alt', 'rounded-[20px_20px_56px_20px] bg-brand text-surface'][$loop->index] }} p-7">
                     <h2 class="font-judul text-[28px] leading-tight font-bold">{{ $judul }}</h2>
                     <ul class="mt-2">
                         @foreach ($isi as $i)
-                            <li class="border-line py-3 not-last:border-b">{{ $i }}</li>
+                            <li class="border-line-kontrol/50 py-3 not-last:border-b">{{ $i }}</li>
                         @endforeach
                     </ul>
                 </section>
@@ -77,7 +77,7 @@
                 <h2 id="gubes" class="mb-5 font-judul text-judul-bagian">Guru Besar dari masa ke masa</h2>
                 <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     @foreach ($guruBesar as $g)
-                        <li class="rounded-kartu bg-surface p-6">
+                        <li class="rounded-kartu bg-surface-alt p-6">
                             @if ($g->foto)
                                 <img src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($g->foto) }}" alt="" loading="lazy" class="mb-4 aspect-square w-full rounded-kontrol object-cover">
                             @endif

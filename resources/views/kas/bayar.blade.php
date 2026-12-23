@@ -7,7 +7,7 @@
     $namaKembali = $kumpulan ? 'Lihat kumpulan' : 'Lihat rumah kas';
 @endphp
 
-<x-layout.portal :judul="'Bayar '.$untuk" :aktif="$kumpulan ? 'kumpulan' : 'kas'">
+<x-layout.portal :judul="'Bayar '.$untuk" :aktif="$kumpulan ? 'kumpulan' : 'kas'" fokus>
     <div class="flex items-center gap-3 px-5 pt-8 text-surface md:mb-6 md:px-0 md:pt-0 md:text-ink">
         <a href="{{ $kembali }}" aria-label="Kembali" class="grid size-12 flex-none place-items-center rounded-kontrol bg-panel text-surface hover:bg-panel-aktif"><x-ikon nama="kembali" /></a>
         <h1 class="font-judul text-[clamp(24px,3.4vw,40px)] leading-[1.16] font-bold">Bayar {{ $untuk }}</h1>
@@ -27,10 +27,10 @@
             <div class="grid gap-5 lg:grid-cols-[3fr_2fr]">
                 <section aria-label="Jumlah transfer" class="rounded-[36px] bg-nila p-6 text-surface md:p-8" x-data="sisaKode({{ $tagihan->kode_expired_at->getTimestampMs() }}, {{ $lama }})">
                     <p>Transfer tepat sejumlah</p>
-                    <p class="font-judul text-[clamp(56px,8vw,92px)] leading-[1.16] font-bold">{{ mb_substr($angka, 0, -2) }}<span class="text-lampu">{{ mb_substr($angka, -2) }}</span></p>
+                    <p class="font-judul text-[clamp(56px,8vw,92px)] leading-[1.16] font-bold">{{ mb_substr($angka, 0, -2) }}<span data-kode class="inline-block text-lampu">{{ mb_substr($angka, -2) }}</span></p>
                     <p class="mt-1 text-awan">Dua angka terakhir adalah kodemu. Jangan dibulatkan, supaya uangmu gampang dikenali.</p>
 
-                    <div class="mt-5 h-2 overflow-hidden rounded-full bg-panel-aktif" aria-hidden="true"><div class="h-full rounded-full bg-lampu" :style="`width:${persen}%`"></div></div>
+                    <div class="mt-5 h-2 overflow-hidden rounded-full bg-panel-aktif" aria-hidden="true"><div class="ombak h-full rounded-full bg-lampu" :style="`width:${persen}%`"></div></div>
                     <p class="mt-2 text-label text-awan">Berlaku sampai pukul {{ $tagihan->kode_expired_at->format('H.i') }}<span x-cloak x-show="sisa > 0">, <span x-text="teks"></span> lagi</span></p>
 
                     @if (Setting::nilai('nomor_kantong'))
@@ -70,13 +70,13 @@
                 ][$keadaan];
             @endphp
 
-            <section class="mx-auto flex max-w-[620px] flex-col items-center gap-5 rounded-lembar px-6 py-10 text-center md:px-10 {{ $latar }}">
+            <section class="relative mx-auto flex max-w-[620px] flex-col items-center gap-5 rounded-lembar px-6 py-10 text-center md:px-10 {{ $latar }}">
                 @if (in_array($keadaan, ['terkirim', 'lunas'], true))
-                    <img src="{{ asset('gambar/gulungan.webp') }}" alt="" width="180" height="180" class="size-[180px] rounded-[56px]">
+                    <img data-kabar-bayar="baik" src="{{ asset('gambar/gulungan.webp') }}" alt="" width="180" height="180" class="size-[180px] rounded-[56px]">
                 @elseif ($keadaan === 'ditolak')
-                    <div class="grid size-[120px] place-items-center rounded-full bg-state-late text-surface"><x-ikon nama="silang" class="size-16" /></div>
+                    <div data-kabar-bayar="tolak" class="grid size-[120px] place-items-center rounded-full bg-state-late text-surface"><x-ikon nama="silang" class="size-16" /></div>
                 @else
-                    <img src="{{ asset('gambar/jam-pasir.webp') }}" alt="" width="180" height="180" class="size-[180px] rounded-[56px]">
+                    <img data-kabar-bayar="mulai" src="{{ asset('gambar/jam-pasir.webp') }}" alt="" width="180" height="180" class="size-[180px] rounded-[56px]">
                 @endif
 
                 @if ($keadaan === 'terkirim')

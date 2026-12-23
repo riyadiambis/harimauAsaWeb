@@ -1,7 +1,8 @@
-@props(['judul', 'aktif'])
+@props(['judul', 'aktif', 'fokus' => false])
 
 {{-- Komputer: menu di kiri. HP: menu melayang di bawah, paling banyak lima, dan
-     hanya yang aktif yang bertulisan. Sisanya dicapai dari Profil saya. --}}
+     hanya yang aktif yang bertulisan. Sisanya dicapai dari Profil saya.
+     `fokus` menghilangkan menu bawahnya, dipakai halaman bayar. --}}
 @php
     $user = auth()->user();
     $warga = $user->can('tonton', App\Models\Materi::class);
@@ -42,19 +43,21 @@
             </div>
         </div>
 
-        <main class="flex min-h-screen flex-col pb-28 md:rounded-tl-lembar md:bg-canvas md:px-[clamp(24px,4vw,56px)] md:pt-11 md:pb-14">
+        <main class="flex min-h-screen flex-col {{ $fokus ? 'pb-6' : 'pb-28' }} riak-komputer md:rounded-tl-lembar md:bg-canvas md:px-[clamp(24px,4vw,56px)] md:pt-11 md:pb-14">
             <div class="mx-auto flex w-full max-w-[1240px] grow flex-col">{{ $slot }}</div>
         </main>
     </div>
 
+    @unless ($fokus)
     <nav aria-label="Menu bawah" class="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-10 mx-auto flex h-17 max-w-[460px] items-center justify-between rounded-full bg-malam p-2 text-awan md:hidden">
         @foreach (array_filter($menu, fn (array $m): bool => $m[4]) as [$ikon, , $label, $alamat])
             <a
                 href="{{ $alamat }}"
                 aria-label="{{ $label }}"
                 @if ($ikon === $aktif) aria-current="page" @endif
-                class="tekan flex h-13 min-w-13 items-center justify-center gap-2 rounded-full text-label font-bold {{ $ikon === $aktif ? 'bg-action px-4 text-malam' : '' }}"
+                class="tekan flex h-13 min-w-13 items-center justify-center gap-2 rounded-full text-label font-bold {{ $ikon === $aktif ? 'penanda bg-action px-4 text-malam' : '' }}"
             ><x-ikon :nama="$ikon" />@if ($ikon === $aktif)<span>{{ $label }}</span>@endif</a>
         @endforeach
     </nav>
+    @endunless
 </x-layout.dasar>

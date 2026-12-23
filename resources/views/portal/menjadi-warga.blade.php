@@ -9,9 +9,9 @@
                 ['Siapkan perlengkapan', 'Seragam bersih dengan dua strip kuning di lengan kanan dan kain kuning di dalam lengan baju, sabuk merah 2,5 sampai 3 meter, ikat kepala merah, daun hanjuang, dan buku catatan.'],
                 ['Ikut pengesahan', 'Dipimpin pelatih atau pengurus yang berwenang.'],
             ] as $i => [$nama, $isi])
-                <li class="flex gap-4 rounded-kartu bg-surface p-6">
-                    <span aria-hidden="true" class="grid size-12 flex-none place-items-center rounded-full bg-action font-judul text-[24px] font-bold text-malam">{{ $i + 1 }}</span>
-                    <div><h2 class="text-judul-kartu">{{ $nama }}</h2><p class="mt-1 text-ink-muted">{{ $isi }}</p></div>
+                <li class="flex gap-4 rounded-kartu p-6 {{ ['bg-surface', 'bg-surface-alt', 'bg-persik text-malam'][$i] }}">
+                    <span aria-hidden="true" class="grid size-12 flex-none place-items-center rounded-full bg-nila font-judul text-[24px] font-bold text-surface">{{ $i + 1 }}</span>
+                    <div><h2 class="text-judul-kartu">{{ $nama }}</h2><p class="mt-1">{{ $isi }}</p></div>
                 </li>
             @endforeach
         </ol>

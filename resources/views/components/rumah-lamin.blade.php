@@ -2,7 +2,7 @@
 
 {{-- Rumah lamin: satu jendela untuk satu bulan, menyala kalau kasnya lunas.
      Warnanya bukan satu-satunya penanda, tiap jendela punya keterangan. --}}
-<div class="px-[2%] pt-3.5">
+<div data-lamin class="px-[2%] pt-3.5">
     <div class="relative">
         <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" class="block h-[54px] w-full md:h-[78px]">
             <path d="M0 120 L90 22 H910 L1000 120Z" class="fill-panel-aktif"/>
@@ -27,15 +27,15 @@
                         @switch($j['keadaan'])
                             @case('lunas')
                                 <rect x="2" y="2" width="32" height="42" rx="5" class="fill-action"/>
-                                <path d="M5 5H17V41H5Z M19 5H31V41H19Z" class="fill-lampu"/>
+                                <path data-lampu d="M5 5H17V41H5Z M19 5H31V41H19Z" class="fill-lampu"/>
                                 @break
                             @case('diperiksa')
                                 <rect x="2" y="2" width="32" height="42" rx="5" class="fill-malam stroke-action" stroke-width="2.5"/>
-                                <path d="M5 5H17V41H5Z" class="fill-lampu"/>
+                                <path data-lampu d="M5 5H17V41H5Z" class="fill-lampu"/>
                                 @break
                             @case('belum')
                                 <rect x="2" y="2" width="32" height="42" rx="5" class="fill-malam stroke-action" stroke-width="2.5"/>
-                                <path d="M18 12V26M18 34V34.5" class="stroke-senja" stroke-width="4" stroke-linecap="round"/>
+                                <path data-lampu d="M18 12V26M18 34V34.5" class="stroke-senja" stroke-width="4" stroke-linecap="round"/>
                                 @break
                             @default
                                 <rect x="2" y="2" width="32" height="42" rx="5" class="fill-none stroke-line-kontrol" stroke-width="2.5" stroke-dasharray="4 4"/>

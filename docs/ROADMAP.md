@@ -51,6 +51,13 @@ Dikerjakan mengikuti PRD v5 bab 7 (BR-24 sampai BR-31). Yang membedakan dari rin
 - `/struktur` terbuka untuk umum beserta nama dan sabuk anggota aktif, diputuskan Riyadi. Bisa dimatikan Admin di Pengaturan (`daftar_anggota_publik`)
 - `jabatan.user_id` boleh kosong. Pengurus tanpa akun memakai `nama_pemegang`, dan tanpa keduanya tampil "Belum diisi"
 
+### Pelengkap PRD v5 (23 Desember 2026)
+
+- `/daftar` meminta nomor WhatsApp (wajib), ranting (pilihan), dan persetujuan sendiri atau wali (`members.persetujuan`). Umur dan tanggal lahir tidak disimpan
+- Kontak pengurus tampil di `/masuk`, `/daftar/selesai`, dan kaki halaman begitu diisi Admin
+- Foto nota di buku kas, disk privat, `/buku-kas/nota/{id}`
+- Halaman galat sendiri, `app.webmanifest`, dan gambar pratinjau tautan
+
 ### Sebelum dibuka untuk umum
 
 1. `php artisan akun-uji:acak-sandi` di server, bukan di laptop

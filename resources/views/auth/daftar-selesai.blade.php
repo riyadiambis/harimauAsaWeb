@@ -5,6 +5,10 @@
         <p class="text-ink-muted">Kalau lebih dari beberapa hari belum disetujui, tanyakan langsung ke pengurus ranting.</p>
     </div>
 
+    @if ($tautanPengurus)
+        <x-tombol :href="$tautanPengurus" target="_blank" rel="noopener" jenis="gelap">Kabari pengurus lewat WhatsApp</x-tombol>
+    @endif
+
     <x-tombol :href="route('beranda')">Kembali ke beranda</x-tombol>
 
     <p class="text-center">

@@ -70,6 +70,13 @@ class BukuKasResource extends Resource
                 SelectFilter::make('kategori')->label('Jenis')->options(MutasiKas::LABEL_KATEGORI),
             ])
             ->recordActions([
+                Action::make('nota')
+                    ->label('Lihat nota')
+                    ->icon(Heroicon::OutlinedPhoto)
+                    ->color('gray')
+                    ->visible(fn (MutasiKas $record): bool => $record->bukti_path !== null)
+                    ->url(fn (MutasiKas $record): string => route('kas.nota', $record), shouldOpenInNewTab: true),
+
                 Action::make('batalkan')
                     ->label('Batalkan')
                     ->icon(Heroicon::OutlinedXCircle)

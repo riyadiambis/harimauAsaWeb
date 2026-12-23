@@ -70,6 +70,14 @@ Pegas `ease-pegas` untuk posisi dan ukuran. Warna dan kejernihan lurus. Semua ma
 
 ---
 
+Kodenya di `resources/js/gerak.js` (sekali jalan, Web Animations API) dan kelas `.gerak` di `app.css` (kunang-kunang, napas harimau, ombak waktu kode). Pindah halaman memakai `@view-transition`, tanpa JavaScript. Hanya transform dan opacity, tanpa pustaka tambahan.
+
+### Latar dan warna
+
+Jangan menumpuk kartu putih di latar polos. Beranda berjalan dari malam ke senja: nila, senja, canvas, brand, canvas, persik, jingga, disambung `<x-tepi>`. Latar terang memakai `.riak`, kecuali formulir. Kepala halaman publik memakai pemandangan `lembah-kosong.svg` opacity 45%.
+
+Menu bawah HP di halaman publik (`<x-menu-publik>`) wajib memuat semua tujuan yang ada di menu atas komputer.
+
 ### Pertarungan di beranda
 
 `resources/js/pertarungan.js`. Pose kunci ada di bagian atas berkas, urutan jurus di `ALUR`. Dua pesilat harus selalu berakhir dengan saling hormat. Suara dibuat Web Audio, **menyala sendiri** (atau pada klik pertama bila browser menahannya), pilihan mematikannya diingat, dan berhenti saat pemandangan tidak terlihat. Selalu sediakan tombol jeda. Saat `prefers-reduced-motion`, pesilat diam dan tombolnya bertulisan "Putar animasi".

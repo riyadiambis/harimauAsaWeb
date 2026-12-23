@@ -80,6 +80,19 @@
                 </x-kolom>
             </div>
 
+            <x-kolom nama="no_hp" label="Nomor WhatsApp" tipe="tel" :nilai="old('no_hp')" keterangan="Hanya dilihat pengurus, untuk menghubungimu." autocomplete="tel" inputmode="tel" />
+
+            <div class="flex flex-col gap-1.5">
+                <label for="ranting_id" class="text-label font-semibold">Ranting</label>
+                <select id="ranting_id" name="ranting_id" class="h-14 w-full rounded-kontrol border-2 border-line-kontrol bg-surface px-4 text-isi">
+                    <option value="">Belum tahu</option>
+                    @foreach ($ranting as $r)
+                        <option value="{{ $r->id }}" @selected((int) old('ranting_id') === $r->id)>{{ $r->nama }}, {{ $r->wilayah->nama }}</option>
+                    @endforeach
+                </select>
+                @error('ranting_id')<p class="text-label font-semibold text-state-late">{{ $message }}</p>@enderror
+            </div>
+
             <x-kolom
                 nama="password"
                 label="Kata sandi"
@@ -94,6 +107,20 @@
                 tipe="password"
                 autocomplete="new-password"
             />
+
+            <fieldset @error('persetujuan') aria-describedby="persetujuan-galat" @enderror>
+                <legend class="text-label font-semibold">Umurmu</legend>
+                @foreach ([
+                    'sendiri' => 'Aku sudah 18 tahun ke atas',
+                    'wali' => 'Aku belum 18 tahun, dan orang tua atau waliku mengizinkan aku mendaftar',
+                ] as $nilai => $tulisan)
+                    <label class="flex min-h-12 items-center gap-3 py-2">
+                        <input type="radio" name="persetujuan" value="{{ $nilai }}" required class="size-6 flex-none accent-brand" @checked(old('persetujuan') === $nilai)>
+                        {{ $tulisan }}
+                    </label>
+                @endforeach
+                @error('persetujuan')<p id="persetujuan-galat" class="text-label font-semibold text-state-late">{{ $message }}</p>@enderror
+            </fieldset>
         </div>
 
         @if (App\Models\Setting::nilai('daftar_anggota_publik'))

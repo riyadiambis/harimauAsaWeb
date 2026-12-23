@@ -1,4 +1,4 @@
-<x-layout.publik :judul="$post->judul" :pengantar="$post->published_at->translatedFormat('j F Y')">
+<x-layout.publik :judul="$post->judul" :deskripsi="$post->ringkasan" :gambar="$post->urlCover() ? url($post->urlCover()) : null" :pengantar="$post->published_at->translatedFormat('j F Y')">
     <div class="mx-auto max-w-[760px]">
         @if ($post->urlCover())
             <img src="{{ $post->urlCover() }}" alt="" class="mb-8 max-h-[460px] w-full rounded-kartu object-cover">

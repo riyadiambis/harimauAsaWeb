@@ -3,6 +3,8 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Member;
+use App\Models\Ranting;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -19,6 +21,8 @@ class DaftarTest extends TestCase
         return array_merge([
             'nama' => 'Rangga Saputra',
             'username' => 'ranggasap',
+            'no_hp' => '081234567890',
+            'persetujuan' => 'sendiri',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
         ], $ganti);
@@ -34,6 +38,33 @@ class DaftarTest extends TestCase
 
         $this->assertSame('Rangga Saputra', $user->nama);
         $this->assertSame('pending', $user->member->status);
+    }
+
+    /** PRD v5 bab 13.2 nomor 9 dan 11. */
+    public function test_nomor_hp_dan_persetujuan_wajib_ranting_boleh_kosong(): void
+    {
+        $this->post('/daftar', $this->isian(['no_hp' => '', 'persetujuan' => '']))->assertSessionHasErrors(['no_hp', 'persetujuan']);
+        $this->post('/daftar', $this->isian(['no_hp' => '12345', 'persetujuan' => 'teman', 'ranting_id' => 999]))->assertSessionHasErrors(['no_hp', 'persetujuan', 'ranting_id']);
+        $this->assertSame(0, User::count());
+
+        $ranting = Ranting::factory()->create();
+        $this->post('/daftar', $this->isian(['persetujuan' => 'wali', 'ranting_id' => $ranting->id]))->assertSessionHasNoErrors();
+
+        $user = User::sole();
+        $this->assertSame(['081234567890', 'wali', $ranting->id], [$user->no_hp, $user->member->persetujuan, $user->member->ranting_id]);
+    }
+
+    public function test_kontak_pengurus_muncul_setelah_diisi_admin(): void
+    {
+        foreach (['/masuk', '/daftar/selesai', '/profil'] as $alamat) {
+            $this->get($alamat)->assertOk()->assertDontSee('wa.me');
+        }
+
+        Setting::simpan(['kontak_pengurus' => '081234567890']);
+
+        foreach (['/masuk', '/daftar/selesai', '/profil', '/'] as $alamat) {
+            $this->get($alamat)->assertOk()->assertSee('wa.me/6281234567890', false);
+        }
     }
 
     /** A-4: pendaftar tidak boleh langsung masuk. */
