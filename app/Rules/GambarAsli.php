@@ -19,6 +19,8 @@ use Illuminate\Http\UploadedFile;
  */
 class GambarAsli implements ValidationRule
 {
+    private const MAKS_PIKSEL = 51_000_000;
+
     /**
      * @param  array<int, string>  $tipeDiizinkan
      */
@@ -35,6 +37,16 @@ class GambarAsli implements ValidationRule
 
             if (! in_array($this->tipeAsli($berkas), $this->tipeDiizinkan, true)) {
                 $fail('Berkas :attribute bukan gambar JPEG, PNG, atau WebP.');
+
+                return;
+            }
+
+            [$lebar, $tinggi] = @getimagesize($berkas->getRealPath()) ?: [0, 0];
+
+            // Berkas kecil bisa berisi gambar raksasa yang menghabiskan memori
+            // server begitu dibuka.
+            if ($lebar * $tinggi > self::MAKS_PIKSEL) {
+                $fail('Ukuran gambar :attribute terlalu besar. Kirim yang paling besar 50 megapiksel.');
 
                 return;
             }

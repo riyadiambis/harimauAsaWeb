@@ -12,6 +12,7 @@ use App\Http\Controllers\DasborController;
 use App\Http\Controllers\KabarController;
 use App\Http\Controllers\KasController;
 use App\Http\Controllers\KumpulanController;
+use App\Http\Controllers\LaporanAnggotaController;
 use App\Http\Controllers\MateriController;
 use App\Http\Controllers\PetaSitusController;
 use App\Http\Controllers\ProfilSayaController;
@@ -92,6 +93,7 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
         Route::get('/materi/{slug}', [MateriController::class, 'show'])->name('materi.baca');
     });
 
+    Route::get('/laporan-kas', LaporanAnggotaController::class)->name('laporan');
     Route::get('/laporan-kas/unduh', UnduhLaporanController::class)->name('laporan.unduh');
 
     // Kas milik sendiri. Siapa boleh membuka tagihan mana: InvoicePolicy::bayar().

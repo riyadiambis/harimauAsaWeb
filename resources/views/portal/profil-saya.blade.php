@@ -62,6 +62,7 @@
                     [route('ganti-sandi.edit'), 'Ganti kata sandi'],
                     [route('dua-langkah'), 'Kode masuk dua langkah: '.($user->dua_langkah_sejak ? 'menyala' : 'mati')],
                     [route('kumpulan'), 'Kumpulan dana'],
+                    $user->bolehLihatLaporan() ? [route('laporan'), 'Laporan kas perguruan'] : null,
                     [route('struktur'), 'Struktur dan daftar anggota'],
                     $user->punyaHakAkses() ? [url('/admin'), 'Panel pengelola'] : null,
                 ]) as [$alamat, $tulisan])

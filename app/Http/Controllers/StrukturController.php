@@ -20,7 +20,29 @@ class StrukturController extends Controller
     public function profil(): View
     {
         return view('publik.profil', [
+            'biaya' => Setting::nilai('biaya_publik') ? $this->biaya() : null,
             'guruBesar' => RiwayatGuruBesar::orderBy('urutan')->orderBy('tahun_mulai')->get(),
+        ]);
+    }
+
+    /**
+     * Diambil dari Pengaturan, jadi hasil rapat langsung tampil tanpa mengubah kode.
+     *
+     * @return array<string, string>
+     */
+    private function biaya(): array
+    {
+        $rupiah = fn (int $n): string => 'Rp'.number_format($n, 0, ',', '.');
+        $wajib = Setting::nilai('tingkat_wajib_iuran');
+
+        return array_filter([
+            'Kas bulanan' => $rupiah(Setting::nilai('nominal_iuran')).' per orang',
+            'Yang membayar' => in_array('anggota', $wajib, true) ? 'Semua anggota' : 'Warga, yaitu anggota yang sudah disahkan',
+            'Waktu membayar' => 'Tanggal '.Setting::nilai('tanggal_buka').' sampai '.Setting::nilai('tanggal_tutup').' tiap bulan',
+            'Denda terlambat' => Setting::nilai('denda_aktif')
+                ? $rupiah(Setting::nilai('denda_nominal')).' per bulan, paling banyak '.Setting::nilai('denda_batas').' kali'
+                : 'Tidak ada',
+            'Kegiatan khusus' => 'Dana ujian atau acara diumumkan terpisah sebelum ditagih',
         ]);
     }
 

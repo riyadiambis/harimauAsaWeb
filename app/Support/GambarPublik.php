@@ -4,6 +4,7 @@ namespace App\Support;
 
 use GdImage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -17,11 +18,44 @@ use RuntimeException;
  */
 class GambarPublik
 {
-    /** @return string path di disk `public` */
+    /**
+     * Foto 50 MP butuh sekitar 200 MB saat dibuka, di atas jatah PHP di server.
+     * Jatahnya dinaikkan sebentar, dan hanya satu foto yang diolah pada satu
+     * waktu, supaya server 1 GB tidak kehabisan memori.
+     *
+     * @return string path di disk `public`
+     */
     public static function simpan(UploadedFile $berkas, string $folder, int $lebarMaks): string
     {
+        return Cache::lock('olah-foto', 60)->block(45, function () use ($berkas, $folder, $lebarMaks): string {
+            $jatah = ini_set('memory_limit', '320M');
+
+            try {
+                return self::olah($berkas, $folder, $lebarMaks);
+            } finally {
+                gc_collect_cycles();
+
+                if ($jatah !== false) {
+                    @ini_set('memory_limit', $jatah);
+                }
+            }
+        });
+    }
+
+    private static function olah(UploadedFile $berkas, string $folder, int $lebarMaks): string
+    {
         $gambar = self::buka($berkas);
-        $kecil = imagesx($gambar) > $lebarMaks ? imagescale($gambar, $lebarMaks) : $gambar;
+        $putar = self::putaran($berkas);
+
+        // Dikecilkan dulu baru diputar. Memutar foto ukuran penuh butuh memori
+        // dua kali lipat, dan hampir semua foto tegak dari HP perlu diputar.
+        $lebarAkhir = in_array($putar, [90, -90], true) ? imagesy($gambar) : imagesx($gambar);
+
+        if ($lebarAkhir > $lebarMaks) {
+            $gambar = imagescale($gambar, max(1, (int) round(imagesx($gambar) * $lebarMaks / $lebarAkhir)));
+        }
+
+        $kecil = $putar === 0 ? $gambar : (imagerotate($gambar, $putar, 0) ?: $gambar);
 
         imagepalettetotruecolor($kecil);
         imagesavealpha($kecil, true);
@@ -47,14 +81,19 @@ class GambarPublik
             throw new RuntimeException('Gambar tidak bisa dibaca.');
         }
 
-        // Foto HP sering disimpan miring dengan catatan arah di EXIF. Catatannya
-        // ikut hilang, jadi gambarnya diputar sungguhan.
+        return $gambar;
+    }
+
+    /**
+     * Foto HP sering disimpan miring dengan catatan arah di EXIF. Catatannya
+     * ikut hilang, jadi gambarnya diputar sungguhan.
+     */
+    private static function putaran(UploadedFile $berkas): int
+    {
         $arah = function_exists('exif_read_data') && $berkas->getMimeType() === 'image/jpeg'
             ? (@exif_read_data($berkas->getRealPath())['Orientation'] ?? 1)
             : 1;
 
-        $putar = [3 => 180, 6 => -90, 8 => 90][$arah] ?? 0;
-
-        return $putar === 0 ? $gambar : (imagerotate($gambar, $putar, 0) ?: $gambar);
+        return [3 => 180, 6 => -90, 8 => 90][$arah] ?? 0;
     }
 }

@@ -120,6 +120,16 @@ class Pengaturan extends Page
                             ->helperText('Kalau mati, daftarnya hanya terlihat setelah masuk. Nomor HP dan data lain tidak pernah ditampilkan.'),
                     ]),
 
+                Section::make('Keterbukaan kas')
+                    ->schema([
+                        Toggle::make('laporan_untuk_anggota')
+                            ->label('Anggota boleh melihat laporan kas')
+                            ->helperText('Isinya jumlah saja: uang masuk, uang keluar, dan sisa. Nama yang belum membayar tidak pernah ditampilkan.'),
+                        Toggle::make('biaya_publik')
+                            ->label('Tampilkan iuran dan biaya di halaman Profil')
+                            ->helperText('Midtrans meminta harga terlihat tanpa masuk saat memeriksa pendaftaran.'),
+                    ]),
+
                 Section::make('Kontak')
                     ->schema([
                         TextInput::make('kontak_pengurus')

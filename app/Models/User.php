@@ -229,6 +229,12 @@ class User extends Authenticatable implements FilamentUser, HasName
         );
     }
 
+    /** BR-36: siapa yang boleh melihat ringkasan kas tanpa nama. */
+    public function bolehLihatLaporan(): bool
+    {
+        return $this->can('viewAny', Invoice::class) || Setting::nilai('laporan_untuk_anggota');
+    }
+
     /** BR-30: apakah tingkatnya termasuk yang wajib iuran bulanan. */
     public function wajibIuran(): bool
     {

@@ -72,6 +72,20 @@
             @endforeach
         </div>
 
+        @if ($biaya)
+            <section id="biaya" aria-labelledby="judul-biaya" class="scroll-mt-24 rounded-lembar bg-nila px-6 py-10 text-surface md:grid md:grid-cols-[2fr_3fr] md:gap-16 md:p-14">
+                <div>
+                    <h2 id="judul-biaya" class="font-judul text-judul-bagian">Iuran dan biaya</h2>
+                    <p class="mt-3 text-awan">Dipakai untuk kegiatan perguruan. Dibayar lewat akun anggota di web ini, dan setiap pembayaran mendapat kuitansi.</p>
+                </div>
+                <dl class="mt-7 md:mt-0">
+                    @foreach ($biaya as $nama => $isi)
+                        <div class="border-panel-aktif py-4 not-last:border-b md:flex md:justify-between md:gap-8"><dt class="text-awan">{{ $nama }}</dt><dd class="font-bold md:max-w-[22em] md:text-right">{{ $isi }}</dd></div>
+                    @endforeach
+                </dl>
+            </section>
+        @endif
+
         @if ($guruBesar->isNotEmpty())
             <section aria-labelledby="gubes">
                 <h2 id="gubes" class="mb-5 font-judul text-judul-bagian">Guru Besar dari masa ke masa</h2>

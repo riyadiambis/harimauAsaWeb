@@ -306,6 +306,10 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-35** Uang QRIS dihitung "belum cair" sampai Sekben mencatat pencairannya. Potongan Midtrans ditanggung kas, tidak ditagihkan ke anggota, dan tampil sebagai pengeluaran di laporan. Pencocokan BR-18 memakai uang yang sudah cair.
 - Mode uji Midtrans hanya muncul untuk akun uji, karena bisa "dibayar" tanpa uang. Kunci Midtrans hanya di `.env` server.
 
+### Keterbukaan kas
+
+- **BR-36** Anggota bisa melihat ringkasan kas per triwulan di `/laporan-kas`: uang masuk, uang keluar per jenis, dan sisa. Nama penunggak, keterangan transaksi, dan nota tidak ikut tampil. Mati sampai disetujui rapat (`laporan_untuk_anggota`). Sekben dan Guru Besar selalu bisa membukanya.
+
 ### Keanggotaan
 
 - **BR-10** Yang kena tagihan kas bulanan: `tingkat_keanggotaan = warga` **DAN** `status = aktif`. Tingkat `anggota` tidak kena kas bulanan — mereka hanya kena Kumpulan.

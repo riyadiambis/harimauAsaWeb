@@ -54,6 +54,10 @@ class Setting extends Model
         // Diputuskan Riyadi 23 Desember 2026. Isinya nama dan sabuk saja (BR-22),
         // dan Admin bisa mematikannya kapan saja.
         'daftar_anggota_publik' => true,
+        // Menunggu rapat pengurus. Sekben dan Guru Besar tetap bisa melihatnya.
+        'laporan_untuk_anggota' => false,
+        // Syarat pendaftaran Midtrans: harganya terlihat tanpa masuk.
+        'biaya_publik' => true,
     ];
 
     /**
@@ -75,6 +79,8 @@ class Setting extends Model
         'nomor_kantong' => 'Nomor kantong',
         'qris_path' => 'Gambar QRIS',
         'daftar_anggota_publik' => 'Nama anggota tampil untuk umum',
+        'laporan_untuk_anggota' => 'Laporan kas terbuka untuk anggota',
+        'biaya_publik' => 'Iuran dan biaya tampil untuk umum',
     ];
 
     /** Sudahkah Warga punya tujuan transfer? Tanpa ini kode bayar tidak berguna. */
