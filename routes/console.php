@@ -30,3 +30,8 @@ Schedule::command('kas:periksa-qris')
 Schedule::command('kas:lepas-kode')
     ->everyTenMinutes()
     ->timezone('Asia/Makassar');
+
+// BR-40: hari mana saja yang diingatkan diputuskan perintahnya.
+Schedule::command('kas:pengingat')
+    ->dailyAt('08:00')
+    ->timezone('Asia/Makassar');

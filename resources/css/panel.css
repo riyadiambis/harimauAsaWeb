@@ -291,3 +291,38 @@
 .fi-btn:is(.fi-color-success, .fi-color-danger, .fi-color-primary):not(.fi-outlined) .fi-icon {
     color: currentColor;
 }
+
+/* Dropdown langsung di baris tabel Anggota */
+.sel-pilihan .fi-ta-select {
+    min-width: 8.75rem;
+}
+
+.sel-ranting_id .fi-ta-select {
+    min-width: 12.5rem;
+}
+
+.sel-pilihan .fi-input-wrp {
+    border-radius: 9999px;
+}
+
+.sel-pilihan select {
+    min-height: 2.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sel-pilihan select:disabled {
+    cursor: not-allowed;
+}
+
+.sel-status select[data-nilai='aktif'] {
+    color: #166534;
+}
+
+.sel-status select[data-nilai='pending'] {
+    color: #92400e;
+}
+
+.sel-status select:is([data-nilai='non_aktif'], [data-nilai='ditolak']) {
+    color: #b91c1c;
+}

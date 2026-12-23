@@ -144,6 +144,76 @@ Alpine.data('tungguQris', (alamat, habis) => ({
     },
 }));
 
+// Pengingat bayar di perangkat ini. Izinnya diminta hanya sesudah tombol ditekan.
+Alpine.data('pengingat', (kunci, alamat, token) => ({
+    bisa: false,
+    nyala: false,
+    sibuk: false,
+    kabar: '',
+    penjelasan: 'Perangkat ini memberi tahu kalau kasmu belum dibayar: tanggal 3, hari terakhir, dan sehari sesudahnya.',
+
+    async init() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+            this.penjelasan = /iPhone|iPad/.test(navigator.userAgent)
+                ? 'Di iPhone, tambahkan web ini ke layar utama dulu: tekan Bagikan, lalu Tambah ke Layar Utama. Sesudah itu buka dari ikonnya.'
+                : 'Browser ini belum bisa menerima pengingat. Coba lewat Chrome.';
+
+            return;
+        }
+
+        this.bisa = true;
+        const reg = await navigator.serviceWorker.ready;
+        this.nyala = (await reg.pushManager.getSubscription()) !== null && Notification.permission === 'granted';
+    },
+
+    kirim(metode, isi) {
+        return fetch(alamat, { method: metode, headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': token }, body: JSON.stringify({ alamat: isi }) });
+    },
+
+    async ganti() {
+        this.sibuk = true;
+        this.kabar = '';
+
+        try {
+            const reg = await navigator.serviceWorker.ready;
+            const lama = await reg.pushManager.getSubscription();
+
+            if (this.nyala) {
+                if (lama) {
+                    await this.kirim('DELETE', lama.endpoint);
+                    await lama.unsubscribe();
+                }
+                this.nyala = false;
+                this.kabar = 'Pengingat di perangkat ini sudah mati.';
+
+                return;
+            }
+
+            if ((await Notification.requestPermission()) !== 'granted') {
+                this.kabar = 'Izin notifikasinya ditolak. Nyalakan lagi lewat setelan situs di browsermu.';
+
+                return;
+            }
+
+            const byte = Uint8Array.from(atob(kunci.replace(/-/g, '+').replace(/_/g, '/')), (h) => h.charCodeAt(0));
+            const baru = lama ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: byte }));
+            const jawaban = await this.kirim('POST', baru.endpoint);
+
+            if (!jawaban.ok) {
+                await baru.unsubscribe();
+                throw new Error(jawaban.status);
+            }
+
+            this.nyala = true;
+            this.kabar = (await jawaban.json()).terkirim ? 'Menyala. Notifikasi percobaannya sedang dikirim.' : 'Menyala, tetapi notifikasi percobaannya belum terkirim. Coba matikan lalu nyalakan lagi.';
+        } catch {
+            this.kabar = 'Belum berhasil. Periksa internetmu, lalu coba lagi.';
+        } finally {
+            this.sibuk = false;
+        }
+    },
+}));
+
 // Di HP memakai menu bagikan bawaannya. Selain itu, tautannya membuka WhatsApp.
 Alpine.data('bagikan', (judul, alamat) => ({
     bagi(e) {

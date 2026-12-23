@@ -62,6 +62,31 @@ self.addEventListener('message', (e) => {
     })());
 });
 
+// Ketukan pengingat datang kosong. Tulisannya diambil dari web ini, dan kalau
+// orangnya sudah keluar, yang tampil hanya kalimat umum tanpa jumlah uang.
+self.addEventListener('push', (e) => {
+    e.waitUntil((async () => {
+        let pesan = { judul: 'Harimau Asa', isi: 'Ada kabar untukmu. Ketuk untuk membuka.', alamat: '/masuk' };
+
+        try {
+            const jawaban = await fetch('/pengingat/isi', { credentials: 'same-origin', redirect: 'error', headers: { Accept: 'application/json' } });
+
+            if (jawaban.ok) {
+                pesan = await jawaban.json();
+            }
+        } catch {
+            // Belum masuk atau sinyal putus: kalimat umumnya yang dipakai.
+        }
+
+        await self.registration.showNotification(pesan.judul, { body: pesan.isi, icon: '/gambar/ikon-192.png', badge: '/gambar/ikon-48.png', tag: 'pengingat', lang: 'id', data: pesan.alamat });
+    })());
+});
+
+self.addEventListener('notificationclick', (e) => {
+    e.notification.close();
+    e.waitUntil(self.clients.openWindow(e.notification.data || '/'));
+});
+
 self.addEventListener('fetch', (e) => {
     const u = new URL(e.request.url);
 

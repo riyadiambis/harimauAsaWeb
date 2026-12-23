@@ -326,9 +326,14 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - `public/sw.js` menyimpan gaya, skrip, huruf, dan gambar di perangkat. Halaman, data kas, foto anggota, dan bukti bayar tidak pernah disimpan
 - Panel berpindah menu tanpa memuat ulang halaman (`spa()`)
 
+### Pengingat bayar
+
+- **BR-40** Anggota yang wajib iuran bisa menyalakan pengingat di perangkatnya sendiri. Notifikasinya lewat layanan browser tanpa isi. Tulisannya diambil perangkat dari web ini, jadi nama dan jumlah uang tidak lewat pihak lain. Sekben tetap bisa mengingatkan lewat WhatsApp dari Laporan
+
 ### Kabar anggota
 
 - **BR-39** Menu Kabar anggota membuka `/kabar`, di dalam bingkai anggota: pengumuman penting di atas, dengan pilihan Pengumuman, Artikel, dan Khusus anggota. `/artikel` tetap halaman umum
+- **BR-41** Guru Besar dan Sekben mengubah tingkat, status, dan ranting langsung lewat dropdown di tabel Anggota. Naik atau turun tingkat, menyetujui pendaftar, dan menutup akses masuk ditanya dulu. Haknya tetap B-2, B-5, dan B-21: Admin dan Editor hanya membaca
 
 ### Jadwal latihan
 
@@ -386,8 +391,8 @@ Saat anggota menekan "Bayar" pada tagihan Rp6.000: sistem memberi kode 43, `nomi
 | `kas:terapkan-denda` | Tgl 6, 00:05 | Tambah item denda sesuai BR-3 dan BR-5 |
 | `kas:periksa-qris` | Tiap menit | Tanyakan QRIS yang masih menunggu ke Midtrans (BR-33) |
 | `kas:lepas-kode` | Tiap 10 menit | Bebaskan kode unik kedaluwarsa |
-| `kas:pengingat` | Tgl 3, 5, 6 pukul 08:00 | Notifikasi tagihan; tgl 5 berisi peringatan denda besok |
-| `kas:backup` | Harian 02:00 | Dump database + salin folder unggahan |
+| `kas:pengingat` | Tiap hari 08:00, bekerja tgl 3, hari terakhir bayar, dan sehari sesudahnya | Notifikasi ke perangkat yang menyalakan pengingat (BR-40) |
+| `cadangkan-harimau` di host | Harian 02:17 | Dump database, `.env`, dan berkas unggahan ke HDD terpisah, lalu salinan terkunci ke luar rumah |
 
 Semua perintah harus bisa dijalankan manual dengan aman untuk uji coba.
 

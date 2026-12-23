@@ -16,6 +16,7 @@ use App\Http\Controllers\KasController;
 use App\Http\Controllers\KumpulanController;
 use App\Http\Controllers\LaporanAnggotaController;
 use App\Http\Controllers\MateriController;
+use App\Http\Controllers\PengingatController;
 use App\Http\Controllers\PetaSitusController;
 use App\Http\Controllers\ProfilSayaController;
 use App\Http\Controllers\QrisController;
@@ -97,6 +98,9 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
         Route::get('/materi/{slug}', [MateriController::class, 'show'])->name('materi.baca');
     });
 
+    Route::post('/pengingat', [PengingatController::class, 'nyalakan'])->middleware('throttle:12,1')->name('pengingat');
+    Route::delete('/pengingat', [PengingatController::class, 'matikan'])->middleware('throttle:12,1');
+    Route::get('/pengingat/isi', [PengingatController::class, 'isi'])->name('pengingat.isi');
     // Kabar di bingkai anggota. Halaman umumnya /artikel.
     Route::get('/kabar', [KabarAnggotaController::class, 'index'])->name('kabar-anggota');
     Route::get('/kabar/{slug}', [KabarAnggotaController::class, 'baca'])->name('kabar-anggota.baca');

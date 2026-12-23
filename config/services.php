@@ -35,6 +35,12 @@ return [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
     ],
 
+    // Kunci notifikasi perangkat, dibuat `php artisan pengingat:pasang-kunci`.
+    'pengingat' => [
+        'publik' => env('PENGINGAT_PUBLIK'),
+        'privat' => env('PENGINGAT_PRIVAT'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

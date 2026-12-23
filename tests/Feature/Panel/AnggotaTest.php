@@ -141,7 +141,7 @@ class AnggotaTest extends TestCase
 
         $komponen = Livewire::test(ListAnggota::class);
 
-        foreach (['user.nama', 'nia', 'tingkat_keanggotaan', 'tingkatan', 'status', 'ranting.nama'] as $kolom) {
+        foreach (['user.nama', 'nia', 'tingkat_keanggotaan', 'tingkatan', 'status', 'ranting_id'] as $kolom) {
             $komponen->assertTableColumnExists($kolom);
         }
     }
@@ -186,7 +186,7 @@ class AnggotaTest extends TestCase
 
     public function test_label_status_dan_tingkat_terbaca(): void
     {
-        $this->actingAs($this->penggunaDengan(['is_sekben']));
+        $this->actingAs($this->penggunaDengan(['is_editor']));
         $anggota = Member::factory()->create([
             'status' => 'non_aktif',
             'tingkat_keanggotaan' => 'warga',

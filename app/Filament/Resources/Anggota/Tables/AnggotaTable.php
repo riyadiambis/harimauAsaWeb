@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Anggota\Tables;
 
 use App\Exceptions\HakAdminException;
 use App\Models\Member;
+use App\Models\Ranting;
 use App\Support\DuaLangkah;
 use App\Support\SandiSementara;
 use Filament\Actions\Action;
@@ -17,10 +18,14 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontFamily;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\Column;
+use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Js;
 
 class AnggotaTable
 {
@@ -38,10 +43,131 @@ class AnggotaTable
         return array_diff_key(Member::LABEL_STATUS, ['pending' => null, 'ditolak' => null]);
     }
 
+    private static function bolehMengubah(): bool
+    {
+        return auth()->user()?->can('ubahTingkatDanSabuk', Member::class) ?? false;
+    }
+
+    /** BR-41: yang berhak mengubah memilih langsung di barisnya, yang lain hanya membaca. */
+    private static function kolomTingkat(): Column
+    {
+        if (self::bolehMengubah()) {
+            return self::pilihan('tingkat_keanggotaan', 'Tingkat')
+                ->options(Member::LABEL_TINGKAT_KEANGGOTAAN)
+                ->selectablePlaceholder(false)
+                ->rules(['required'])
+                ->extraInputAttributes(fn (Member $record): array => self::tanya($record, 'Tingkat', $record->tingkat_keanggotaan === 'warga'
+                    ? ['anggota' => "Turunkan {$record->user->nama} ke Anggota? Nomor warga dan tanggal naik warganya ikut dikosongkan."]
+                    : ['warga' => "Naikkan {$record->user->nama} ke Warga? Sesudah ini ia ikut membayar kas."]))
+                ->afterStateUpdated(fn (Member $record) => self::kabari($record, 'Tingkat', $record->labelTingkatKeanggotaan()))
+                ->sortable();
+        }
+
+        return TextColumn::make('tingkat_keanggotaan')
+            ->label('Tingkat')
+            ->badge()
+            ->formatStateUsing(fn (string $state): string => Member::LABEL_TINGKAT_KEANGGOTAAN[$state] ?? $state)
+            ->color(fn (string $state): string => $state === 'warga' ? 'warning' : 'gray')
+            ->sortable();
+    }
+
+    private static function kolomStatus(): Column
+    {
+        if (self::bolehMengubah()) {
+            return self::pilihan('status', 'Status')
+                // Menunggu dan Ditolak tidak bisa dipilih kembali (B-5, B-18).
+                ->options(fn (Member $record): array => match ($record->status) {
+                    'pending' => ['pending' => 'Menunggu', 'aktif' => 'Aktif'],
+                    'ditolak' => ['ditolak' => 'Ditolak'],
+                    default => self::pilihanStatus(),
+                })
+                ->selectablePlaceholder(false)
+                ->rules(['required'])
+                ->disabled(fn (Member $record): bool => $record->status === 'ditolak' || ! (auth()->user()?->can('ubahStatus', $record) ?? false))
+                ->extraInputAttributes(fn (Member $record): array => self::tanya($record, 'Status', match ($record->status) {
+                    'pending' => ['aktif' => "Setujui {$record->user->nama}? NIA-nya terbit dan tidak berubah lagi."],
+                    'aktif' => [
+                        'non_aktif' => "Jadikan {$record->user->nama} Non-aktif? Ia tidak bisa masuk lagi.",
+                        'alumni' => "Jadikan {$record->user->nama} Alumni? Ia tidak bisa masuk lagi.",
+                    ],
+                    default => [],
+                }))
+                ->afterStateUpdated(fn (Member $record) => self::kabari($record, 'Status', $record->labelStatus()
+                    .($record->wasChanged('nia') ? ', NIA '.$record->nia : '')))
+                ->sortable();
+        }
+
+        return TextColumn::make('status')
+            ->label('Status')
+            ->badge()
+            ->formatStateUsing(fn (string $state): string => $state === 'pending' ? 'Menunggu' : (Member::LABEL_STATUS[$state] ?? $state))
+            ->color(fn (string $state): string => match ($state) {
+                'aktif' => 'success',
+                'pending' => 'warning',
+                'non_aktif', 'ditolak' => 'danger',
+                'alumni' => 'gray',
+                default => 'gray',
+            })
+            ->sortable();
+    }
+
+    private static function kolomRanting(): Column
+    {
+        if (self::bolehMengubah()) {
+            // Sekali baca untuk semua baris.
+            $ranting = once(fn (): array => Ranting::orderBy('nama')->pluck('nama', 'id')->all());
+
+            return self::pilihan('ranting_id', 'Ranting')
+                ->options($ranting)
+                ->placeholder('Belum ditentukan')
+                ->extraInputAttributes(fn (Member $record): array => self::tanya($record, 'Ranting', []))
+                ->afterStateUpdated(fn (Member $record) => self::kabari($record, 'Ranting', $ranting[$record->ranting_id] ?? 'belum ditentukan'))
+                ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('ranting', fn (Builder $q) => $q->where('nama', 'like', "%{$search}%")))
+                ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy(Ranting::select('nama')->whereColumn('ranting.id', 'members.ranting_id'), $direction));
+        }
+
+        return TextColumn::make('ranting.nama')
+            ->label('Ranting')
+            ->searchable()
+            ->sortable()
+            ->placeholder('Belum ditentukan');
+    }
+
+    private static function pilihan(string $kolom, string $label): SelectColumn
+    {
+        return SelectColumn::make($kolom)->label($label)->extraCellAttributes(['class' => 'sel-pilihan sel-'.$kolom]);
+    }
+
+    /**
+     * Pilihan yang akibatnya besar ditanya dulu di browser, sebab dropdown mudah
+     * tersentuh tidak sengaja. Kalau batal, pilihannya kembali seperti semula.
+     *
+     * @param  array<string, string>  $pertanyaan
+     * @return array<string, string>
+     */
+    private static function tanya(Member $record, string $label, array $pertanyaan): array
+    {
+        // Warnanya ikut pilihan yang sedang tampil.
+        $atribut = ['aria-label' => e("{$label} {$record->user->nama}"), 'x-bind:data-nilai' => 'state'];
+
+        if ($pertanyaan !== []) {
+            $daftar = Js::from($pertanyaan);
+            $atribut['x-on:change.capture'] = "if (({$daftar})[\$el.value] && ! window.confirm(({$daftar})[\$el.value])) { \$el.value = state ?? ''; \$event.stopImmediatePropagation() }";
+        }
+
+        return $atribut;
+    }
+
+    private static function kabari(Member $record, string $apa, string $menjadi): void
+    {
+        Notification::make()->success()->title("{$apa} {$record->user->nama}: {$menjadi}")->send();
+    }
+
     public static function configure(Table $table): Table
     {
         return $table
             ->stackedOnMobile()
+            ->description(fn (): ?string => ! self::bolehMengubah() && auth()->user()?->is_admin ? 'Tingkat, status, dan ranting diubah oleh Guru Besar atau Sekben.' : null)
             // Skenario uji 2: urutan bawaan memakai tingkatan_urutan, BUKAN enum
             // `tingkatan`. Kolom itu ada persis untuk ini — mengurutkan enum di
             // MySQL mengikuti urutan deklarasi, yang tidak dijamin sama dengan
@@ -79,12 +205,7 @@ class AnggotaTable
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->placeholder('—'),
 
-                TextColumn::make('tingkat_keanggotaan')
-                    ->label('Tingkat')
-                    ->badge()
-                    ->formatStateUsing(fn (string $state): string => Member::LABEL_TINGKAT_KEANGGOTAAN[$state] ?? $state)
-                    ->color(fn (string $state): string => $state === 'warga' ? 'warning' : 'gray')
-                    ->sortable(),
+                self::kolomTingkat(),
 
                 TextColumn::make('tingkatan')
                     ->label('Sabuk')
@@ -94,24 +215,9 @@ class AnggotaTable
                     // Diurutkan lewat kolom turunannya, bukan enumnya.
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('tingkatan_urutan', $direction)),
 
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(fn (string $state): string => $state === 'pending' ? 'Menunggu' : (Member::LABEL_STATUS[$state] ?? $state))
-                    ->color(fn (string $state): string => match ($state) {
-                        'aktif' => 'success',
-                        'pending' => 'warning',
-                        'non_aktif', 'ditolak' => 'danger',
-                        'alumni' => 'gray',
-                        default => 'gray',
-                    })
-                    ->sortable(),
+                self::kolomStatus(),
 
-                TextColumn::make('ranting.nama')
-                    ->label('Ranting')
-                    ->searchable()
-                    ->sortable()
-                    ->placeholder('Belum ditentukan'),
+                self::kolomRanting(),
             ])
             ->filters([
                 SelectFilter::make('tingkat_keanggotaan')
@@ -136,40 +242,39 @@ class AnggotaTable
             // dulu memenuhi tabel dan ujungnya terpotong. Yang tidak boleh atau
             // tidak cocok untuk baris itu tidak ikut tampil.
             ->recordActions([
-                // --- B-5: menyetujui pendaftar ---------------------------
-                //
-                // Aksinya hanya menggeser status. NIA diterbitkan hook `saving`
-                // di model Member (B-12), dan baris auditnya ditulis trait
-                // MencatatAudit (B-10) — keduanya jalur yang sama dengan yang
-                // dipakai Tinker dan seeder. Tidak ada logika penomoran maupun
-                // pencatatan yang ditulis ulang di sini; kalau ada, ia akan
-                // menyimpang diam-diam begitu aturannya berubah.
-                Action::make('setujui')
-                    ->label('Setujui')
-                    ->button()
-                    ->icon(Heroicon::OutlinedCheckCircle)
-                    ->color('success')
-                    // Policy B-5 sudah memuat syarat status === 'pending', jadi
-                    // tombolnya hilang sendiri begitu pendaftarnya disetujui.
-                    // Aksi yang tidak diizinkan TIDAK TAMPIL, bukan tampil lalu
-                    // gagal saat diklik.
-                    ->visible(fn (Member $record): bool => auth()->user()?->can('setujui', $record) ?? false)
-                    ->requiresConfirmation()
-                    ->modalHeading('Setujui pendaftar ini?')
-                    ->modalDescription('Statusnya menjadi aktif dan NIA-nya terbit. NIA tidak berubah lagi setelah diberikan.')
-                    ->modalSubmitActionLabel('Setujui')
-                    ->action(function (Member $record): void {
-                        $record->status = 'aktif';
-                        $record->save();
-
-                        Notification::make()
-                            ->success()
-                            ->title('Pendaftar disetujui')
-                            ->body("NIA {$record->fresh()->nia} diterbitkan untuk {$record->user->nama}.")
-                            ->send();
-                    }),
-
                 ActionGroup::make([
+                    // --- B-5: menyetujui pendaftar ---------------------------
+                    //
+                    // Aksinya hanya menggeser status. NIA diterbitkan hook `saving`
+                    // di model Member (B-12), dan baris auditnya ditulis trait
+                    // MencatatAudit (B-10) — keduanya jalur yang sama dengan yang
+                    // dipakai Tinker dan seeder. Tidak ada logika penomoran maupun
+                    // pencatatan yang ditulis ulang di sini; kalau ada, ia akan
+                    // menyimpang diam-diam begitu aturannya berubah.
+                    Action::make('setujui')
+                        ->label('Setujui')
+                        ->icon(Heroicon::OutlinedCheckCircle)
+                        ->color('success')
+                        // Policy B-5 sudah memuat syarat status === 'pending', jadi
+                        // tombolnya hilang sendiri begitu pendaftarnya disetujui.
+                        // Aksi yang tidak diizinkan TIDAK TAMPIL, bukan tampil lalu
+                        // gagal saat diklik.
+                        ->visible(fn (Member $record): bool => auth()->user()?->can('setujui', $record) ?? false)
+                        ->requiresConfirmation()
+                        ->modalHeading('Setujui pendaftar ini?')
+                        ->modalDescription('Statusnya menjadi aktif dan NIA-nya terbit. NIA tidak berubah lagi setelah diberikan.')
+                        ->modalSubmitActionLabel('Setujui')
+                        ->action(function (Member $record): void {
+                            $record->status = 'aktif';
+                            $record->save();
+
+                            Notification::make()
+                                ->success()
+                                ->title('Pendaftar disetujui')
+                                ->body("NIA {$record->fresh()->nia} diterbitkan untuk {$record->user->nama}.")
+                                ->send();
+                        }),
+
                     ViewAction::make()->label('Lihat rincian'),
 
                     // --- B-18: menolak pendaftar -----------------------------

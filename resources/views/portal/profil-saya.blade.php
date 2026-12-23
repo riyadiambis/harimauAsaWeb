@@ -57,6 +57,8 @@
                 </dl>
             </section>
 
+            <x-pengingat />
+
             <nav aria-label="Akun" class="flex flex-col gap-2">
                 @foreach (array_filter([
                     [route('ganti-sandi.edit'), 'Ganti kata sandi'],

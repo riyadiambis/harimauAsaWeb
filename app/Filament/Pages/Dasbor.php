@@ -93,6 +93,10 @@ class Dasbor extends Dashboard
             $tambah(Payment::where('status', 'menunggu')->count(), 'bukti transfer belum diperiksa', 'Periksa', VerifikasiResource::getUrl());
         }
 
+        if ($user->is_sekben && today()->day >= 3) {
+            $tambah(Invoice::where('status', 'pending')->where('tipe', 'kas')->distinct()->count('user_id'), 'orang belum membayar kas', 'Ingatkan', LaporanKas::getUrl());
+        }
+
         if ($user->can('ubahStatus', Member::class)) {
             $tambah(Member::where('status', 'pending')->count(), 'pendaftar menunggu persetujuan', 'Tinjau', AnggotaResource::getUrl('index', ['filters' => ['status' => ['value' => 'pending']]]));
         }
@@ -109,6 +113,13 @@ class Dasbor extends Dashboard
         if (Pengaturan::canAccess()) {
             if (blank(Setting::nilai('kontak_pengurus'))) {
                 $tugas[] = ['jumlah' => null, 'judul' => 'Nomor WhatsApp pengurus belum diisi', 'tombol' => 'Isi', 'alamat' => Pengaturan::getUrl()];
+            }
+
+            // Skrip cadangan di host menulis berkas ini setiap kali berhasil.
+            $catatan = storage_path('app/cadangan-terakhir');
+
+            if (app()->isProduction() && (! is_file($catatan) || filemtime($catatan) < now()->subHours(30)->timestamp)) {
+                $tugas[] = ['jumlah' => null, 'judul' => 'Cadangan data sudah lebih dari sehari tidak jalan. Hubungi pengelola server', 'tombol' => 'Lihat', 'alamat' => RiwayatPerubahanResource::getUrl()];
             }
 
             if (! Setting::kantongSiap()) {
