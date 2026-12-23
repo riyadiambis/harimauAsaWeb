@@ -43,9 +43,9 @@ class Setting extends Model
         'tanggal_buka' => 1,
         'tanggal_tutup' => 5,
         'tingkat_wajib_iuran' => ['warga'],
-        // Dimatikan selama aturan iurannya belum diputuskan. Tombol Terbitkan di
-        // panel tetap jalan, karena itu ditekan orang.
-        'tagihan_otomatis' => true,
+        // Bulan pertama yang ditagih otomatis, misalnya 2027-01. Kosong berarti
+        // langsung. Tombol Terbitkan di panel tetap jalan, karena ditekan orang.
+        'tagihan_mulai' => null,
         'denda_aktif' => false,
         'denda_nominal' => 1000,
         'denda_batas' => 3,
@@ -73,7 +73,7 @@ class Setting extends Model
         'tanggal_buka' => 'Tanggal mulai bayar',
         'tanggal_tutup' => 'Tanggal terakhir bebas denda',
         'tingkat_wajib_iuran' => 'Yang wajib iuran',
-        'tagihan_otomatis' => 'Tagihan bulanan terbit otomatis',
+        'tagihan_mulai' => 'Kas mulai ditagih',
         'denda_aktif' => 'Denda menyala',
         'denda_nominal' => 'Denda per bulan telat',
         'denda_batas' => 'Paling banyak denda per tagihan',
@@ -86,6 +86,12 @@ class Setting extends Model
         'laporan_untuk_anggota' => 'Laporan kas terbuka untuk anggota',
         'biaya_publik' => 'Iuran dan biaya tampil untuk umum',
     ];
+
+    /** BR-47: sudah masuk bulan kas mulai ditagih? */
+    public static function sudahMulaiMenagih(): bool
+    {
+        return now()->format('Y-m') >= (string) self::nilai('tagihan_mulai');
+    }
 
     /** Sudahkah Warga punya tujuan transfer? Tanpa ini kode bayar tidak berguna. */
     public static function kantongSiap(): bool

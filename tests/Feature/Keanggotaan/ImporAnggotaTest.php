@@ -60,11 +60,15 @@ class ImporAnggotaTest extends TestCase
         }
     }
 
-    public function test_tagihan_otomatis_bisa_dimatikan(): void
+    public function test_kas_baru_ditagih_mulai_bulan_yang_ditentukan(): void
     {
         $jadwal = collect(app(Schedule::class)->events())->first(fn ($e): bool => str_contains((string) $e->command, 'kas:terbitkan-tagihan'));
         $this->assertTrue($jadwal->filtersPass($this->app));
-        Setting::simpan(['tagihan_otomatis' => false]);
+
+        Setting::simpan(['tagihan_mulai' => '2027-01']);
+        $this->travelTo('2026-12-31 23:59');
         $this->assertFalse($jadwal->filtersPass($this->app));
+        $this->travelTo('2027-01-01 00:05');
+        $this->assertTrue($jadwal->filtersPass($this->app));
     }
 }

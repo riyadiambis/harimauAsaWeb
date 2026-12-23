@@ -83,10 +83,12 @@ class Pengaturan extends Page
                             ->required(),
                         TextInput::make('tanggal_buka')->label(Setting::LABEL['tanggal_buka'])->integer()->minValue(1)->maxValue(28)->required(),
                         TextInput::make('tanggal_tutup')->label(Setting::LABEL['tanggal_tutup'])->integer()->minValue(1)->maxValue(28)->gte('tanggal_buka')->required(),
-                        Toggle::make('tagihan_otomatis')
-                            ->label('Terbitkan tagihan otomatis tiap bulan')
-                            ->helperText('Kalau mati, tagihan hanya terbit saat Sekben menekan tombolnya di Bulan iuran.')
-                            ->columnSpanFull(),
+                        TextInput::make('tagihan_mulai')
+                            ->label(Setting::LABEL['tagihan_mulai'])
+                            ->type('month')
+                            ->regex('/^20\d{2}-(0[1-9]|1[0-2])$/')
+                            ->helperText('Sebelum bulan ini tagihan tidak terbit sendiri. Kosong berarti langsung.')
+                            ->dehydrateStateUsing(fn (?string $state): ?string => $state ?: null),
                     ]),
 
                 Section::make('Denda')

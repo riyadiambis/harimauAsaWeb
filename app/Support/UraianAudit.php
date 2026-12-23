@@ -136,7 +136,7 @@ class UraianAudit
     private static function nilai(string $kolom, mixed $nilai): string
     {
         // Bendera tersimpan sebagai 0 dan 1 di baris yang ditulis Eloquent.
-        if (str_starts_with($kolom, 'is_') || in_array($kolom, ['harus_ganti_sandi', 'dihapuskan', 'denda_aktif', 'tagihan_otomatis', 'laporan_untuk_anggota', 'biaya_publik', 'daftar_anggota_publik', 'aktif'], true)) {
+        if (str_starts_with($kolom, 'is_') || in_array($kolom, ['harus_ganti_sandi', 'dihapuskan', 'denda_aktif', 'laporan_untuk_anggota', 'biaya_publik', 'daftar_anggota_publik', 'aktif'], true)) {
             return $nilai ? 'ya' : 'tidak';
         }
 

@@ -339,7 +339,7 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-44** Anggota aktif punya kartu digital di `/kartu`. QR-nya membuka `/kartu/{kode}` yang menampilkan nama, nomor induk, tingkat, sabuk, dan ranting, dan menolak yang sudah tidak aktif. Kodenya acak dan bisa diganti pemiliknya
 - **BR-45** Akun yang sudah ada bisa ditautkan ke satu akun Google di Profil saya, dengan memasukkan kata sandi. Sesudah itu bisa masuk lewat Google. Google tidak membuat akun baru: pendaftaran tetap lewat persetujuan pengurus. Kode dua langkah tetap diminta, dan reset sandi oleh pengurus melepas tautannya
 - **BR-46** Warga yang sudah disahkan sebelum web ada dimasukkan sekaligus lewat `anggota:impor`, dengan sandi sementara yang wajib diganti saat pertama masuk. Berkas datanya tidak pernah ditaruh di repo
-- **BR-47** Penerbitan tagihan otomatis bisa dimatikan Admin di Pengaturan, dan dasbornya mengingatkan selama mati
+- **BR-47** Bulan mulai kas ditagih diatur Admin di Pengaturan. Diputuskan Riyadi 23 Desember 2026: mulai Januari 2027, sebelum itu gratis
 
 ### Jadwal latihan
 

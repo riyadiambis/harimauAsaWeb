@@ -15,7 +15,7 @@ Artisan::command('inspire', function () {
 // BR-27: setiap hari, bukan hanya tanggal 1. Kalau server mati tanggal 1,
 // tagihannya terbit sendiri begitu server menyala lagi.
 Schedule::command('kas:terbitkan-tagihan')
-    ->when(fn (): bool => (bool) Setting::nilai('tagihan_otomatis'))
+    ->when(fn (): bool => Setting::sudahMulaiMenagih())
     ->dailyAt('00:05')
     ->timezone('Asia/Makassar');
 
