@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PastikanAkunAktif;
 use App\Http\Middleware\PastikanDuaLangkah;
 use App\Http\Middleware\PastikanSandiSudahDiganti;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'sandi.diganti' => PastikanSandiSudahDiganti::class,
             'dua.langkah' => PastikanDuaLangkah::class,
         ]);
+
+        $middleware->web(append: [PastikanAkunAktif::class]);
 
         // Dikirim server Midtrans, yang tidak punya sesi maupun token.
         $middleware->validateCsrfTokens(except: ['midtrans/kabar']);

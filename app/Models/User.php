@@ -157,6 +157,8 @@ class User extends Authenticatable implements FilamentUser, HasName
     {
         $this->password = $sandiSementara;
         $this->harus_ganti_sandi = true;
+        // "Ingat saya" di perangkat lama ikut mati. Sesinya diakhiri AuthenticateSession.
+        $this->setRememberToken(Str::random(60));
         $this->save();
     }
 

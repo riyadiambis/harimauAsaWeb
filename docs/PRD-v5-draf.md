@@ -110,6 +110,7 @@ Aplikasi native, absensi, ujian kenaikan tingkat, kuis atau progres di materi, c
 
 ### Tambahan di luar rencana awal (23 Desember 2026)
 - **A-13 Kode masuk dua langkah**, pilihan tiap orang di `/dua-langkah`, dianjurkan di dasbor panel. Memenuhi syarat 5 bab 10 tanpa layanan luar. Yang HP-nya hilang dibantu Admin lain, atau `akun:matikan-dua-langkah` di server.
+- **A-14 Sesi ikut berakhir**: anggota yang dinonaktifkan langsung dikeluarkan di permintaan berikutnya, dan reset sandi mengeluarkan semua perangkat yang masih masuk.
 - **Kuitansi** untuk tagihan lunas di `/kas/{id}/kuitansi`, bisa dicetak atau disimpan sebagai PDF.
 - **Peta situs** di `/peta-situs.xml`. Mesin pencari masih ditolak lewat `X-Robots-Tag` di nginx sampai memakai domain sendiri.
 

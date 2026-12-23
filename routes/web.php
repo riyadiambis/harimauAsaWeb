@@ -66,7 +66,7 @@ Route::get('/cek-username', CekUsernameController::class)
 
 // 'sandi.diganti' (A-8) hanya di zona yang butuh login. Rute ganti sandi dan
 // keluar dikecualikan di dalam middleware-nya sendiri supaya tidak terkunci.
-Route::middleware(['auth', 'dua.langkah', 'sandi.diganti'])->group(function () {
+Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->group(function () {
     // A-13: kode masuk dua langkah.
     Route::get('/kode-masuk', [DuaLangkahController::class, 'tanya'])->name('kode-masuk');
     Route::post('/kode-masuk', [DuaLangkahController::class, 'periksa'])->middleware('throttle:kode-masuk')->name('kode-masuk.periksa');

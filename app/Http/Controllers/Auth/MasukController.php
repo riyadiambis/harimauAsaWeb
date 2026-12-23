@@ -37,14 +37,7 @@ class MasukController extends Controller
 
         // A-6 dan status tidak aktif. Diperiksa setelah kata sandi benar, jadi
         // bukan alat menebak username mana yang terdaftar.
-        $penolakan = match ($user->member?->status) {
-            'pending' => 'Akun kamu masih menunggu persetujuan pengurus.',
-            'non_aktif', 'alumni' => 'Akun kamu sedang tidak aktif. Hubungi pengurus kalau ini keliru.',
-            // B-18: ia tidak pernah aktif, jadi pesannya tidak boleh berbunyi
-            // "sedang tidak aktif".
-            'ditolak' => 'Pendaftaranmu belum bisa disetujui. Hubungi pengurus untuk menanyakan alasannya.',
-            default => null,
-        };
+        $penolakan = $user->member?->alasanTidakBolehMasuk();
 
         if ($penolakan !== null) {
             throw ValidationException::withMessages(['username' => $penolakan]);

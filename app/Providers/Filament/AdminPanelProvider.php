@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\PastikanAkunAktif;
 use App\Http\Middleware\PastikanDuaLangkah;
 use App\Http\Middleware\PastikanSandiSudahDiganti;
 use App\Support\AvatarInisial;
@@ -114,6 +115,7 @@ class AdminPanelProvider extends PanelProvider
             // luar grup panel, dengan middleware `auth` saja.
             ->authMiddleware([
                 Authenticate::class,
+                PastikanAkunAktif::class,
                 PastikanDuaLangkah::class,
                 PastikanSandiSudahDiganti::class,
             ]);

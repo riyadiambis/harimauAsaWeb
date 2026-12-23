@@ -260,4 +260,20 @@ class Member extends Model
     {
         return $this->belongsTo(Ranting::class);
     }
+
+    /**
+     * A-6, A-12, dan B-18: kenapa akun ini tidak boleh masuk, atau null kalau
+     * boleh. Dipakai pintu masuk dan pemeriksaan di tiap halaman.
+     */
+    public function alasanTidakBolehMasuk(): ?string
+    {
+        return match ($this->status) {
+            'pending' => 'Akun kamu masih menunggu persetujuan pengurus.',
+            'non_aktif', 'alumni' => 'Akun kamu sedang tidak aktif. Hubungi pengurus kalau ini keliru.',
+            // Ia tidak pernah aktif, jadi pesannya tidak boleh berbunyi
+            // "sedang tidak aktif".
+            'ditolak' => 'Pendaftaranmu belum bisa disetujui. Hubungi pengurus untuk menanyakan alasannya.',
+            default => null,
+        };
+    }
 }
