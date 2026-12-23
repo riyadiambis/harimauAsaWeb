@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
 // harus_ganti_sandi sengaja tidak fillable — hanya Admin yang boleh mengubahnya
 // (B-6), jadi jangan sampai tertembus mass-assignment dari form pendaftaran.
 #[Fillable(['nama', 'username', 'email', 'no_hp', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'dua_langkah_kunci'])]
 class User extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<UserFactory> */
@@ -56,7 +56,7 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     public function kolomDiaudit(): array
     {
-        return ['nama', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin', 'harus_ganti_sandi'];
+        return ['nama', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin', 'harus_ganti_sandi', 'dua_langkah_sejak'];
     }
 
     /**
@@ -67,6 +67,8 @@ class User extends Authenticatable implements FilamentUser, HasName
     protected function casts(): array
     {
         return [
+            'dua_langkah_kunci' => 'encrypted',
+            'dua_langkah_sejak' => 'datetime',
             'password' => 'hashed',
             'is_editor' => 'boolean',
             'is_guru_besar' => 'boolean',

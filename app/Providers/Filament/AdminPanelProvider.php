@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\PastikanDuaLangkah;
 use App\Http\Middleware\PastikanSandiSudahDiganti;
 use App\Support\AvatarInisial;
 use Filament\Actions\Action;
@@ -50,7 +51,7 @@ class AdminPanelProvider extends PanelProvider
             ->defaultAvatarProvider(AvatarInisial::class)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->navigationGroups(['Konten', 'Kas', 'Latihan', 'Struktur', 'Wilayah & ranting', 'Sistem'])
+            ->navigationGroups(['Konten', 'Kas', 'Latihan', 'Struktur', 'Cabang & ranting', 'Sistem'])
             ->pages([
                 Dashboard::class,
             ])
@@ -81,6 +82,8 @@ class AdminPanelProvider extends PanelProvider
                     ."--mono-font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;"
                     // Teks panel bawaannya 14px dan 12px, terlalu kecil untuk dibaca.
                     .'--text-sm:1rem;--text-xs:.9375rem}'
+                    // Abu-abu bawaannya di bawah kontras 4,5 banding 1.
+                    .'.fi-ta-placeholder,.fi-in-placeholder{color:#52525c}.dark .fi-ta-placeholder,.dark .fi-in-placeholder{color:#b4b4be}'
                     .'.fi-font-mono{font-variant-numeric:tabular-nums}</style>',
             )
             ->userMenuItems([
@@ -111,6 +114,7 @@ class AdminPanelProvider extends PanelProvider
             // luar grup panel, dengan middleware `auth` saja.
             ->authMiddleware([
                 Authenticate::class,
+                PastikanDuaLangkah::class,
                 PastikanSandiSudahDiganti::class,
             ]);
     }

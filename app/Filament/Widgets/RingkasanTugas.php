@@ -72,6 +72,13 @@ class RingkasanTugas extends StatsOverviewWidget
                 ->description('Editor, Guru Besar, Sekben, dan Admin');
         }
 
+        if ($user->dua_langkah_sejak === null) {
+            $stats[] = Stat::make('Pengaman akunmu', 'Kata sandi saja')
+                ->description('Pasang kode dua langkah, 1 menit')
+                ->color('warning')
+                ->url(route('dua-langkah'));
+        }
+
         return $stats;
     }
 }

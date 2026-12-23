@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\CekUsernameController;
 use App\Http\Controllers\Auth\DaftarController;
+use App\Http\Controllers\Auth\DuaLangkahController;
 use App\Http\Controllers\Auth\GantiSandiController;
 use App\Http\Controllers\Auth\MasukController;
 use App\Http\Controllers\BayarController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\KabarController;
 use App\Http\Controllers\KasController;
 use App\Http\Controllers\KumpulanController;
 use App\Http\Controllers\MateriController;
+use App\Http\Controllers\PetaSitusController;
 use App\Http\Controllers\ProfilSayaController;
 use App\Http\Controllers\QrisController;
 use App\Http\Controllers\StrukturController;
@@ -44,6 +46,7 @@ Route::get('/galeri', [KabarController::class, 'galeri'])->name('galeri');
 
 // Fitur 09. Isi /profil dari AD/ART, isi /struktur dari panel.
 Route::get('/profil', [StrukturController::class, 'profil'])->name('profil');
+Route::get('/peta-situs.xml', PetaSitusController::class)->name('peta-situs');
 Route::get('/struktur', [StrukturController::class, 'struktur'])->name('struktur');
 
 Route::middleware('guest')->group(function () {
@@ -63,7 +66,14 @@ Route::get('/cek-username', CekUsernameController::class)
 
 // 'sandi.diganti' (A-8) hanya di zona yang butuh login. Rute ganti sandi dan
 // keluar dikecualikan di dalam middleware-nya sendiri supaya tidak terkunci.
-Route::middleware(['auth', 'sandi.diganti'])->group(function () {
+Route::middleware(['auth', 'dua.langkah', 'sandi.diganti'])->group(function () {
+    // A-13: kode masuk dua langkah.
+    Route::get('/kode-masuk', [DuaLangkahController::class, 'tanya'])->name('kode-masuk');
+    Route::post('/kode-masuk', [DuaLangkahController::class, 'periksa'])->middleware('throttle:kode-masuk')->name('kode-masuk.periksa');
+    Route::get('/dua-langkah', [DuaLangkahController::class, 'atur'])->name('dua-langkah');
+    Route::post('/dua-langkah', [DuaLangkahController::class, 'pasang'])->middleware('throttle:kode-masuk')->name('dua-langkah.pasang');
+    Route::delete('/dua-langkah', [DuaLangkahController::class, 'matikan'])->middleware('throttle:kode-masuk')->name('dua-langkah.matikan');
+
     Route::get('/ganti-sandi', [GantiSandiController::class, 'edit'])->name('ganti-sandi.edit');
     Route::put('/ganti-sandi', [GantiSandiController::class, 'update'])->name('ganti-sandi.update');
 
@@ -88,6 +98,7 @@ Route::middleware(['auth', 'sandi.diganti'])->group(function () {
     Route::get('/kas', [KasController::class, 'index'])->name('kas');
     Route::get('/kas/qris', [KasController::class, 'qris'])->name('kas.qris');
     Route::get('/kas/{invoice}/bayar', [BayarController::class, 'show'])->whereNumber('invoice')->name('kas.bayar');
+    Route::get('/kas/{invoice}/kuitansi', [BayarController::class, 'kuitansi'])->whereNumber('invoice')->name('kas.kuitansi');
     Route::post('/kas/{invoice}/kode', [BayarController::class, 'kode'])->whereNumber('invoice')->middleware('throttle:bayar')->name('kas.kode');
     Route::post('/kas/{invoice}/bukti', [BayarController::class, 'bukti'])->whereNumber('invoice')->middleware('throttle:bayar')->name('kas.bukti.kirim');
 

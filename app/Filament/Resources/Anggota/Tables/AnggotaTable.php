@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Anggota\Tables;
 
 use App\Exceptions\HakAdminException;
 use App\Models\Member;
+use App\Support\DuaLangkah;
 use App\Support\SandiSementara;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
@@ -365,7 +366,7 @@ class AnggotaTable
                             ->placeholder('Tidak terikat ranting')
                             ->searchable()
                             ->preload()
-                            ->helperText('Wilayahnya mengikuti ranting, tidak diisi terpisah.'),
+                            ->helperText('Cabangnya mengikuti ranting, tidak diisi terpisah.'),
                     ])
                     ->action(function (Member $record, array $data): void {
                         $record->ranting_id = $data['ranting_id'] ?: null;
@@ -466,6 +467,23 @@ class AnggotaTable
 Salin sekarang dan kirim lewat WhatsApp. Dia akan dipaksa menggantinya saat masuk.')
                             ->persistent()
                             ->send();
+                    }),
+
+                // --- A-13: membantu yang kehilangan HP autentikatornya -----
+                Action::make('matikanDuaLangkah')
+                    ->label('Matikan kode dua langkah')
+                    ->icon(Heroicon::OutlinedDevicePhoneMobile)
+                    ->iconButton()
+                    ->tooltip('Matikan kode dua langkah')
+                    ->color('danger')
+                    ->visible(fn (Member $record): bool => auth()->user()?->can('matikanDuaLangkah', $record->user) ?? false)
+                    ->requiresConfirmation()
+                    ->modalHeading('Matikan kode dua langkah orang ini?')
+                    ->modalDescription('Pastikan yang meminta memang orangnya, misalnya lewat telepon. Sesudah ini akunnya bisa dibuka dengan kata sandi saja sampai ia memasangnya lagi.')
+                    ->modalSubmitActionLabel('Matikan')
+                    ->action(function (Member $record): void {
+                        DuaLangkah::matikan($record->user);
+                        Notification::make()->success()->title('Kode dua langkah dimatikan')->send();
                     }),
             ])
             ->toolbarActions([])

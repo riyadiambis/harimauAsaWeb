@@ -13,7 +13,7 @@ class RantingForm
         return $schema
             ->components([
                 Select::make('wilayah_id')
-                    ->label('Wilayah')
+                    ->label('Cabang')
                     ->relationship('wilayah', 'nama')
                     ->required()
                     ->searchable()

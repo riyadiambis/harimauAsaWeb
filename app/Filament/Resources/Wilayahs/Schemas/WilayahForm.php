@@ -12,7 +12,7 @@ class WilayahForm
         return $schema
             ->components([
                 TextInput::make('nama')
-                    ->label('Nama wilayah')
+                    ->label('Nama cabang')
                     ->required()
                     ->maxLength(255),
 

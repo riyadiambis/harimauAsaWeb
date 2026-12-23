@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\RiwayatGuruBesar\Schemas;
 
 use App\Rules\GambarAsli;
+use App\Support\GambarPublik;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class RiwayatGuruBesarForm
 {
@@ -45,10 +47,7 @@ class RiwayatGuruBesarForm
                 // `mimetypes` tidak cukup.
                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->rules([new GambarAsli])
-                // TODO: PRD 12 juga meminta gambar dikompres jadi WebP dua
-                // ukuran (asli maks 1600px, thumbnail 400px). Butuh
-                // intervention/image yang belum terpasang, dan berlaku untuk
-                // semua unggahan — bukan cuma foto ini. Dikerjakan tersendiri.
+                ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => GambarPublik::simpan($file, 'guru-besar', 900))
                 ->helperText('JPEG, PNG, atau WebP. Maksimal 4 MB.'),
 
             Textarea::make('keterangan')

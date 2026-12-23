@@ -58,6 +58,16 @@ Dikerjakan mengikuti PRD v5 bab 7 (BR-24 sampai BR-31). Yang membedakan dari rin
 - Foto nota di buku kas, disk privat, `/buku-kas/nota/{id}`
 - Halaman galat sendiri, `app.webmanifest`, dan gambar pratinjau tautan
 
+### Pergantian ke data sungguhan
+
+Urutannya penting, dan `akun-uji:hapus` menolak jalan kalau belum ada Admin sungguhan:
+
+1. `php artisan akun:buat-pengurus namauser "Nama Lengkap" --admin` untuk Admin, lalu `--sekben --warga` untuk Sekben, dan seterusnya. Sandi sementaranya tampil sekali
+2. Pengurus masuk, mengganti sandi, dan memasang kode dua langkah
+3. `cadangkan-harimau` di host, lalu `php artisan akun-uji:hapus`. Tagihan, pembayaran, dan catatan kas milik akun uji ikut hilang
+4. Isi Pengaturan: nomor WhatsApp pengurus, kantong, siapa yang wajib iuran
+5. `pasang-midtrans sungguhan`
+
 ### Sebelum dibuka untuk umum
 
 1. `php artisan akun-uji:acak-sandi` di server, bukan di laptop

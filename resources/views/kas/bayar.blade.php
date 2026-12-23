@@ -124,6 +124,7 @@
                 @elseif ($keadaan === 'lunas')
                     <h2 class="font-judul text-judul-bagian text-balance">Sudah lunas</h2>
                     <p>Pembayaran {{ $untuk }} sudah diterima. Terima kasih.</p>
+                    <x-tombol :href="route('kas.kuitansi', $tagihan)" jenis="terang" class="w-full">Lihat kuitansi</x-tombol>
                     <x-tombol :href="$kembali" jenis="gelap" class="w-full">{{ $namaKembali }}</x-tombol>
                 @elseif ($keadaan === 'ditolak')
                     <h2 class="font-judul text-judul-bagian text-balance">{{ $bayar->status === 'dibatalkan' ? 'Pembayaranmu perlu dicek lagi' : 'Bukti belum bisa diterima' }}</h2>

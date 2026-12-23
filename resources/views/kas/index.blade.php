@@ -67,6 +67,7 @@
                     <x-tombol :href="route('kas.bayar', $dipilih)" jenis="gelap" class="mt-2 w-full">Lihat buktinya</x-tombol>
                 @else
                     <p class="rounded-kontrol bg-state-paid-latar px-4 py-3 font-semibold text-state-paid">Sudah lunas. Terima kasih.</p>
+                    <x-tombol :href="route('kas.kuitansi', $dipilih)" jenis="gelap" class="mt-3 w-full">Lihat kuitansi</x-tombol>
                 @endif
             </section>
 

@@ -17,7 +17,7 @@ class PastikanSandiSudahDiganti
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->harus_ganti_sandi && ! $request->routeIs('ganti-sandi.*', 'keluar')) {
+        if ($request->user()?->harus_ganti_sandi && ! $request->routeIs('ganti-sandi.*', 'kode-masuk*', 'keluar')) {
             return redirect()->route('ganti-sandi.edit');
         }
 

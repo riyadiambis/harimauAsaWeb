@@ -36,6 +36,15 @@ class UserPolicy
     }
 
     /**
+     * A-13: membantu yang kehilangan HP. Admin saja, dan bukan untuk dirinya
+     * sendiri: itu lewat halamannya, yang meminta kodenya dulu.
+     */
+    public function matikanDuaLangkah(User $user, User $target): bool
+    {
+        return $user->is_admin && $target->dua_langkah_sejak !== null && ! $user->is($target);
+    }
+
+    /**
      * A-7: reset kata sandi anggota — Guru Besar, Sekben Umum, atau Admin.
      */
     public function resetSandi(User $user, User $target): bool

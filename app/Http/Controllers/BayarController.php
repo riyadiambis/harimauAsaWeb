@@ -58,6 +58,17 @@ class BayarController extends Controller
         ]);
     }
 
+    /** Tanda terima untuk disimpan atau dicetak. Hanya untuk yang sudah lunas. */
+    public function kuitansi(Invoice $invoice): View
+    {
+        Gate::authorize('kuitansi', $invoice);
+
+        $bayar = $invoice->payments()->where('status', 'disetujui')->with('pemeriksa')->oldest('id')->first();
+        abort_if($invoice->status !== 'lunas' || $bayar === null, 404);
+
+        return view('kas.kuitansi', ['tagihan' => $invoice->load(['user.member', 'period', 'kumpulan', 'items']), 'bayar' => $bayar]);
+    }
+
     public function kode(Invoice $invoice, Pembayaran $pembayaran): RedirectResponse
     {
         Gate::authorize('bayar', $invoice);

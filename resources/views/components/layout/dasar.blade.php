@@ -8,6 +8,8 @@
     <meta name="theme-color" content="#0b1438">
     <title>{{ $judul ? $judul.' - '.config('app.name') : config('app.name') }}</title>
     <meta name="description" content="{{ $deskripsi ??= 'Perguruan silat kuntau dari Melak Ulu, Kutai Barat. Berlatih bersama sejak 2020.' }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:site_name" content="Pertalian Silat Harimau Asa">
     <meta property="og:title" content="{{ $judul ?? 'Pertalian Silat Harimau Asa' }}">
     <meta property="og:description" content="{{ $deskripsi }}">

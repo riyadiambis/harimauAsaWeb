@@ -278,7 +278,7 @@ class WilayahRantingTest extends TestCase
 
         Livewire::test(ListWilayahs::class)
             ->callAction(TestAction::make('delete')->table($wilayah))
-            ->assertNotified('Wilayah ini tidak bisa dihapus');
+            ->assertNotified('Cabang ini tidak bisa dihapus');
 
         $this->assertModelExists($wilayah);
     }

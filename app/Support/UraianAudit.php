@@ -59,6 +59,7 @@ class UraianAudit
         'is_sekben' => 'Hak Sekben Umum',
         'is_admin' => 'Hak Admin',
         'harus_ganti_sandi' => 'Wajib ganti sandi',
+        'dua_langkah_sejak' => 'Kode dua langkah menyala sejak',
         'no_warga' => 'Nomor warga',
         'tingkatan' => 'Sabuk',
         'dihapuskan' => 'Dibebaskan',

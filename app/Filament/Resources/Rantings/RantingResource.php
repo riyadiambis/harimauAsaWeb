@@ -24,7 +24,7 @@ class RantingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Wilayah & ranting';
+    protected static string|UnitEnum|null $navigationGroup = 'Cabang & ranting';
 
     protected static ?int $navigationSort = 2;
 

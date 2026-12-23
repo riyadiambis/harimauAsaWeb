@@ -66,6 +66,12 @@ class InvoicePolicy
         return $invoice->user_id === $user->getKey();
     }
 
+    /** Tanda terima: pemiliknya, dan Sekben kalau diminta mencetakkan. */
+    public function kuitansi(User $user, Invoice $invoice): bool
+    {
+        return $this->bayar($user, $invoice) || $user->is_sekben;
+    }
+
     /**
      * Fitur 04: membebaskan denda. Sekben saja, sejalan dengan C-12.
      */

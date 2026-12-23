@@ -95,22 +95,23 @@ Aplikasi native, absensi, ujian kenaikan tingkat, kuis atau progres di materi, c
 | Fitur | Isi | Diterima bila | Status |
 |---|---|---|---|
 | 01 Autentikasi | Daftar, masuk, ganti sandi paksa | Skenario uji di file 01 lulus | Selesai |
-| 02 Anggota dan struktur | Tingkat, sabuk, ranting, jabatan, audit | Skenario uji di file 02 lulus | Selesai, kecuali B-18 |
-| 03 Periode dan tagihan | Tagihan terbit tanggal 1 | Dijalankan dua kali tidak menggandakan tagihan | Panel dan policy sudah ada, 94 tes lulus. Tinggal BR-27 dan centang kriteria di file 03 |
-| 04 Denda | Tambah Rp1.000 setiap tanggal 6, maksimal 3 kali, bisa dimatikan | Telat 4 bulan, denda tetap Rp3.000 | Belum |
-| 05 Pembayaran | Kode unik, QRIS, unggah bukti | Dua orang bersamaan mendapat nominal berbeda | Belum |
-| 06 Verifikasi dan buku kas | Setujui atau tolak dengan alasan, catat uang masuk dan keluar | Setiap keputusan masuk audit, saldo tercatat sama dengan kantong | Belum |
-| 07 Dasbor dan Profil saya | Rumah kas, tagihan, sabuk, pengumuman, isi nomor warga dan ranting | Isi berbeda untuk Warga dan Anggota | Belum |
+| 02 Anggota dan struktur | Tingkat, sabuk, ranting, jabatan, audit | Skenario uji di file 02 lulus | Selesai |
+| 03 Periode dan tagihan | Tagihan terbit tanggal 1 | Dijalankan dua kali tidak menggandakan tagihan | Selesai |
+| 04 Denda | Tambah Rp1.000 setiap tanggal 6, maksimal 3 kali, dimatikan sampai disahkan musyawarah | Telat 4 bulan, denda tetap Rp3.000 | Selesai |
+| 05 Pembayaran | Kode unik, QRIS, unggah bukti | Dua orang bersamaan mendapat nominal berbeda | Selesai |
+| 06 Verifikasi dan buku kas | Setujui atau tolak dengan alasan, catat uang masuk dan keluar | Setiap keputusan masuk audit, saldo tercatat sama dengan kantong | Selesai |
+| 07 Dasbor dan Profil saya | Rumah kas, tagihan, sabuk, pengumuman, isi nomor warga dan ranting | Isi berbeda untuk Warga dan Anggota | Selesai |
 
-### P1: melengkapi
+### P1: melengkapi (selesai)
 08 Kumpulan, 09 Profil dan struktur publik, 10 Artikel dan pengumuman, 11 Beranda dan galeri, 12 Laporan dan rekonsiliasi.
 
 ### P2: menyusul
-13 Materi jurus, pemasangan di layar utama HP (PWA), pembaca bukti transfer dengan AI, pencocokan pembayaran otomatis.
+13 Materi jurus, pemasangan di layar utama HP, dan pembayaran otomatis lewat QRIS sudah selesai. Pembaca bukti transfer dengan AI tidak lagi diperlukan, karena QRIS lunas tanpa bukti.
 
-### Sisa dari fitur yang ditandai selesai
-- B-18 menolak pendaftar belum ada di kode. Hook penerbitan NIA wajib ikut diubah supaya yang ditolak tidak mendapat nomor.
-- Anggota mengisi `no_warga` dan ranting sendiri (B-13, B-21) menunggu halaman `/profil-saya`, yang sekarang dimasukkan ke fitur 07.
+### Tambahan di luar rencana awal (23 Desember 2026)
+- **A-13 Kode masuk dua langkah**, pilihan tiap orang di `/dua-langkah`, dianjurkan di dasbor panel. Memenuhi syarat 5 bab 10 tanpa layanan luar. Yang HP-nya hilang dibantu Admin lain, atau `akun:matikan-dua-langkah` di server.
+- **Kuitansi** untuk tagihan lunas di `/kas/{id}/kuitansi`, bisa dicetak atau disimpan sebagai PDF.
+- **Peta situs** di `/peta-situs.xml`. Mesin pencari masih ditolak lewat `X-Robots-Tag` di nginx sampai memakai domain sendiri.
 
 ## 6. Layar
 

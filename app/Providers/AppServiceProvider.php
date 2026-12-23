@@ -64,6 +64,10 @@ class AppServiceProvider extends ServiceProvider
             });
         });
 
+        // A-13: enam angka hanya aman kalau tidak bisa ditebak beruntun.
+        RateLimiter::for('kode-masuk', fn (Request $request) => Limit::perMinute(5)->by('kode-'.($request->user()?->id ?: $request->ip()))
+            ->response(fn () => back()->withErrors(['kode' => 'Terlalu banyak percobaan. Coba lagi satu menit lagi.'])));
+
         // Halaman bayar bertanya tiap lima detik, jadi dua tab pun masih muat.
         RateLimiter::for('qris-status', fn (Request $request) => Limit::perMinute(40)->by($request->user()?->id ?: $request->ip()));
 

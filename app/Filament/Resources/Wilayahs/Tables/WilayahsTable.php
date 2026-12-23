@@ -50,7 +50,7 @@ class WilayahsTable
 
                         Notification::make()
                             ->danger()
-                            ->title('Wilayah ini tidak bisa dihapus')
+                            ->title('Cabang ini tidak bisa dihapus')
                             ->body("\"{$record->nama}\" masih punya {$jumlah} ranting. Pindahkan atau hapus rantingnya lebih dulu.")
                             ->persistent()
                             ->send();

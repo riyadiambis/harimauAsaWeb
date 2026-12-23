@@ -60,6 +60,7 @@
             <nav aria-label="Akun" class="flex flex-col gap-2">
                 @foreach (array_filter([
                     [route('ganti-sandi.edit'), 'Ganti kata sandi'],
+                    [route('dua-langkah'), 'Kode masuk dua langkah: '.($user->dua_langkah_sejak ? 'menyala' : 'mati')],
                     [route('kumpulan'), 'Kumpulan dana'],
                     [route('struktur'), 'Struktur dan daftar anggota'],
                     $user->punyaHakAkses() ? [url('/admin'), 'Panel pengelola'] : null,

@@ -26,7 +26,7 @@
             <section class="flex flex-col gap-4 rounded-kartu bg-persik p-6 text-malam md:flex-row md:items-center md:justify-between">
                 <div>
                     <h2 class="text-judul-kartu">{{ $t->kumpulan_id ? $t->labelUntuk() : 'Kas '.$t->labelUntuk() }}</h2>
-                    <p>{{ $rupiah($t->nominal_tagihan) }} belum dibayar{{ $t->totalDenda() > 0 ? ', termasuk denda' : '' }}@if ($t->kumpulan?->tanggal_tutup), paling lambat {{ $t->kumpulan->tanggal_tutup->translatedFormat('j F Y') }}@endif</p>
+                    <p>{{ $rupiah($t->nominal_tagihan) }} belum dibayar{{ $t->totalDenda() > 0 ? ', termasuk denda' : '' }}@if ($t->period?->tanggal_tutup){{ $t->period->tanggal_tutup->endOfDay()->isFuture() ? ', paling lambat '.$t->period->tanggal_tutup->translatedFormat('j F Y') : ', sudah lewat tanggal '.$t->period->tanggal_tutup->translatedFormat('j F Y') }}@endif @if ($t->kumpulan?->tanggal_tutup), paling lambat {{ $t->kumpulan->tanggal_tutup->translatedFormat('j F Y') }}@endif</p>
                 </div>
                 <x-tombol :href="route('kas.bayar', $t)" class="flex-none">Bayar sekarang</x-tombol>
             </section>

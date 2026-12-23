@@ -16,7 +16,7 @@ class RantingsTable
             ->defaultSort('urutan')
             ->columns([
                 TextColumn::make('wilayah.nama')
-                    ->label('Wilayah')
+                    ->label('Cabang')
                     ->searchable()
                     ->sortable(),
 
@@ -37,7 +37,7 @@ class RantingsTable
             ])
             ->filters([
                 SelectFilter::make('wilayah_id')
-                    ->label('Wilayah')
+                    ->label('Cabang')
                     ->relationship('wilayah', 'nama')
                     ->searchable()
                     ->preload(),

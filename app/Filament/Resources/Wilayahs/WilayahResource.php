@@ -26,7 +26,7 @@ class WilayahResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Wilayah & ranting';
+    protected static string|UnitEnum|null $navigationGroup = 'Cabang & ranting';
 
     protected static ?int $navigationSort = 1;
 
@@ -34,9 +34,9 @@ class WilayahResource extends Resource
     // Inggris dan URL-nya jadi /admin/wilayahs di aplikasi berbahasa Indonesia.
     protected static ?string $slug = 'wilayah';
 
-    protected static ?string $modelLabel = 'wilayah';
+    protected static ?string $modelLabel = 'cabang';
 
-    protected static ?string $pluralModelLabel = 'wilayah';
+    protected static ?string $pluralModelLabel = 'cabang';
 
     protected static ?string $recordTitleAttribute = 'nama';
 

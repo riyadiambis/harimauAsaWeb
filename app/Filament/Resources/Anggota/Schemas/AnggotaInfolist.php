@@ -92,7 +92,7 @@ class AnggotaInfolist
                     // B-21: wilayah tidak pernah diisi terpisah. Ia dibaca
                     // lewat rantingnya, jadi tidak bisa kosong sendiri.
                     TextEntry::make('ranting.wilayah.nama')
-                        ->label('Wilayah')
+                        ->label('Cabang')
                         ->placeholder('Mengikuti ranting'),
                 ]),
 
