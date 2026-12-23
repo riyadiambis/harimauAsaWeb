@@ -149,7 +149,7 @@ class KeamananAkunTest extends TestCase
     {
         foreach (['/', '/masuk', '/tidak-ada'] as $alamat) {
             $csp = $this->get($alamat)->headers->get('Content-Security-Policy');
-            $this->assertStringContainsString("script-src 'self' 'unsafe-eval';", $csp, $alamat);
+            $this->assertStringContainsString("script-src 'self' 'unsafe-eval' 'inline-speculation-rules';", $csp, $alamat);
             $this->assertStringContainsString("frame-ancestors 'self'", $csp, $alamat);
         }
 

@@ -12,7 +12,7 @@
 
         <article class="overflow-hidden rounded-kartu bg-surface print:rounded-none">
             <header class="flex items-center gap-4 bg-nila p-6 text-surface print:border-b-2 print:border-ink print:bg-surface print:px-0 print:text-ink">
-                <img src="{{ asset('gambar/logo.png') }}" alt="" width="64" height="64" class="size-16">
+                <img src="{{ asset('gambar/logo-kecil.webp') }}" alt="" width="73" height="64" class="h-16 w-auto">
                 <div>
                     <p class="font-judul text-[24px] leading-tight font-bold">Pertalian Silat Harimau Asa</p>
                     <p class="text-awan print:text-ink-muted">Melak Ulu, Kutai Barat</p>

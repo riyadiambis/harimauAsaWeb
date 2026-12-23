@@ -42,7 +42,7 @@
 
         <section aria-labelledby="lambang">
             <div class="mb-8 grid items-center gap-6 md:grid-cols-[auto_1fr] md:gap-10">
-                <img src="{{ asset('gambar/logo.png') }}" alt="Lambang Pertalian Silat Harimau Asa" class="h-40 w-auto justify-self-start">
+                <img src="{{ asset('gambar/logo.webp') }}" width="183" height="160" loading="lazy" alt="Lambang Pertalian Silat Harimau Asa" class="h-40 w-auto justify-self-start">
                 <div>
                     <h2 id="lambang" class="font-judul text-judul-bagian">Arti lambang</h2>
                     <p class="mt-2 max-w-[40em]">Bentuk segi enam melambangkan enam karakter: kuat, tangkas, waspada, berani, tenang, dan melindungi.</p>

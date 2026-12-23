@@ -7,6 +7,7 @@ use App\Http\Middleware\PastikanDuaLangkah;
 use App\Http\Middleware\PastikanSandiSudahDiganti;
 use App\Support\AvatarInisial;
 use Filament\Actions\Action;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -50,13 +51,18 @@ class AdminPanelProvider extends PanelProvider
                     600 => '#3a476c', 700 => '#2f3b60', 800 => '#1a2d66', 900 => '#12214f', 950 => '#14214a',
                 ],
             ])
+            // Hurufnya sudah dibawa situs ini, jadi Inter bawaan tidak ikut diunduh.
+            ->font('Plus Jakarta Sans', provider: LocalFontProvider::class)
+            // Pindah menu hanya menukar isinya. Skrip dan gaya tidak dimuat ulang.
+            ->spa()
+            ->spaUrlExceptions(fn (): array => [url('/'), url('/dashboard'), url('/profil-saya'), url('/dua-langkah'), url('/keluar'), url('/laporan-kas*'), url('/buku-kas*'), url('/kas*')])
             ->darkMode(false)
             ->viteTheme('resources/css/panel.css')
             ->brandName('Harimau Asa')
             ->brandLogo(fn () => view('filament.logo'))
             ->sidebarWidth('17rem')
             ->maxContentWidth(Width::Full)
-            ->favicon(asset('gambar/logo.png'))
+            ->favicon(asset('gambar/ikon-48.png'))
             ->defaultAvatarProvider(AvatarInisial::class)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

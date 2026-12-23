@@ -1,6 +1,5 @@
 import Alpine from 'alpinejs';
 import { pasangGerak } from './gerak.js';
-import { Pertarungan } from './pertarungan.js';
 
 window.Alpine = Alpine;
 
@@ -267,7 +266,8 @@ Alpine.data('galeri', (foto) => ({
 }));
 
 // Pesilat di pemandangan bertarung.
-document.querySelectorAll('img[data-pertarungan]').forEach((gambar) => {
+// Skripnya hanya diunduh di halaman yang menampilkannya, sesudah isinya terbaca.
+document.querySelectorAll('img[data-pertarungan]').forEach(async (gambar) => {
     const kendali = gambar.dataset.pertarungan === 'penuh';
 
     // Halaman masuk dan daftar: hanya di komputer, dan tidak punya tombol jeda
@@ -275,6 +275,8 @@ document.querySelectorAll('img[data-pertarungan]').forEach((gambar) => {
     if (!kendali && (tenang() || !window.matchMedia('(min-width: 768px)').matches)) {
         return;
     }
+
+    const { Pertarungan } = await import('./pertarungan.js');
 
     new Pertarungan(gambar, {
         kosong: gambar.dataset.kosong,
@@ -292,3 +294,8 @@ document.querySelectorAll('img[data-pertarungan]').forEach((gambar) => {
 
 Alpine.start();
 pasangGerak(tenang);
+
+// Gambar, skrip, dan huruf disimpan di perangkat, dan yang gagal dicoba lagi.
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

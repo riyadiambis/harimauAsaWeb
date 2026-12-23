@@ -320,6 +320,12 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-38** Pengurus yang masuk langsung ke `/admin`. Dasbornya berisi yang perlu diurus dan menu untuk mengubah data sesuai haknya. Halaman umum hanya lewat tombol "Lihat web"
 - Panel memakai warna dan bingkai yang sama dengan halaman anggota (`resources/css/panel.css`), tanpa mode gelap
 
+### Ringan di jaringan lambat
+
+- Gambar yang ada di setiap halaman paling besar 10 KB, gambar lain 60 KB (`tests/Feature/RinganTest.php`)
+- `public/sw.js` menyimpan gaya, skrip, huruf, dan gambar di perangkat. Halaman, data kas, foto anggota, dan bukti bayar tidak pernah disimpan
+- Panel berpindah menu tanpa memuat ulang halaman (`spa()`)
+
 ### Jadwal latihan
 
 - **BR-37** Jadwal dan tempat latihan tiap ranting diisi di panel, tampil di beranda dan Struktur kalau sudah diisi

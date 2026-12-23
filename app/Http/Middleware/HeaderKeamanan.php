@@ -25,7 +25,7 @@ class HeaderKeamanan
 
         // Filament dan Livewire menulis skrip di dalam halaman. Halaman lain
         // tidak, jadi skrip yang terselip di sana tidak jalan.
-        $skrip = $request->is('admin', 'admin/*') ? "'self' 'unsafe-inline' 'unsafe-eval'" : "'self' 'unsafe-eval'";
+        $skrip = $request->is('admin', 'admin/*') ? "'self' 'unsafe-inline' 'unsafe-eval'" : "'self' 'unsafe-eval' 'inline-speculation-rules'";
 
         $kepala->set('Content-Security-Policy', implode('; ', [
             "default-src 'self'",

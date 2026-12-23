@@ -1,1 +1,1 @@
-<span class="flex items-center gap-3 text-surface"><img src="{{ asset('gambar/logo.png') }}" alt="" width="40" height="40" class="size-10"><span class="font-judul text-[20px] leading-tight font-bold">Harimau Asa</span></span>
+<span class="flex items-center gap-3 text-surface"><img src="{{ asset('gambar/logo-kecil.webp') }}" alt="" width="46" height="40" class="h-10 w-auto"><span class="font-judul text-[20px] leading-tight font-bold">Harimau Asa</span></span>

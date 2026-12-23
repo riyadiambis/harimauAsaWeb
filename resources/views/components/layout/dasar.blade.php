@@ -17,12 +17,17 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="{{ asset('app.webmanifest') }}">
     <link rel="apple-touch-icon" href="{{ asset('gambar/ikon-192.png') }}">
-    <link rel="icon" href="{{ asset('gambar/logo.png') }}">
+    <link rel="icon" href="{{ asset('gambar/ikon-48.png') }}">
 
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body {{ $attributes->merge(['class' => 'min-h-screen font-sans text-isi text-ink antialiased']) }}>
     {{ $slot }}
+
+    {{-- Halaman berikutnya diambil saat jari atau kursor mendekati tautannya. --}}
+    <script type="speculationrules">
+        {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/admin*","/storage/*","/laporan-kas/unduh*","/kas/bukti/*","/kas/*/bayar","/buku-kas/*"]}},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}
+    </script>
 </body>
 </html>
