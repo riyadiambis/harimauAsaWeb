@@ -392,7 +392,7 @@ Saat anggota menekan "Bayar" pada tagihan Rp6.000: sistem memberi kode 43, `nomi
 | `kas:periksa-qris` | Tiap menit | Tanyakan QRIS yang masih menunggu ke Midtrans (BR-33) |
 | `kas:lepas-kode` | Tiap 10 menit | Bebaskan kode unik kedaluwarsa |
 | `kas:pengingat` | Tiap hari 08:00, bekerja tgl 3, hari terakhir bayar, dan sehari sesudahnya | Notifikasi ke perangkat yang menyalakan pengingat (BR-40) |
-| `cadangkan-harimau` di host | Harian 02:17 | Dump database, `.env`, dan berkas unggahan ke HDD terpisah, disimpan 30 hari |
+| `cadangkan-harimau` di host | Harian 02:17 | Dump database, `.env`, dan berkas unggahan ke HDD terpisah, lalu database saja, terkunci, ke repo GitHub privat. Keduanya disimpan 30 hari |
 
 Semua perintah harus bisa dijalankan manual dengan aman untuk uji coba.
 
