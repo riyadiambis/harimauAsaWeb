@@ -73,7 +73,11 @@ class Pembayaran
 
             $bayar = $tagihan->payments()->create([
                 'metode' => 'transfer',
-                'nominal_diharapkan' => $tagihan->nominal_bayar ?? $tagihan->nominal_tagihan,
+                // Bukti ulang sesudah ditolak: uangnya sudah telanjur ditransfer
+                // dengan kode yang lama, jadi acuannya nominal yang lama juga.
+                'nominal_diharapkan' => $tagihan->nominal_bayar
+                    ?? $tagihan->payments()->where('status', 'ditolak')->latest('id')->value('nominal_diharapkan')
+                    ?? $tagihan->nominal_tagihan,
                 'bukti_path' => $buktiPath,
                 'bukti_hash' => $buktiHash,
                 'status' => 'menunggu',

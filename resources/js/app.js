@@ -67,6 +67,83 @@ Alpine.data('menuBawah', (bagian) => ({
     },
 }));
 
+// Sisa waktu kode bayar. Habis waktunya, halamannya dimuat ulang supaya nominal
+// yang sudah tidak berlaku tidak tertinggal di layar.
+Alpine.data('sisaKode', (habis, lama) => ({
+    sisa: habis - Date.now(),
+
+    init() {
+        const jam = setInterval(() => {
+            this.sisa = habis - Date.now();
+
+            if (this.sisa <= 0) {
+                clearInterval(jam);
+                window.location.reload();
+            }
+        }, 1000);
+    },
+
+    get teks() {
+        const menit = Math.max(1, Math.ceil(this.sisa / 60000));
+        const j = Math.floor(menit / 60);
+
+        return [j && `${j} jam`, menit % 60 && `${menit % 60} menit`].filter(Boolean).join(' ');
+    },
+
+    get persen() {
+        return Math.max(0, Math.min(100, (this.sisa / lama) * 100));
+    },
+}));
+
+Alpine.data('salin', (isi) => ({
+    sudah: false,
+
+    async salin() {
+        try {
+            await navigator.clipboard.writeText(isi);
+        } catch {
+            // Papan klip ditolak di alamat tanpa https: pilih teksnya saja.
+            window.getSelection().selectAllChildren(this.$refs.isi);
+
+            return;
+        }
+
+        this.sudah = true;
+        setTimeout(() => (this.sudah = false), 2500);
+    },
+}));
+
+// Pratinjau bukti, supaya salah pilih gambar ketahuan sebelum dikirim.
+Alpine.data('unggahBukti', (batas) => ({
+    gambar: null,
+    galat: '',
+    mengirim: false,
+
+    pilih(e) {
+        const berkas = e.target.files[0];
+
+        if (this.gambar) {
+            URL.revokeObjectURL(this.gambar);
+        }
+
+        this.gambar = null;
+        this.galat = '';
+
+        if (!berkas) {
+            return;
+        }
+
+        if (berkas.size > batas) {
+            this.galat = 'Gambarnya lebih dari 4 MB. Kirim tangkapan layarnya saja.';
+            e.target.value = '';
+
+            return;
+        }
+
+        this.gambar = URL.createObjectURL(berkas);
+    },
+}));
+
 // Pesilat di pemandangan bertarung.
 document.querySelectorAll('img[data-pertarungan]').forEach((gambar) => {
     const kendali = gambar.dataset.pertarungan === 'penuh';

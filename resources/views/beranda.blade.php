@@ -55,7 +55,8 @@
             @guest
                 <x-tombol :href="route('masuk')" jenis="terang" class="min-h-12 px-6">Masuk</x-tombol>
             @else
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-tombol :href="route('kas')" class="min-h-12 px-5">Kas saya</x-tombol>
                     {{-- B-15 lewat User::punyaHakAkses() - pemeriksaan yang sama
                          dengan gerbang panelnya sendiri, bukan pemeriksaan kedua. --}}
                     @if (auth()->user()->punyaHakAkses())

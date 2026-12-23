@@ -4,7 +4,9 @@ use App\Http\Controllers\Auth\CekUsernameController;
 use App\Http\Controllers\Auth\DaftarController;
 use App\Http\Controllers\Auth\GantiSandiController;
 use App\Http\Controllers\Auth\MasukController;
+use App\Http\Controllers\BayarController;
 use App\Http\Controllers\BuktiBayarController;
+use App\Http\Controllers\KasController;
 use Illuminate\Support\Facades\Route;
 
 // Beranda PUBLIK. Tidak ada middleware auth di sini, dan jangan ditambahkan.
@@ -46,6 +48,13 @@ Route::middleware(['auth', 'sandi.diganti'])->group(function () {
     Route::put('/ganti-sandi', [GantiSandiController::class, 'update'])->name('ganti-sandi.update');
 
     Route::post('/keluar', [MasukController::class, 'destroy'])->name('keluar');
+
+    // Kas milik sendiri. Siapa boleh membuka tagihan mana: InvoicePolicy::bayar().
+    Route::get('/kas', [KasController::class, 'index'])->name('kas');
+    Route::get('/kas/qris', [KasController::class, 'qris'])->name('kas.qris');
+    Route::get('/kas/{invoice}/bayar', [BayarController::class, 'show'])->whereNumber('invoice')->name('kas.bayar');
+    Route::post('/kas/{invoice}/kode', [BayarController::class, 'kode'])->whereNumber('invoice')->middleware('throttle:bayar')->name('kas.kode');
+    Route::post('/kas/{invoice}/bukti', [BayarController::class, 'bukti'])->whereNumber('invoice')->middleware('throttle:bayar')->name('kas.bukti.kirim');
 
     // Bukti transfer di disk privat. Yang boleh membukanya diputuskan PaymentPolicy.
     Route::get('/kas/bukti/{payment}', BuktiBayarController::class)->name('kas.bukti');

@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Exceptions\KasException;
+use App\Http\Requests\KirimBuktiRequest;
+use App\Models\Invoice;
+use App\Models\Setting;
+use App\Support\Kas\Pembayaran;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+/**
+ * Fitur 05: dari kode bayar sampai bukti terkirim.
+ *
+ * Membuka halamannya tidak mengubah apa pun. Kode baru lahir hanya lewat POST,
+ * supaya nominal tidak terkunci gara-gara halaman dimuat ulang atau tautannya
+ * dibuka oleh pratinjau aplikasi pesan.
+ */
+class BayarController extends Controller
+{
+    public function show(Invoice $invoice): View
+    {
+        Gate::authorize('bayar', $invoice);
+
+        $invoice->load(['period', 'items']);
+        $terakhir = $invoice->payments()->latest('id')->first();
+
+        $keadaan = match (true) {
+            $invoice->status === 'dibatalkan' => abort(404),
+            $invoice->status === 'lunas' => 'lunas',
+            $invoice->status === 'menunggu_verifikasi' => 'terkirim',
+            $invoice->kodeAktif() => 'transfer',
+            $terakhir?->status === 'ditolak' => 'ditolak',
+            default => 'mulai',
+        };
+
+        return view('kas.bayar', [
+            'tagihan' => $invoice,
+            'bayar' => $terakhir,
+            'keadaan' => $keadaan,
+            'kantongSiap' => Setting::kantongSiap(),
+            'tautanPengurus' => Setting::tautanPengurus(
+                'Halo, saya '.auth()->user()->nama.' mau bertanya soal pembayaran kas '.$invoice->labelUntuk().'.'
+            ),
+        ]);
+    }
+
+    public function kode(Invoice $invoice, Pembayaran $pembayaran): RedirectResponse
+    {
+        Gate::authorize('bayar', $invoice);
+
+        if (! Setting::kantongSiap()) {
+            return $this->kembali($invoice)->with('galat', 'Tujuan transfernya belum diisi pengurus. Tunggu kabar dari pengurus dulu.');
+        }
+
+        try {
+            $pembayaran->ambilKode($invoice);
+        } catch (KasException $e) {
+            return $this->kembali($invoice)->with('galat', $e->getMessage());
+        }
+
+        return $this->kembali($invoice);
+    }
+
+    public function bukti(KirimBuktiRequest $request, Invoice $invoice, Pembayaran $pembayaran): RedirectResponse
+    {
+        $berkas = $request->file('bukti');
+        $hash = hash_file('sha256', $berkas->getRealPath());
+        $path = $berkas->store('bukti-bayar', 'local');
+
+        try {
+            $pembayaran->ajukanTransfer($invoice, $path, $hash, $request->user());
+        } catch (KasException $e) {
+            // Gambarnya tidak jadi milik siapa-siapa, jangan ditinggal di disk.
+            Storage::disk('local')->delete($path);
+
+            return $this->kembali($invoice)->with('galat', $e->getMessage());
+        }
+
+        return $this->kembali($invoice);
+    }
+
+    private function kembali(Invoice $invoice): RedirectResponse
+    {
+        return redirect()->route('kas.bayar', $invoice);
+    }
+}

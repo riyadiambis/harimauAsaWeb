@@ -14,7 +14,7 @@ Buka file ini tiap mulai sesi kerja. Isinya urutan, ketergantungan, dan status t
 | 02 | Anggota, tingkatan & struktur | `fitur/02-anggota-struktur.md` | 01 | selesai |
 | 03 | Periode & penerbitan tagihan | `fitur/03-kas-periode.md` | 02 | selesai |
 | 04 | Jendela bayar & denda otomatis | `fitur/04-kas-denda.md` | 03 | selesai, denda dimatikan sampai disahkan pengurus |
-| 05 | Pembayaran (kode unik, QRIS, bukti) | `fitur/05-kas-pembayaran.md` | 04 | dikerjakan: aturan dan kode bayar selesai, halaman Warga belum |
+| 05 | Pembayaran (kode unik, QRIS, bukti) | `fitur/05-kas-pembayaran.md` | 04 | selesai |
 | 06 | Verifikasi & audit log | `fitur/06-kas-verifikasi.md` | 05 | selesai |
 | 07 | Dashboard anggota | `fitur/07-dashboard.md` | 06 | belum |
 | 08 | Kumpulan (dana insidental) | `fitur/08-kumpulan.md` | 06 | belum |
@@ -37,6 +37,10 @@ Dikerjakan mengikuti PRD v5 bab 7 (BR-24 sampai BR-31). Yang membedakan dari rin
 - Semua perubahan status pembayaran lewat `App\Support\Kas\Pembayaran`, saldo dihitung `App\Support\Kas\BukuKas`. Jangan menulis aturan uang di panel
 - Metode pembayaran: `transfer`, `tunai`, `subsidi`
 - Halaman baru: `/admin/verifikasi` dan `/admin/buku-kas` (Sekben, Guru Besar hanya membaca buku kas), `/admin/materi` dan `/admin/kategori-materi` (Guru Besar, Sekben, Admin), `/admin/pengaturan` dan `/admin/riwayat-perubahan` (Admin)
+
+### Kas untuk Warga (23 Desember 2026)
+
+`/kas` (rumah lamin, rincian, riwayat) dan `/kas/{tagihan}/bayar`. Kode bayar hanya lahir lewat POST, jadi memuat ulang halaman tidak mengunci nominal. Kode tidak diberikan selama QRIS dan nomor kantong belum diisi Admin. Bukti maksimal 4 MB, jadi `client_max_body_size` nginx dan `upload_max_filesize` PHP di server minimal 6 MB.
 
 ---
 

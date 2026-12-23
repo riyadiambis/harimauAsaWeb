@@ -73,6 +73,20 @@ class Setting extends Model
         'qris_path' => 'Gambar QRIS',
     ];
 
+    /** Sudahkah Warga punya tujuan transfer? Tanpa ini kode bayar tidak berguna. */
+    public static function kantongSiap(): bool
+    {
+        return self::nilai('qris_path') !== null || self::nilai('nomor_kantong') !== null;
+    }
+
+    /** Tautan WhatsApp pengurus, atau null kalau nomornya belum diisi. */
+    public static function tautanPengurus(string $pesan): ?string
+    {
+        $nomor = preg_replace('/\D/', '', (string) self::nilai('kontak_pengurus'));
+
+        return $nomor === '' ? null : 'https://wa.me/'.preg_replace('/^0/', '62', $nomor).'?text='.rawurlencode($pesan);
+    }
+
     /** Nilai pengaturan, atau isi awalnya kalau belum pernah disimpan. */
     public static function nilai(string $kunci): mixed
     {

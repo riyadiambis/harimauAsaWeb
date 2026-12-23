@@ -41,6 +41,10 @@
     --color-state-wait: #23408c;
     --color-state-late: #8b1d16;
     --color-state-late-latar: #ffdad4;
+    --color-state-paid-latar: #d3f0e0;
+    --color-state-wait-latar: #dbe5ff;
+    --color-state-due: #8a2f0b;
+    --color-state-due-latar: #ffdfc4;
 
     --color-sabuk-hitam: #11131c;
     --color-sabuk-kuning: #ffd23f;

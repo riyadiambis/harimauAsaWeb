@@ -4,6 +4,7 @@ export const HALAMAN = [
     { nama: 'masuk', jalur: '/masuk' },
     { nama: 'daftar', jalur: '/daftar' },
     { nama: 'daftar-selesai', jalur: '/daftar/selesai' },
+    { nama: 'kas', jalur: '/kas', butuhLogin: true },
     { nama: 'ganti-sandi', jalur: '/ganti-sandi', butuhLogin: true },
 ];
 

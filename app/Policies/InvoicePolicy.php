@@ -58,6 +58,15 @@ class InvoicePolicy
     }
 
     /**
+     * Fitur 05: halaman bayar. Hanya pemilik tagihannya, pengurus sekali pun
+     * tidak. Kode bayar orang lain bukan urusan siapa-siapa.
+     */
+    public function bayar(User $user, Invoice $invoice): bool
+    {
+        return $invoice->user_id === $user->getKey();
+    }
+
+    /**
      * Fitur 04: membebaskan denda. Sekben saja, sejalan dengan C-12.
      */
     public function bebaskanDenda(User $user, Invoice $invoice): bool

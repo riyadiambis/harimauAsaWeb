@@ -42,6 +42,14 @@ class AppServiceProvider extends ServiceProvider
         // Endpoint cek ketersediaan username memang harus menjawab "sudah dipakai
         // atau belum" (A-1), jadi ia membocorkan username mana yang terdaftar.
         // Dibatasi supaya tidak praktis dipakai memanen daftar username.
+        // Kode bayar cuma 99 yang bisa aktif bersamaan (BR-6), jadi satu orang
+        // tidak boleh bisa menghabiskannya dengan menekan tombol berulang-ulang.
+        RateLimiter::for('bayar', function (Request $request) {
+            return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip())->response(function () {
+                return back()->with('galat', 'Terlalu sering dicoba. Tunggu satu menit, lalu coba lagi.');
+            });
+        });
+
         RateLimiter::for('cek-username', function (Request $request) {
             return Limit::perMinute(30)->by($request->ip());
         });
