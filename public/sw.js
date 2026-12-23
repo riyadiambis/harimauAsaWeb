@@ -3,9 +3,12 @@
  * Halaman, data kas, foto anggota, dan bukti bayar TIDAK pernah disimpan.
  * Ganti angka di SIMPANAN kalau aturan di berkas ini berubah.
  */
-const SIMPANAN = 'harimau-1';
+const SIMPANAN = 'harimau-2';
 const LURING = '/luring.html';
 const BATAS = 160;
+
+// Gambar yang disiapkan pelan-pelan sesudah halaman pertama selesai dimuat.
+const GAMBAR = ['lembah.svg', 'lembah-kosong.svg', 'logo.webp', 'harimau1.webp', 'harimau2.webp', 'harimau3.webp', 'harimau4.webp', 'harimau5.webp', 'harimau6.webp', 'latihan-sore.webp', 'latihan-malam.webp', 'ujian.webp', 'latihan.webp', 'pengesahan.webp', 'jurus.webp', 'lambang-harimau.webp', 'lambang-anggrek.webp', 'lambang-mandau.webp', 'lambang-cakaran.webp', 'lambang-siluet.webp', 'lambang-tombak.webp', 'gulungan.webp', 'jam-pasir.webp'];
 
 // Nama atau alamatnya berganti setiap isinya berubah, jadi aman dipakai terus.
 const tetap = (u) => u.pathname.startsWith('/build/assets/') || u.pathname.startsWith('/fonts/') || (/^\/(js\/filament|css\/filament|livewire)/.test(u.pathname) && /\.(js|css)$/.test(u.pathname) && u.search !== '');
@@ -40,6 +43,23 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
     e.waitUntil(caches.keys().then((nama) => Promise.all(nama.filter((n) => n.startsWith('harimau-') && n !== SIMPANAN).map((n) => caches.delete(n)))).then(() => self.clients.claim()));
+});
+
+// Satu per satu, supaya tidak berebut jalur dengan halaman yang sedang dibuka.
+self.addEventListener('message', (e) => {
+    if (e.data !== 'siapkan-gambar') {
+        return;
+    }
+
+    e.waitUntil((async () => {
+        for (const nama of GAMBAR) {
+            const alamat = new Request(`/gambar/${nama}`);
+
+            if (!(await caches.match(alamat))) {
+                await fetch(alamat, { priority: 'low' }).then((jawaban) => simpan(alamat, jawaban)).catch(() => {});
+            }
+        }
+    })());
 });
 
 self.addEventListener('fetch', (e) => {

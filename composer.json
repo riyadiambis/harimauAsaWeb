@@ -78,6 +78,13 @@
         }
     },
     "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": "Celah saat membaca berkas Excel kiriman. Web ini tidak punya impor Excel."
+                }
+            }
+        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,

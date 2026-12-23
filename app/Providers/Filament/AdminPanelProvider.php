@@ -83,7 +83,8 @@ class AdminPanelProvider extends PanelProvider
             // Closure-nya menerima Action bawaan dan hanya menukar URL-nya,
             // jadi label, ikon, dan ->postToUrl() Filament tetap terpakai.
             // Hurufnya dari situs ini sendiri. Warna dan bentuknya di resources/css/panel.css.
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => Blade::render('@fonts'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => Blade::render('@fonts')
+                ."<script data-navigate-once>navigator.serviceWorker?.register('/sw.js').catch(() => {})</script>")
             // Satu-satunya jalan ke halaman umum. Isinya tidak dicampur ke dasbor.
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => view('filament.lihat-web')->render())
             ->userMenuItems([

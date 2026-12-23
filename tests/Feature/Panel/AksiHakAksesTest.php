@@ -9,6 +9,7 @@ use App\Models\Member;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\NotificationMailbox;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -67,7 +68,9 @@ class AksiHakAksesTest extends TestCase
     /** Isi notifikasi, dibaca dari komponen yang dirender Filament sendiri. */
     private function notifikasiTerender(): string
     {
-        return Livewire::test(Notifications::class)->html();
+        app(NotificationMailbox::class)->flush();
+
+        return Livewire::test(Notifications::class)->call('pullNotifications')->html();
     }
 
     // --- Siapa yang boleh (B-6) ----------------------------------------------

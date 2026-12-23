@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\SandiSementara;
 use Filament\Actions\Testing\TestAction;
 use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\NotificationMailbox;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
@@ -150,8 +151,10 @@ class AksiResetSandiTest extends TestCase
      */
     private function sandiDariNotifikasi(): ?string
     {
+        app(NotificationMailbox::class)->flush();
         $komponen = new Notifications;
         $komponen->mount();
+        $komponen->pullNotifications();
 
         $body = $komponen->notifications
             ->map(fn ($n) => $n->getBody())

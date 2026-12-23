@@ -330,6 +330,33 @@
     }
 }
 
+/* Tanda bahwa halaman berikutnya sedang diambil. */
+.pindah::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 4px;
+    background: var(--color-action);
+    transform: scaleX(0.9);
+    transform-origin: 0 50%;
+}
+
+.gerak.pindah::before {
+    animation: pindah 6s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+
+@keyframes pindah {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* Tempat foto sudah berwarna selagi gambarnya datang. */
+img:is([src*='/latihan'], [src*='/pengesahan'], [src*='/ujian'], [src*='/lambang-'], [src*='/storage/']) {
+    background-color: var(--color-surface-alt);
+}
+
 /* Tombol yang sedang mengirim. */
 button[aria-busy='true'] {
     position: relative;

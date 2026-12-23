@@ -4,7 +4,8 @@ namespace Tests\Feature\Panel;
 
 use App\Exceptions\SiklusAtasanException;
 use App\Filament\Resources\Jabatan\JabatanResource;
-use App\Filament\Resources\Jabatan\Pages\ListJabatan;
+use App\Filament\Resources\Jabatan\Pages\CreateJabatan;
+use App\Filament\Resources\Periode\Pages\EditPeriode;
 use App\Filament\Resources\Periode\Pages\ListPeriode;
 use App\Filament\Resources\Periode\PeriodeResource;
 use App\Models\AuditLog;
@@ -83,13 +84,15 @@ class StrukturPanelTest extends TestCase
         $lama = PeriodeKepengurusan::factory()->create(['aktif' => true]);
         $baru = PeriodeKepengurusan::factory()->create(['aktif' => false]);
 
-        Livewire::test(ListPeriode::class)
-            ->callAction(TestAction::make('edit')->table($baru), [
+        Livewire::test(EditPeriode::class, ['record' => $baru->getRouteKey()])
+            ->fillForm([
                 'nama' => $baru->nama,
                 'tahun_mulai' => $baru->tahun_mulai,
                 'tahun_selesai' => $baru->tahun_selesai,
                 'aktif' => true,
-            ]);
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
 
         $this->assertTrue($baru->refresh()->aktif);
         $this->assertFalse($lama->refresh()->aktif);
@@ -149,8 +152,8 @@ class StrukturPanelTest extends TestCase
         $periode = PeriodeKepengurusan::factory()->create();
         $user = User::factory()->create();
 
-        Livewire::test(ListJabatan::class)
-            ->callAction('create', [
+        Livewire::test(CreateJabatan::class)
+            ->fillForm([
                 'periode_id' => $periode->id,
                 'user_id' => $user->id,
                 'nama_jabatan' => $nama,
@@ -158,7 +161,8 @@ class StrukturPanelTest extends TestCase
                 'ranting_id' => null,
                 'urutan' => 0,
             ])
-            ->assertHasNoActionErrors();
+            ->call('create')
+            ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas('jabatan', ['nama_jabatan' => $nama]);
     }

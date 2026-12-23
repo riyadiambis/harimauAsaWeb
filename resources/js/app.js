@@ -295,7 +295,52 @@ document.querySelectorAll('img[data-pertarungan]').forEach(async (gambar) => {
 Alpine.start();
 pasangGerak(tenang);
 
-// Gambar, skrip, dan huruf disimpan di perangkat, dan yang gagal dicoba lagi.
+// Garis di atas layar begitu tautan ditekan. Di jaringan lambat, tanpa ini
+// tekanannya terasa tidak masuk.
+document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[href]');
+
+    if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.origin !== window.location.origin || a.hasAttribute('download') || a.pathname.endsWith('/unduh')) {
+        return;
+    }
+
+    if (a.pathname !== window.location.pathname || a.search !== window.location.search) {
+        document.documentElement.classList.add('pindah');
+    }
+});
+
+window.addEventListener('pageshow', () => document.documentElement.classList.remove('pindah'));
+
+// Gambar yang gagal karena sinyal putus dicoba lagi dua kali.
+const ulangGambar = (img) => {
+    const ke = Number(img.dataset.ulang ?? 0);
+
+    if (ke < 2 && img.src.startsWith(window.location.origin)) {
+        img.dataset.ulang = ke + 1;
+        setTimeout(() => {
+            const alamat = img.src;
+            img.src = '';
+            img.src = alamat;
+        }, 1200 * (ke + 1));
+    }
+};
+
+document.addEventListener('error', (e) => e.target instanceof HTMLImageElement && ulangGambar(e.target), true);
+document.querySelectorAll('img').forEach((img) => img.complete && img.naturalWidth === 0 && img.getAttribute('src') && img.loading !== 'lazy' && ulangGambar(img));
+
+// Gambar, skrip, dan huruf disimpan di perangkat. Yang belum terbuka disiapkan
+// sesudah halaman ini selesai, kecuali perangkatnya sedang menghemat data.
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    window.addEventListener('load', async () => {
+        try {
+            await navigator.serviceWorker.register('/sw.js');
+            const { active } = await navigator.serviceWorker.ready;
+
+            if (!navigator.connection?.saveData) {
+                setTimeout(() => active.postMessage('siapkan-gambar'), 1500);
+            }
+        } catch {
+            // Tanpa penyimpan, webnya tetap jalan seperti biasa.
+        }
+    });
 }
