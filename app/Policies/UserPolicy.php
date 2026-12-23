@@ -45,10 +45,18 @@ class UserPolicy
     }
 
     /**
-     * A-7: reset kata sandi anggota — Guru Besar, Sekben Umum, atau Admin.
+     * A-7: reset kata sandi anggota: Guru Besar, Sekben Umum, atau Admin.
+     *
+     * Sandi sementaranya terbaca oleh yang mereset. Karena itu akun yang punya
+     * hak akses hanya boleh direset Admin: kalau tidak, Sekben bisa masuk
+     * sebagai Admin atau sebagai Guru Besar yang mengawasi kasnya.
      */
     public function resetSandi(User $user, User $target): bool
     {
+        if ($target->punyaHakAkses() && ! $user->is($target)) {
+            return $user->is_admin;
+        }
+
         return $user->is_guru_besar || $user->is_sekben || $user->is_admin;
     }
 }

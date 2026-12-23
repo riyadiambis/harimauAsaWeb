@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\DaftarController;
 use App\Http\Controllers\Auth\DuaLangkahController;
 use App\Http\Controllers\Auth\GantiSandiController;
 use App\Http\Controllers\Auth\MasukController;
+use App\Http\Controllers\Auth\PerangkatController;
 use App\Http\Controllers\BayarController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BuktiBayarController;
@@ -72,11 +73,13 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
     Route::get('/kode-masuk', [DuaLangkahController::class, 'tanya'])->name('kode-masuk');
     Route::post('/kode-masuk', [DuaLangkahController::class, 'periksa'])->middleware('throttle:kode-masuk')->name('kode-masuk.periksa');
     Route::get('/dua-langkah', [DuaLangkahController::class, 'atur'])->name('dua-langkah');
+    Route::get('/perangkat', [PerangkatController::class, 'index'])->name('perangkat');
+    Route::delete('/perangkat', [PerangkatController::class, 'keluarkan'])->middleware('throttle:sandi')->name('perangkat.keluarkan');
     Route::post('/dua-langkah', [DuaLangkahController::class, 'pasang'])->middleware('throttle:kode-masuk')->name('dua-langkah.pasang');
     Route::delete('/dua-langkah', [DuaLangkahController::class, 'matikan'])->middleware('throttle:kode-masuk')->name('dua-langkah.matikan');
 
     Route::get('/ganti-sandi', [GantiSandiController::class, 'edit'])->name('ganti-sandi.edit');
-    Route::put('/ganti-sandi', [GantiSandiController::class, 'update'])->name('ganti-sandi.update');
+    Route::put('/ganti-sandi', [GantiSandiController::class, 'update'])->middleware('throttle:sandi')->name('ganti-sandi.update');
 
     Route::post('/keluar', [MasukController::class, 'destroy'])->name('keluar');
 

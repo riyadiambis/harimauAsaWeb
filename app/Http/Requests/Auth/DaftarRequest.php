@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Rules\SandiKuat;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -44,7 +45,7 @@ class DaftarRequest extends FormRequest
             'no_hp' => ['required', 'regex:/^(\+?62|0)8[0-9]{7,12}$/'],
             'ranting_id' => ['nullable', Rule::exists('ranting', 'id')],
             'persetujuan' => ['required', Rule::in(['sendiri', 'wali'])],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['bail', 'required', 'string', 'min:8', 'max:72', 'confirmed', new SandiKuat(is_string($this->input('username')) ? $this->input('username') : null)],
         ];
     }
 
@@ -67,6 +68,7 @@ class DaftarRequest extends FormRequest
             'persetujuan.in' => 'Pilih salah satu.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.max' => 'Kata sandi paling panjang 72 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ];
     }

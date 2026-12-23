@@ -60,6 +60,7 @@
             <nav aria-label="Akun" class="flex flex-col gap-2">
                 @foreach (array_filter([
                     [route('ganti-sandi.edit'), 'Ganti kata sandi'],
+                    [route('perangkat'), 'Perangkat yang masuk'],
                     [route('dua-langkah'), 'Kode masuk dua langkah: '.($user->dua_langkah_sejak ? 'menyala' : 'mati')],
                     [route('kumpulan'), 'Kumpulan dana'],
                     $user->bolehLihatLaporan() ? [route('laporan'), 'Laporan kas perguruan'] : null,

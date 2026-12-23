@@ -1,8 +1,8 @@
 @php
     use App\Support\Sabuk;
 
-    $daftar = $anggota === null ? collect() : $ranting->map(fn ($r) => [$r->nama, 'Cabang '.$r->wilayah->nama, $anggota->get($r->id, collect())])
-        ->push(['Belum memilih ranting', null, $anggota->get(0, collect())])
+    $daftar = $anggota === null ? collect() : $ranting->map(fn ($r) => [$r->nama, 'Cabang '.$r->wilayah->nama, $anggota->get($r->id, collect()), $r])
+        ->push(['Belum memilih ranting', null, $anggota->get(0, collect()), null])
         ->filter(fn ($baris) => $baris[1] !== null || $baris[2]->isNotEmpty());
 @endphp
 
@@ -34,19 +34,22 @@
             @if ($anggota === null)
                 <ul class="grid gap-3 md:grid-cols-2">
                     @foreach ($ranting as $r)
-                        <li class="rounded-kartu bg-surface-alt p-6"><p class="text-judul-kartu">Ranting {{ $r->nama }}</p><p class="text-ink-muted">Cabang {{ $r->wilayah->nama }}</p></li>
+                        <li class="rounded-kartu bg-surface-alt p-6"><p class="text-judul-kartu">Ranting {{ $r->nama }}</p><p class="text-ink-muted">Cabang {{ $r->wilayah->nama }}</p>@if ($latihan = implode('. ', array_filter([$r->jadwal_latihan, $r->tempat_latihan])))<p class="mt-1 font-semibold">Latihan: {{ $latihan }}</p>@endif</li>
                     @endforeach
                 </ul>
                 <p class="mt-5">Daftar nama hanya terlihat oleh anggota. <x-tautan :href="route('masuk')" class="inline-flex min-h-12 items-center">Masuk dulu</x-tautan></p>
             @else
                 <div class="grid items-start gap-5 md:grid-cols-2">
-                    @foreach ($daftar as [$nama, $cabang, $orang])
+                    @foreach ($daftar as [$nama, $cabang, $orang, $r])
                         <section class="overflow-hidden rounded-[48px_20px_48px_20px] bg-surface">
                             <div class="{{ $loop->odd ? 'bg-brand text-surface' : 'bg-senja text-malam' }} px-7 py-5">
                                 <h3 class="text-judul-kartu">{{ $cabang ? 'Ranting '.$nama : $nama }}</h3>
                                 <p>{{ implode(', ', array_filter([$cabang, $orang->count().' orang'])) }}</p>
+                                @if ($latihan = implode('. ', array_filter([$r?->jadwal_latihan, $r?->tempat_latihan])))
+                                    <p class="mt-1 font-semibold">Latihan: {{ $latihan }}</p>
+                                @endif
                             </div>
-                            <ul class="px-7 pt-2 pb-5">
+                            <ul data-ikat class="px-7 pt-2 pb-5">
                                 @foreach ($orang as $m)
                                     <li class="flex items-center gap-3 border-line py-3 not-last:border-b">
                                         <span aria-hidden="true" class="h-4 w-10 flex-none rounded-[4px] border border-line-kontrol {{ Sabuk::ke($m->tingkatan_urutan)['warna'] }}"></span>

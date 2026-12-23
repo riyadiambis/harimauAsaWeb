@@ -20,6 +20,12 @@ class DaftarController extends Controller
 
     public function store(DaftarRequest $request): RedirectResponse
     {
+        // Kolom jebakan yang tidak terlihat orang. Mesin yang mengisinya mengira
+        // pendaftarannya berhasil.
+        if ($request->filled('situs')) {
+            return redirect()->route('daftar.selesai');
+        }
+
         // Transaksi supaya tidak pernah ada user tanpa baris member — akun tanpa
         // member berarti akun tanpa status, dan pemeriksaan pending jadi bocor.
         DB::transaction(function () use ($request): void {

@@ -6,19 +6,24 @@
         <div class="flex flex-col gap-2">
             <h1 class="font-judul text-judul-halaman text-ink">Ganti kata sandi</h1>
             <p class="text-isi text-ink-muted">
-                Kata sandimu baru direset pengurus. Buat kata sandi sendiri dulu
-                sebelum melanjutkan.
+                {{ auth()->user()->harus_ganti_sandi
+                    ? 'Kata sandimu baru direset pengurus. Buat kata sandi sendiri dulu sebelum melanjutkan.'
+                    : 'Sesudah diganti, perangkat lain yang memakai akunmu langsung keluar.' }}
             </p>
         </div>
 
         <div class="flex flex-col gap-5">
+            @unless (auth()->user()->harus_ganti_sandi)
+                <x-kolom nama="sandi_lama" label="Kata sandi yang sekarang" tipe="password" autocomplete="current-password" autofocus />
+            @endunless
+
             <x-kolom
                 nama="password"
                 label="Kata sandi baru"
                 tipe="password"
                 autocomplete="new-password"
-                keterangan="Minimal 8 karakter."
-                autofocus
+                keterangan="Minimal 8 karakter, jangan hanya angka."
+                :autofocus="auth()->user()->harus_ganti_sandi"
             />
 
             <x-kolom
@@ -31,6 +36,10 @@
 
         <x-tombol>Simpan kata sandi</x-tombol>
     </form>
+
+    @unless (auth()->user()->harus_ganti_sandi)
+        <p class="text-center"><x-tautan :href="route('profil-saya')" class="inline-flex min-h-12 items-center">Batal</x-tautan></p>
+    @endunless
 
     {{-- Jalan keluar kalau ternyata yang masuk akun orang lain. --}}
     <form method="POST" action="{{ route('keluar') }}" class="text-center">

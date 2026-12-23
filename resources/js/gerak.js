@@ -81,6 +81,28 @@ const percik = (el) => {
     }
 };
 
+// Angka uang naik dari nol. Tulisan aslinya dikembalikan utuh di akhir.
+const hitungNaik = (el) => {
+    const asli = el.textContent;
+    const tujuan = Number(asli.replace(/\D/g, ''));
+
+    if (!tujuan) {
+        return;
+    }
+
+    const mulai = performance.now();
+    const langkah = (kini) => {
+        const t = Math.min(1, (kini - mulai) / 900);
+        el.textContent = t < 1 ? asli.replace(/[\d.]+/, Math.round(tujuan * (1 - (1 - t) ** 3)).toLocaleString('id-ID')) : asli;
+
+        if (t < 1) {
+            requestAnimationFrame(langkah);
+        }
+    };
+
+    requestAnimationFrame(langkah);
+};
+
 export function pasangGerak(tenang) {
     // Dibaca CSS untuk gerak yang terus berjalan (kunang-kunang, napas, ombak).
     document.documentElement.classList.toggle('gerak', !tenang());
@@ -116,6 +138,21 @@ export function pasangGerak(tenang) {
             percik(el);
         }
     });
+
+    saatTerlihat('[data-hitung]', hitungNaik);
+
+    // Kain sabuk terulur dari ujung kirinya.
+    saatTerlihat('[data-ikat] > li > :first-child', (sabuk) => jalankan(sabuk, [
+        { transform: 'scaleX(0)', transformOrigin: '0 50%' },
+        { transform: 'none', transformOrigin: '0 50%' },
+    ], 620));
+
+    // Cap kuitansi ditekan ke kertas.
+    document.querySelectorAll('[data-cap]').forEach((el) => jalankan(el.parentElement, [
+        { transform: 'scale(1.18) rotate(-3deg)', opacity: 0 },
+        { transform: 'scale(.97)', opacity: 1, offset: 0.55 },
+        { transform: 'none' },
+    ], 520, { delay: 320, easing: 'ease-in' }));
 
     // Dua angka kode jatuh terakhir, supaya mata berhenti di situ.
     document.querySelectorAll('[data-kode]').forEach((el) => jalankan(el, [

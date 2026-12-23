@@ -29,7 +29,7 @@
         <div class="grid items-start gap-5 md:grid-cols-2">
             <section aria-labelledby="judul-arus" class="rounded-lembar bg-nila p-7 text-surface">
                 <h2 id="judul-arus" class="text-awan">Sisa uang kas</h2>
-                <p class="font-judul text-[clamp(40px,5vw,60px)] leading-tight font-bold">{{ $rupiah($arus['akhir']) }}</p>
+                <p data-hitung class="font-judul text-[clamp(40px,5vw,60px)] leading-tight font-bold">{{ $rupiah($arus['akhir']) }}</p>
                 <dl class="mt-4">
                     <div class="flex justify-between gap-4 border-b border-panel-aktif py-3"><dt>Sisa sebelumnya</dt><dd class="flex-none font-bold">{{ $rupiah($arus['awal']) }}</dd></div>
                     @foreach ($arus['masuk'] as $nama => $n)

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PastikanAkunAktif;
 use App\Http\Middleware\PastikanDuaLangkah;
 use App\Http\Middleware\PastikanSandiSudahDiganti;
@@ -21,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'sandi.diganti' => PastikanSandiSudahDiganti::class,
             'dua.langkah' => PastikanDuaLangkah::class,
         ]);
+
+        // Di semua jawaban, termasuk halaman galat.
+        $middleware->append(HeaderKeamanan::class);
 
         $middleware->web(append: [PastikanAkunAktif::class]);
 

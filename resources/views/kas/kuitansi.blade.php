@@ -40,7 +40,7 @@
                 </dl>
 
                 <p class="mt-5 flex items-end justify-between gap-4 rounded-kontrol bg-state-paid-latar px-5 py-4 text-state-paid print:border-2 print:border-state-paid">
-                    <span class="font-bold">{{ $ditanggung ? 'Ditanggung perguruan' : 'Lunas' }}</span>
+                    <span data-cap class="font-bold">{{ $ditanggung ? 'Ditanggung perguruan' : 'Lunas' }}</span>
                     <span class="font-judul text-[32px] leading-none font-bold">{{ $rupiah($tagihan->nominal_tagihan) }}</span>
                 </p>
                 <p class="mt-4 text-label text-ink-muted">Dibuat oleh sistem dan sah tanpa tanda tangan. Datanya bisa dicocokkan ke Sekben Umum dengan nomor di atas.</p>

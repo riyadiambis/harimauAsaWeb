@@ -74,10 +74,16 @@ class MemberPolicy
     }
 
     /**
-     * B-5: mengubah status anggota.
+     * B-5: mengubah status anggota. Status non-aktif menutup akses masuk, jadi
+     * Admin tidak bisa dikunci keluar lewat sini: hak Admin-nya dicabut dulu,
+     * dan itu menjaga selalu tersisa satu Admin (B-14).
      */
-    public function ubahStatus(User $user): bool
+    public function ubahStatus(User $user, ?Member $member = null): bool
     {
+        if ($member?->user?->is_admin) {
+            return false;
+        }
+
         return $user->is_guru_besar || $user->is_sekben;
     }
 

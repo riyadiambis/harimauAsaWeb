@@ -7,6 +7,7 @@ use App\Models\Member;
 use App\Support\DuaLangkah;
 use App\Support\SandiSementara;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -18,6 +19,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 
 class AnggotaTable
 {
@@ -229,7 +231,7 @@ class AnggotaTable
                     ->iconButton()
                     ->tooltip('Ubah status keanggotaan')
                     ->visible(fn (Member $record): bool => ! in_array($record->status, ['pending', 'ditolak'], true)
-                        && (auth()->user()?->can('ubahStatus', Member::class) ?? false))
+                        && (auth()->user()?->can('ubahStatus', $record) ?? false))
                     ->modalHeading('Ubah status keanggotaan')
                     ->modalSubmitActionLabel('Simpan')
                     ->fillForm(fn (Member $record): array => ['status' => $record->status])
@@ -486,7 +488,35 @@ Salin sekarang dan kirim lewat WhatsApp. Dia akan dipaksa menggantinya saat masu
                         Notification::make()->success()->title('Kode dua langkah dimatikan')->send();
                     }),
             ])
-            ->toolbarActions([])
+            // Sesudah pendaftaran dibuka, yang menunggu bisa puluhan sekaligus.
+            ->checkIfRecordIsSelectableUsing(fn (Member $record): bool => auth()->user()?->can('setujui', $record) ?? false)
+            ->toolbarActions([
+                BulkAction::make('setujuiTerpilih')
+                    ->label('Setujui yang dipilih')
+                    ->icon(Heroicon::OutlinedCheckCircle)
+                    ->color('success')
+                    ->visible(fn (): bool => auth()->user()?->can('ubahStatus', Member::class) ?? false)
+                    ->requiresConfirmation()
+                    ->modalHeading('Setujui semua yang dipilih?')
+                    ->modalDescription('Pastikan kamu mengenal setiap orangnya. Statusnya menjadi aktif dan NIA-nya terbit.')
+                    ->modalSubmitActionLabel('Setujui')
+                    ->deselectRecordsAfterCompletion()
+                    ->action(function (Collection $records): void {
+                        // Satu per satu lewat model, supaya nomor induk dan
+                        // riwayat perubahannya lahir seperti persetujuan biasa.
+                        $jumlah = $records->filter(function (Member $member): bool {
+                            if (! (auth()->user()?->can('setujui', $member) ?? false)) {
+                                return false;
+                            }
+
+                            $member->status = 'aktif';
+
+                            return $member->save();
+                        })->count();
+
+                        Notification::make()->success()->title("{$jumlah} pendaftar disetujui")->send();
+                    }),
+            ])
             ->emptyStateHeading('Belum ada anggota')
             ->emptyStateDescription('Anggota muncul di sini begitu ada yang mendaftar lewat halaman daftar.');
     }

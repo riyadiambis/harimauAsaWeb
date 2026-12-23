@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\GantiSandiRequest;
+use App\Support\Perangkat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -24,6 +25,9 @@ class GantiSandiController extends Controller
         $user->password = $request->validated('password');
         $user->harus_ganti_sandi = false;
         $user->save();
+
+        // Perangkat lain keluar, termasuk yang memilih "Ingat saya".
+        Perangkat::keluarkanYangLain($user, $request->session()->getId());
 
         return redirect('/')->with('status', 'Kata sandi berhasil diganti.');
     }

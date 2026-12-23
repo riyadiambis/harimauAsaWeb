@@ -306,6 +306,19 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-35** Uang QRIS dihitung "belum cair" sampai Sekben mencatat pencairannya. Potongan Midtrans ditanggung kas, tidak ditagihkan ke anggota, dan tampil sebagai pengeluaran di laporan. Pencocokan BR-18 memakai uang yang sudah cair.
 - Mode uji Midtrans hanya muncul untuk akun uji, karena bisa "dibayar" tanpa uang. Kunci Midtrans hanya di `.env` server.
 
+### Keamanan akun
+
+- **A-7** diperketat: sandi akun yang punya hak akses hanya boleh direset Admin, karena sandi sementaranya terbaca oleh yang mereset. Kalau Admin terakhir lupa sandinya: `php artisan akun:reset-sandi namauser` di server
+- **A-9** diganti: 5 percobaan per menit untuk satu akun dari satu jaringan, 30 per menit untuk satu jaringan, dan 30 percobaan gagal per jam untuk satu akun dari mana pun
+- **A-15** Ganti sandi meminta sandi yang sekarang, kecuali sesudah direset. Perangkat lain langsung keluar. Sandi yang hanya angka, terlalu umum, atau memuat username ditolak
+- **A-16** `/perangkat` menampilkan perangkat yang sedang masuk dan bisa mengeluarkan yang lain
+- **B-5** ditambah: status akun Admin tidak bisa diubah sebelum hak Admin-nya dicabut. Pendaftar bisa disetujui beberapa sekaligus
+- Semua jawaban membawa Content-Security-Policy (`HeaderKeamanan`). Skrip di dalam halaman hanya jalan di `/admin`
+
+### Jadwal latihan
+
+- **BR-37** Jadwal dan tempat latihan tiap ranting diisi di panel, tampil di beranda dan Struktur kalau sudah diisi
+
 ### Keterbukaan kas
 
 - **BR-36** Anggota bisa melihat ringkasan kas per triwulan di `/laporan-kas`: uang masuk, uang keluar per jenis, dan sisa. Nama penunggak, keterangan transaksi, dan nota tidak ikut tampil. Mati sampai disetujui rapat (`laporan_untuk_anggota`). Sekben dan Guru Besar selalu bisa membukanya.

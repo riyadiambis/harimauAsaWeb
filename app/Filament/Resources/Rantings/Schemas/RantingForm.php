@@ -24,6 +24,18 @@ class RantingForm
                     ->required()
                     ->maxLength(255),
 
+                TextInput::make('jadwal_latihan')
+                    ->label('Jadwal latihan')
+                    ->placeholder('Selasa dan Jumat, 19.30 sampai 22.00')
+                    ->helperText('Tampil untuk umum. Kosongkan kalau belum tetap.')
+                    ->maxLength(150),
+
+                TextInput::make('tempat_latihan')
+                    ->label('Tempat latihan')
+                    ->placeholder('Halaman balai kampung Melak Ulu')
+                    ->helperText('Tampil untuk umum. Jangan tulis alamat rumah orang tanpa izinnya.')
+                    ->maxLength(200),
+
                 TextInput::make('urutan')
                     ->label('Urutan tampil')
                     ->helperText('Angka kecil tampil lebih dulu.')

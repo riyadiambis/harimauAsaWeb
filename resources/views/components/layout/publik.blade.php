@@ -5,6 +5,7 @@
         {{-- Pemandangan yang sama dengan beranda, jadi berkasnya sudah ada di cache. --}}
         <img src="{{ asset('gambar/lembah-kosong.svg') }}" alt="" class="absolute inset-0 -z-10 size-full object-cover object-[78%_62%] opacity-45 md:object-[50%_66%]">
         <x-kunang />
+        <x-enggang class="left-[64%] max-md:hidden" />
         <div class="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-3 gap-y-1 px-5 pt-7 md:gap-x-6 md:px-10">
             <x-logo class="mr-auto" />
 

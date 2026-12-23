@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Table('ranting')]
-#[Fillable(['wilayah_id', 'nama', 'urutan'])]
+#[Fillable(['wilayah_id', 'nama', 'jadwal_latihan', 'tempat_latihan', 'urutan'])]
 class Ranting extends Model
 {
     use HasFactory, MencatatAudit;
@@ -23,7 +23,7 @@ class Ranting extends Model
      */
     public function kolomDiaudit(): array
     {
-        return ['wilayah_id', 'nama', 'urutan'];
+        return ['wilayah_id', 'nama', 'jadwal_latihan', 'tempat_latihan', 'urutan'];
     }
 
     /**

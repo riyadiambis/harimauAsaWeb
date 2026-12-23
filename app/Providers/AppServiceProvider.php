@@ -7,6 +7,7 @@ use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,7 +32,6 @@ class AppServiceProvider extends ServiceProvider
      */
     private function batasiPercobaan(): void
     {
-        // A-9: 5 percobaan masuk per menit per IP.
         TrustProxies::at(config('app.proxy_tepercaya'));
         TrustProxies::withHeaders(Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
 
@@ -46,12 +46,21 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('masuk', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip())->response(function () {
-                return back()->withErrors([
-                    'username' => 'Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.',
-                ]);
-            });
+            $tolak = fn () => back()->withErrors(['username' => 'Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.']);
+            $username = $request->input('username');
+
+            // A-9: sempit per akun, longgar per jaringan, karena satu ranting
+            // sering memakai wifi yang sama. Yang menebak satu akun dari banyak
+            // jaringan ditahan MasukController.
+            return [
+                Limit::perMinute(5)->by('akun-'.(is_string($username) ? Str::lower($username) : '').'-'.$request->ip())->response($tolak),
+                Limit::perMinute(30)->by('jaringan-'.$request->ip())->response($tolak),
+            ];
         });
+
+        // Menebak sandi lama dari perangkat yang sudah terbuka.
+        RateLimiter::for('sandi', fn (Request $request) => Limit::perMinute(5)->by('sandi-'.($request->user()?->id ?: $request->ip()))
+            ->response(fn () => back()->withErrors(['sandi' => 'Terlalu banyak percobaan. Coba lagi satu menit lagi.', 'sandi_lama' => 'Terlalu banyak percobaan. Coba lagi satu menit lagi.'])));
 
         // Endpoint cek ketersediaan username memang harus menjawab "sudah dipakai
         // atau belum" (A-1), jadi ia membocorkan username mana yang terdaftar.

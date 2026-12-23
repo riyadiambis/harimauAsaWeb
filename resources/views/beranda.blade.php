@@ -28,6 +28,7 @@
             alt="Dua pesilat berlatih di tepi sungai saat malam, dekat rumah lamin yang lampunya menyala"
             class="absolute inset-x-0 bottom-0 h-[72%] w-full object-cover object-[47%_100%] md:h-full md:object-[48%_100%]"
         >
+        <x-enggang class="max-md:left-[8%] max-md:top-[68%] md:top-[40%]" />
 
         <div class="relative mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-7 gap-y-3 px-5 pt-7 md:px-10">
             <x-logo class="mr-auto" />
@@ -163,6 +164,18 @@
                     </div>
                 </div>
             </div>
+
+            @if ($tempatLatihan->isNotEmpty())
+                <ul class="mx-auto mt-6 grid max-w-[1240px] gap-3 md:mt-10 md:grid-cols-2 md:gap-4">
+                    @foreach ($tempatLatihan as $r)
+                        <li class="rounded-kartu bg-surface p-6">
+                            <h3 class="text-judul-kartu">Ranting {{ $r->nama }}</h3>
+                            @if ($r->jadwal_latihan)<p class="mt-1 font-semibold">{{ $r->jadwal_latihan }}</p>@endif
+                            @if ($r->tempat_latihan)<p class="text-ink-muted">{{ $r->tempat_latihan }}</p>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </section>
 
         <div class="text-brand"><x-tepi /></div>

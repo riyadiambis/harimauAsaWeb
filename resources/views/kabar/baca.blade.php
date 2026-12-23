@@ -9,7 +9,13 @@
              menyelipkan skrip ke semua pengunjung. --}}
         <div class="tulisan">{!! str($post->konten)->sanitizeHtml() !!}</div>
 
-        <x-tautan :href="route('kabar')" class="mt-10 inline-flex min-h-12 items-center">Kembali ke kabar</x-tautan>
+        <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {{-- Pengumuman untuk anggota tidak ditawari: tautannya tidak terbuka bagi orang luar. --}}
+            @if ($post->visibilitas === 'publik')
+                <a href="https://wa.me/?text={{ rawurlencode($post->judul.' '.url()->current()) }}" target="_blank" rel="noopener" x-data="bagikan(@js($post->judul), @js(url()->current()))" @click="bagi($event)" class="tekan inline-flex min-h-14 items-center rounded-full bg-malam px-7 font-bold text-surface hover:bg-panel">Bagikan kabar ini</a>
+            @endif
+            <x-tautan :href="route('kabar')" class="inline-flex min-h-12 items-center">Kembali ke kabar</x-tautan>
+        </div>
     </div>
 
     @if ($lain->isNotEmpty())

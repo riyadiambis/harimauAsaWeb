@@ -328,6 +328,116 @@
     pointer-events: none;
 }
 
+/* Burung enggang, lambang Kalimantan. Melintas sebentar, lalu lama tidak ada. */
+@layer components {
+    .enggang {
+        /* Langit kosong di sebelah kanan, supaya tidak lewat di atas tulisan. */
+        position: absolute;
+        left: 46%;
+        right: 0;
+        top: 34%;
+        height: 0;
+        container-type: inline-size;
+        pointer-events: none;
+        display: none;
+    }
+
+    .gerak .enggang {
+        display: block;
+    }
+}
+
+.enggang svg {
+    position: absolute;
+    left: 0;
+    width: clamp(64px, 7vw, 108px);
+    overflow: visible;
+    opacity: 0;
+    animation: melintas 34s linear infinite;
+    animation-delay: 3s;
+}
+
+.enggang .enggang-kecil {
+    top: 44px;
+    width: clamp(44px, 4.6vw, 72px);
+    animation-delay: 4.4s;
+}
+
+.enggang :is(.sayap, .sayap-jauh) {
+    transform-origin: 96px 60px;
+    animation: kepak 0.72s ease-in-out infinite alternate;
+}
+
+.enggang .enggang-kecil :is(.sayap, .sayap-jauh) {
+    animation-duration: 0.6s;
+}
+
+@keyframes melintas {
+    0% {
+        transform: translate(0, 30px) rotate(-3deg);
+        opacity: 0;
+    }
+
+    5% {
+        opacity: 1;
+    }
+
+    15% {
+        transform: translate(48cqw, -14px) rotate(1deg);
+    }
+
+    30% {
+        transform: translate(calc(100cqw + 10px), -44px) rotate(-4deg);
+        opacity: 1;
+    }
+
+    31%,
+    100% {
+        transform: translate(calc(100cqw + 10px), -44px) rotate(-4deg);
+        opacity: 0;
+    }
+}
+
+@keyframes kepak {
+    from {
+        transform: scaleY(1) skewX(-4deg);
+    }
+
+    to {
+        transform: scaleY(-0.55) skewX(10deg);
+    }
+}
+
+/* Tombol yang sedang mengirim. */
+button[aria-busy='true'] {
+    position: relative;
+    overflow: hidden;
+    cursor: progress;
+}
+
+button[aria-busy='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 5px;
+    background: currentColor;
+    transform: scaleX(0.35);
+}
+
+.gerak button[aria-busy='true']::after {
+    animation: mengirim 1s ease-in-out infinite alternate;
+}
+
+@keyframes mengirim {
+    from {
+        transform: translateX(-32.5%) scaleX(0.35);
+    }
+
+    to {
+        transform: translateX(32.5%) scaleX(0.35);
+    }
+}
+
 /* Riak sungai di latar terang. Digambar di sini supaya tidak ada berkas tambahan. */
 .riak,
 .riak-komputer {

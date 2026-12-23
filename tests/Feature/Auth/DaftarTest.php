@@ -23,8 +23,8 @@ class DaftarTest extends TestCase
             'username' => 'ranggasap',
             'no_hp' => '081234567890',
             'persetujuan' => 'sendiri',
-            'password' => 'rahasia123',
-            'password_confirmation' => 'rahasia123',
+            'password' => 'perahu-hijau',
+            'password_confirmation' => 'perahu-hijau',
         ], $ganti);
     }
 

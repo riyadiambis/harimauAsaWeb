@@ -145,6 +145,37 @@ Alpine.data('tungguQris', (alamat, habis) => ({
     },
 }));
 
+// Di HP memakai menu bagikan bawaannya. Selain itu, tautannya membuka WhatsApp.
+Alpine.data('bagikan', (judul, alamat) => ({
+    bagi(e) {
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+            e.preventDefault();
+            navigator.share({ title: judul, url: alamat }).catch(() => {});
+        }
+    },
+}));
+
+// Tombol yang ditekan berubah jadi sedang bekerja, dan tekanan kedua diabaikan.
+// Penting saat sinyal pelan: satu orang tidak mengirim bukti dua kali.
+document.addEventListener('submit', (e) => {
+    const tombol = e.submitter;
+
+    if (e.defaultPrevented || !tombol || e.target.target === '_blank') {
+        return;
+    }
+
+    if (tombol.getAttribute('aria-busy') === 'true') {
+        e.preventDefault();
+
+        return;
+    }
+
+    tombol.setAttribute('aria-busy', 'true');
+});
+
+// Kembali lewat tombol kembali: tombolnya bisa dipakai lagi.
+window.addEventListener('pageshow', () => document.querySelectorAll('[aria-busy="true"]').forEach((t) => t.removeAttribute('aria-busy')));
+
 Alpine.data('salin', (isi) => ({
     sudah: false,
 

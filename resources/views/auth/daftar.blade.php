@@ -98,7 +98,7 @@
                 label="Kata sandi"
                 tipe="password"
                 autocomplete="new-password"
-                keterangan="Minimal 8 karakter."
+                keterangan="Minimal 8 karakter, jangan hanya angka."
             />
 
             <x-kolom
@@ -126,6 +126,11 @@
         @if (App\Models\Setting::nilai('daftar_anggota_publik'))
             <p class="text-label text-ink-muted">Setelah disetujui, nama dan sabukmu tampil di halaman Struktur yang bisa dibuka semua orang.</p>
         @endif
+
+        <div aria-hidden="true" class="absolute -left-[9999px]">
+            <label for="situs">Jangan diisi</label>
+            <input id="situs" name="situs" tabindex="-1" autocomplete="off">
+        </div>
 
         <x-tombol>Daftar</x-tombol>
     </form>

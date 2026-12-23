@@ -89,7 +89,7 @@ class SesiBerakhirTest extends TestCase
     public function test_mengganti_sandi_sendiri_tidak_mengeluarkan_diri(): void
     {
         $user = $this->masuk();
-        $this->put(route('ganti-sandi.update'), ['password' => 'sandibaru123', 'password_confirmation' => 'sandibaru123'])->assertSessionHasNoErrors();
+        $this->put(route('ganti-sandi.update'), ['sandi_lama' => 'rahasia123', 'password' => 'sandibaru123', 'password_confirmation' => 'sandibaru123'])->assertSessionHasNoErrors();
         $this->permintaanBaru();
 
         $this->get('/dashboard')->assertOk();
