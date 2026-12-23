@@ -20,13 +20,13 @@
 @endphp
 
 <x-layout.dasar class="bg-canvas">
-    <header id="atas" class="relative flex min-h-[660px] flex-col overflow-hidden bg-dalam text-surface md:h-[min(860px,100svh)] md:min-h-[620px]">
+    <header id="atas" class="relative flex min-h-[660px] flex-col overflow-hidden bg-malam text-surface md:h-[min(860px,100svh)] md:min-h-[620px]">
         <img
             src="{{ asset('gambar/lembah.svg') }}"
             data-pertarungan="penuh"
             data-kosong="{{ asset('gambar/lembah-kosong.svg') }}"
             alt="Dua pesilat berlatih di tepi sungai saat malam, dekat rumah lamin yang lampunya menyala"
-            class="absolute inset-0 size-full object-cover object-[48%_100%]"
+            class="absolute inset-x-0 bottom-0 h-[72%] w-full object-cover object-[47%_100%] md:h-full md:object-[48%_100%]"
         >
 
         <div class="relative mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-7 gap-y-3 px-5 pt-7 md:px-10">

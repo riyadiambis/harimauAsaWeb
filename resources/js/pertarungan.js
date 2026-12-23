@@ -371,9 +371,10 @@ export class Pertarungan {
         this.kotak = document.createElement('div');
         this.kotak.dataset.laga = '';
         this.kotak.setAttribute('aria-hidden', 'true');
-        this.kotak.style.cssText = 'position:absolute;overflow:hidden;pointer-events:none';
+        // Di beranda pembungkusnya sudah memotong, dan di HP langitnya lebih tinggi dari gambarnya.
+        this.kotak.style.cssText = `position:absolute;overflow:${kendali ? 'visible' : 'hidden'};pointer-events:none`;
         this.svg = buat('svg', { viewBox: `0 0 ${LEBAR} ${TINGGI}` });
-        this.svg.style.cssText = 'position:absolute;display:block';
+        this.svg.style.cssText = 'position:absolute;display:block;overflow:visible';
         this.kotak.append(this.svg);
         this.alam = new Alam(buat, this.svg);
         this.dunia = buat('g', {}, this.svg);
@@ -381,7 +382,7 @@ export class Pertarungan {
         this.garisJejak = buat('path', { fill: 'none', stroke: WARNA.lampu, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0 }, this.dunia);
         this.pesilat = [new Pesilat(this.dunia, 1), new Pesilat(this.dunia, -1)];
         this.efek = buat('g', { fill: 'none', 'stroke-linecap': 'round' }, this.dunia);
-        this.kilas = buat('rect', { width: LEBAR, height: TINGGI, fill: '#ffe9c4', opacity: 0 }, this.svg);
+        this.kilas = buat('rect', { y: -TINGGI, width: LEBAR, height: TINGGI * 2, fill: '#ffe9c4', opacity: 0 }, this.svg);
         this.langit = buat('g', { fill: 'none', 'stroke-linecap': 'round' });
         this.svg.insertBefore(this.langit, this.dunia);
         this.kunang = Array.from({ length: 9 }, (_, i) => ({ el: buat('circle', { r: 2.6, fill: WARNA.lampu, opacity: 0 }, this.svg), x: 560 + i * 58, y: 700 + ((i * 47) % 150), f: i * 1.7 }));
@@ -684,7 +685,7 @@ export class Pertarungan {
             return;
         }
 
-        const tuju = this.lambat > 0 && this.lamaLambat > 300 ? 1.24 : 1;
+        const tuju = this.lambat > 0 && this.lamaLambat > 300 ? (this.gambar.offsetWidth < 768 ? 1.1 : 1.24) : 1;
         this.zum += (tuju - this.zum) * Math.min(1, nyata / (tuju > 1 ? 110 : 340));
 
         const diam = this.zum < 1.004;
