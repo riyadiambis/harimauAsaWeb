@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\Latihan;
+use App\Models\Member;
 use App\Models\MutasiKas;
 use App\Models\Payment;
 use App\Models\Qris;
@@ -72,6 +74,10 @@ class HapusAkunUji extends Command
             InvoiceItem::whereIn('invoice_id', $tagihan)->toBase()->delete();
             Invoice::withTrashed()->whereIn('id', $tagihan)->toBase()->delete();
             AuditLog::whereIn('actor_id', $uji)->toBase()->delete();
+            // Absensi contoh, asal tidak memuat orang sungguhan.
+            Latihan::whereIn('dicatat_oleh', $uji)
+                ->whereDoesntHave('kehadiran', fn ($q) => $q->whereNotIn('member_id', Member::whereIn('user_id', $uji)->select('id')))
+                ->toBase()->delete();
             DB::table('sessions')->whereIn('user_id', $uji)->delete();
             User::withTrashed()->whereIn('id', $uji)->toBase()->delete();
 

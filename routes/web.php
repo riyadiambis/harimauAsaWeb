@@ -12,9 +12,11 @@ use App\Http\Controllers\BuktiBayarController;
 use App\Http\Controllers\DasborController;
 use App\Http\Controllers\KabarAnggotaController;
 use App\Http\Controllers\KabarController;
+use App\Http\Controllers\KartuController;
 use App\Http\Controllers\KasController;
 use App\Http\Controllers\KumpulanController;
 use App\Http\Controllers\LaporanAnggotaController;
+use App\Http\Controllers\LatihanSayaController;
 use App\Http\Controllers\MateriController;
 use App\Http\Controllers\PengingatController;
 use App\Http\Controllers\PetaSitusController;
@@ -53,6 +55,9 @@ Route::get('/profil', [StrukturController::class, 'profil'])->name('profil');
 Route::get('/peta-situs.xml', PetaSitusController::class)->name('peta-situs');
 Route::get('/struktur', [StrukturController::class, 'struktur'])->name('struktur');
 
+// BR-44: dibuka orang yang memindai kartu, jadi tanpa login.
+Route::get('/kartu/{kode}', [KartuController::class, 'periksa'])->where('kode', '[A-Za-z0-9]{32}')->middleware('throttle:30,1')->name('kartu.periksa');
+
 Route::middleware('guest')->group(function () {
     Route::get('/daftar', [DaftarController::class, 'create'])->name('daftar');
     Route::post('/daftar', [DaftarController::class, 'store'])->middleware('throttle:daftar');
@@ -88,6 +93,9 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
     Route::get('/dashboard', DasborController::class)->name('dasbor');
     Route::view('/menjadi-warga', 'portal.menjadi-warga')->name('menjadi-warga');
     Route::get('/kumpulan', KumpulanController::class)->name('kumpulan');
+    Route::get('/latihan', LatihanSayaController::class)->name('latihan');
+    Route::get('/kartu', [KartuController::class, 'punyaku'])->name('kartu');
+    Route::post('/kartu', [KartuController::class, 'ganti'])->middleware('throttle:6,1')->name('kartu.ganti');
 
     Route::get('/profil-saya', [ProfilSayaController::class, 'edit'])->name('profil-saya');
     Route::put('/profil-saya', [ProfilSayaController::class, 'update'])->name('profil-saya.simpan');

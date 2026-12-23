@@ -57,10 +57,27 @@
                 </dl>
             </section>
 
+            @if ($member)
+                <section aria-labelledby="judul-sabuk" class="rounded-kartu bg-surface p-6">
+                    <h2 id="judul-sabuk" class="font-judul text-[24px] font-bold">Perjalanan sabuk</h2>
+                    <ol class="mt-4">
+                        @foreach ($member->perjalananSabuk() as $langkah)
+                            <li class="relative flex gap-4 pb-6 last:pb-0">
+                                @unless ($loop->last)<span aria-hidden="true" class="absolute top-6 bottom-0 left-[23px] w-0.5 bg-line-kontrol"></span>@endunless
+                                <span aria-hidden="true" class="relative mt-1.5 h-4 w-12 flex-none rounded-[4px] border-2 border-malam {{ $langkah['sabuk']['warna'] }}"></span>
+                                <span><span class="block font-bold">{{ $langkah['sabuk']['nama'] }}{{ $langkah['sekarang'] ? ', sekarang' : '' }}</span><span class="block text-label text-ink-muted">{{ $langkah['tanggal'] ? 'Sejak '.$langkah['tanggal']->translatedFormat('j F Y') : 'Tanggalnya belum dicatat pengurus' }}</span></span>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
+            @endif
+
             <x-pengingat />
 
             <nav aria-label="Akun" class="flex flex-col gap-2">
                 @foreach (array_filter([
+                    $member?->berhakKartu() ? [route('kartu'), 'Kartu anggota'] : null,
+                    $member ? [route('latihan'), 'Latihan saya'] : null,
                     [route('ganti-sandi.edit'), 'Ganti kata sandi'],
                     [route('perangkat'), 'Perangkat yang masuk'],
                     [route('dua-langkah'), 'Kode masuk dua langkah: '.($user->dua_langkah_sejak ? 'menyala' : 'mati')],

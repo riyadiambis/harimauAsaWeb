@@ -182,6 +182,7 @@ class Dasbor extends Dashboard
                 [RiwayatGuruBesarResource::class, 'Riwayat Guru Besar', 'Ubah nama, masa, dan fotonya'],
             ],
             'Latihan' => [
+                [Absensi::class, 'Absensi latihan', 'Tandai siapa yang hadir hari ini'],
                 [MateriResource::class, 'Materi jurus', 'Tambah, ubah, atau hapus video'],
                 [KategoriMateriResource::class, 'Kategori materi', 'Atur kelompok videonya'],
             ],

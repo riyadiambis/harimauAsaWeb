@@ -18,7 +18,7 @@ class ProfilSayaController extends Controller
 {
     public function edit(Request $request): View
     {
-        $user = $request->user()->load('member.ranting.wilayah');
+        $user = $request->user()->load(['member.ranting.wilayah', 'member.riwayatSabuk']);
 
         return view('portal.profil-saya', [
             'user' => $user,

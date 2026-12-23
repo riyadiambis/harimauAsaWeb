@@ -334,6 +334,9 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 
 - **BR-39** Menu Kabar anggota membuka `/kabar`, di dalam bingkai anggota: pengumuman penting di atas, dengan pilihan Pengumuman, Artikel, dan Khusus anggota. `/artikel` tetap halaman umum
 - **BR-41** Guru Besar dan Sekben mengubah tingkat, status, dan ranting langsung lewat dropdown di tabel Anggota. Naik atau turun tingkat, menyetujui pendaftar, dan menutup akses masuk ditanya dulu. Haknya tetap B-2, B-5, dan B-21: Admin dan Editor hanya membaca
+- **BR-42** Guru Besar dan Sekben mengisi absensi latihan di `/admin/absensi`: satu ranting satu kali per hari, pilihannya hadir, izin, atau tidak hadir. Anggota melihat catatannya sendiri di `/latihan`. Hak khusus pelatih menunggu keputusan rapat
+- **BR-43** Tanggal ganti sabuk tercatat sendiri dan tampil di Profil saya. Yang lama diisi pengurus lewat Riwayat sabuk di tabel Anggota
+- **BR-44** Anggota aktif punya kartu digital di `/kartu`. QR-nya membuka `/kartu/{kode}` yang menampilkan nama, nomor induk, tingkat, sabuk, dan ranting, dan menolak yang sudah tidak aktif. Kodenya acak dan bisa diganti pemiliknya
 
 ### Jadwal latihan
 

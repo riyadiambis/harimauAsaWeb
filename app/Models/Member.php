@@ -5,12 +5,17 @@ namespace App\Models;
 use App\Exceptions\KasException;
 use App\Models\Concerns\MencatatAudit;
 use App\Support\PenomoranNia;
+use App\Support\Sabuk;
+use Carbon\CarbonInterface;
 use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 // tingkatan_urutan sengaja TIDAK fillable — nilainya diturunkan dari `tingkatan`
@@ -199,6 +204,20 @@ class Member extends Model
             $member->no_warga = null;
             $member->tanggal_naik_warga = null;
         });
+
+        // BR-43: ganti sabuk lewat jalur mana pun mencatat tanggalnya. Yang baru
+        // dinaikkan hari ini lalu dibetulkan di hari yang sama dianggap salah
+        // tekan, jadi tidak ditinggalkan di riwayat.
+        static::updated(function (self $member): void {
+            if (! $member->wasChanged('tingkatan')) {
+                return;
+            }
+
+            $member->riwayatSabuk()->whereDate('tanggal', today())
+                ->whereIn('tingkatan', array_keys(array_filter(self::URUTAN_TINGKATAN, fn (int $u): bool => $u > $member->tingkatan_urutan)))
+                ->delete();
+            $member->riwayatSabuk()->firstOrCreate(['tingkatan' => $member->tingkatan], ['tanggal' => today()]);
+        });
     }
 
     /**
@@ -251,6 +270,50 @@ class Member extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<RiwayatSabuk, $this>
+     */
+    public function riwayatSabuk(): HasMany
+    {
+        return $this->hasMany(RiwayatSabuk::class);
+    }
+
+    /**
+     * Perjalanan sabuknya dari awal sampai yang dipakai sekarang. Yang belum
+     * dicatat tanggalnya tetap tampil kalau itu sabuknya sekarang.
+     *
+     * @return Collection<int, array{sabuk: array<string, string>, tanggal: ?CarbonInterface, sekarang: bool}>
+     */
+    public function perjalananSabuk(): Collection
+    {
+        $tanggal = $this->riwayatSabuk->pluck('tanggal', 'tingkatan');
+
+        return collect(self::URUTAN_TINGKATAN)
+            ->filter(fn (int $urutan, string $sabuk): bool => $urutan === $this->tingkatan_urutan || ($urutan < $this->tingkatan_urutan && $tanggal->has($sabuk)))
+            ->map(fn (int $urutan, string $sabuk): array => [
+                'sabuk' => Sabuk::ke($urutan),
+                'tanggal' => $tanggal->get($sabuk),
+                'sekarang' => $urutan === $this->tingkatan_urutan,
+            ])->values()->toBase();
+    }
+
+    /** BR-44: hanya anggota aktif yang sudah punya NIA. */
+    public function berhakKartu(): bool
+    {
+        return $this->status === 'aktif' && $this->nia !== null && $this->user !== null;
+    }
+
+    /** Kode acak di QR kartunya, dibuat saat pertama dibutuhkan. */
+    public function kodeKartu(bool $baru = false): string
+    {
+        if ($this->kode_kartu === null || $baru) {
+            $this->kode_kartu = Str::random(32);
+            $this->save();
+        }
+
+        return $this->kode_kartu;
     }
 
     /**

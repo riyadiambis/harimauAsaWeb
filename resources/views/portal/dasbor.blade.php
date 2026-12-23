@@ -93,6 +93,10 @@
                 <a href="{{ route('menjadi-warga') }}" class="tekan flex min-h-18 items-center gap-4 rounded-[40px_16px_40px_16px] bg-brand px-6 py-4 font-bold text-surface"><x-ikon nama="saya" />Cara menjadi Warga<x-ikon nama="lanjut" class="ml-auto size-6" /></a>
             @endif
             <a href="{{ route('kumpulan') }}" class="tekan flex min-h-18 items-center gap-4 rounded-[16px_40px_16px_40px] bg-senja px-6 py-4 font-bold text-malam"><x-ikon nama="kumpulan" />Kumpulan dana<x-ikon nama="lanjut" class="ml-auto size-6" /></a>
+            @if ($member?->berhakKartu())
+                <a href="{{ route('kartu') }}" class="tekan flex min-h-18 items-center gap-4 rounded-[16px_40px_16px_40px] bg-surface-alt px-6 py-4 font-bold"><x-ikon nama="kartu" />Kartu anggota<x-ikon nama="lanjut" class="ml-auto size-6" /></a>
+            @endif
+            <a href="{{ route('latihan') }}" class="tekan flex min-h-18 items-center gap-4 rounded-[40px_16px_40px_16px] bg-surface-alt px-6 py-4 font-bold"><x-ikon nama="latihan" />Latihan saya<x-ikon nama="lanjut" class="ml-auto size-6" /></a>
         </nav>
     </x-lembar>
 </x-layout.portal>

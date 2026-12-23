@@ -11,6 +11,8 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -25,6 +27,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Js;
 
 class AnggotaTable
@@ -398,6 +401,37 @@ class AnggotaTable
                                     $record->labelTingkatan(),
                                 ))
                                 ->send();
+                        }),
+
+                    // --- BR-43: tanggal kenaikan sabuk ---------------------------
+                    Action::make('riwayatSabuk')
+                        ->label('Riwayat sabuk')
+                        ->icon(Heroicon::OutlinedCalendarDays)
+                        ->visible(fn (): bool => self::bolehMengubah())
+                        ->modalHeading(fn (Member $record): string => 'Riwayat sabuk '.$record->user->nama)
+                        ->modalDescription('Kenaikan berikutnya tercatat sendiri saat sabuknya diubah. Di sini untuk mengisi yang lama atau membetulkan tanggal.')
+                        ->modalSubmitActionLabel('Simpan')
+                        ->fillForm(fn (Member $record): array => ['riwayat' => $record->riwayatSabuk()->orderBy('tanggal')->get(['tingkatan', 'tanggal'])->map(fn ($r): array => ['tingkatan' => $r->tingkatan, 'tanggal' => $r->tanggal->toDateString()])->all()])
+                        ->schema([
+                            Repeater::make('riwayat')
+                                ->hiddenLabel()
+                                ->addActionLabel('Tambah sabuk')
+                                ->reorderable(false)
+                                ->defaultItems(0)
+                                ->maxItems(count(Member::LABEL_TINGKATAN))
+                                ->columns(2)
+                                ->schema([
+                                    Select::make('tingkatan')->label('Sabuk')->options(Member::LABEL_TINGKATAN)->required()->distinct()->native(),
+                                    DatePicker::make('tanggal')->label('Sejak tanggal')->required()->maxDate(today()),
+                                ]),
+                        ])
+                        ->action(function (Member $record, array $data): void {
+                            DB::transaction(function () use ($record, $data): void {
+                                $record->riwayatSabuk()->delete();
+                                $record->riwayatSabuk()->createMany($data['riwayat'] ?? []);
+                            });
+
+                            Notification::make()->success()->title('Riwayat sabuk disimpan')->send();
                         }),
 
                     // --- B-2 + B-13: nomor kartu tanda warga ---------------------

@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Jabatan;
 use App\Models\Kumpulan;
+use App\Models\Latihan;
 use App\Models\Member;
 use App\Models\MutasiKas;
 use App\Models\Payment;
@@ -39,6 +40,7 @@ class UraianAudit
         Jabatan::class => 'Jabatan',
         PeriodeKepengurusan::class => 'Periode kepengurusan',
         Ranting::class => 'Ranting',
+        Latihan::class => 'Absensi latihan',
         Wilayah::class => 'Wilayah',
         RiwayatGuruBesar::class => 'Riwayat Guru Besar',
     ];
@@ -91,6 +93,7 @@ class UraianAudit
             $subjek instanceof Payment, $subjek instanceof InvoiceItem => $subjek->invoice?->user?->nama,
             $subjek instanceof Period => $subjek->label(),
             $subjek instanceof MutasiKas => $subjek->keterangan,
+            $subjek instanceof Latihan => $subjek->tanggal->translatedFormat('j F Y'),
             $subjek instanceof Jabatan => $subjek->nama_jabatan,
             $subjek !== null => $subjek->getAttribute('nama'),
             default => null,
