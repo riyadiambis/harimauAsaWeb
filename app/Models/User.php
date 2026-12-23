@@ -56,7 +56,7 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     public function kolomDiaudit(): array
     {
-        return ['is_editor', 'is_guru_besar', 'is_sekben', 'is_admin', 'harus_ganti_sandi'];
+        return ['nama', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin', 'harus_ganti_sandi'];
     }
 
     /**

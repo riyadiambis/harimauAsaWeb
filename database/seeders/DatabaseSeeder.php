@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             KeanggotaanUjiSeeder::class,
             StrukturSeeder::class,
             PengaturanSeeder::class,
+            ArtikelAwalSeeder::class,
         ]);
     }
 }

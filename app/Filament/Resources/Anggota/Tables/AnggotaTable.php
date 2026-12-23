@@ -181,6 +181,26 @@ class AnggotaTable
                             ->send();
                     }),
 
+                Action::make('ubahData')
+                    ->label('Ubah data')
+                    ->icon(Heroicon::OutlinedPencilSquare)
+                    ->iconButton()
+                    ->tooltip('Ubah nama dan nomor WhatsApp')
+                    ->color('gray')
+                    ->visible(fn (Member $record): bool => auth()->user()?->can('ubahData', $record) ?? false)
+                    ->modalHeading(fn (Member $record): string => 'Ubah data '.$record->user->nama)
+                    ->modalSubmitActionLabel('Simpan')
+                    ->fillForm(fn (Member $record): array => $record->user->only(['nama', 'no_hp']))
+                    ->schema([
+                        TextInput::make('nama')->label('Nama lengkap')->required()->maxLength(100),
+                        TextInput::make('no_hp')->label('Nomor WhatsApp')->helperText('Contoh 081234567890. Boleh kosong.')->tel()->regex('/^(\+?62|0)8[0-9]{7,12}$/'),
+                    ])
+                    ->action(function (Member $record, array $data): void {
+                        $record->user->update(['nama' => trim($data['nama']), 'no_hp' => $data['no_hp'] ?: null]);
+
+                        Notification::make()->success()->title('Data disimpan')->send();
+                    }),
+
                 // --- B-18: menolak pendaftar -----------------------------
                 Action::make('tolak')
                     ->label('Tolak')

@@ -90,6 +90,15 @@ class MemberPolicy
     }
 
     /**
+     * Membetulkan nama dan nomor WhatsApp. Yang mengurus anggota, ditambah
+     * Admin yang juga mereset sandi mereka. Editor tidak.
+     */
+    public function ubahData(User $user, Member $member): bool
+    {
+        return $user->is_guru_besar || $user->is_sekben || $user->is_admin;
+    }
+
+    /**
      * B-18: menolak pendaftar. Orang yang sama dengan yang berhak menyetujui,
      * dan sama-sama hanya selama masih pending.
      */

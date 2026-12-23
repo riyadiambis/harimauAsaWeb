@@ -5,7 +5,9 @@ use App\Http\Controllers\Auth\DaftarController;
 use App\Http\Controllers\Auth\GantiSandiController;
 use App\Http\Controllers\Auth\MasukController;
 use App\Http\Controllers\BayarController;
+use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BuktiBayarController;
+use App\Http\Controllers\KabarController;
 use App\Http\Controllers\KasController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,9 +24,14 @@ use Illuminate\Support\Facades\Route;
 // keluar dari halaman publik menanamkan asumsi bahwa aplikasi ini tertutup, dan
 // asumsi itu akan merembet saat halaman publik lain dikerjakan.
 //
-// TODO fitur 11: ganti dengan beranda publik sungguhan (hero slider,
-// pengumuman, artikel, galeri). View-nya ikut diganti utuh.
-Route::view('/', 'beranda')->name('beranda');
+Route::get('/', BerandaController::class)->name('beranda');
+
+// Kabar dan galeri. Tulisan khusus anggota disaring di Post::scopeTampil().
+Route::get('/artikel', [KabarController::class, 'index'])->name('kabar');
+Route::get('/artikel/{slug}', [KabarController::class, 'artikel'])->name('artikel');
+Route::redirect('/pengumuman', '/artikel#pengumuman');
+Route::get('/pengumuman/{slug}', [KabarController::class, 'pengumuman'])->name('pengumuman');
+Route::get('/galeri', [KabarController::class, 'galeri'])->name('galeri');
 
 Route::middleware('guest')->group(function () {
     Route::get('/daftar', [DaftarController::class, 'create'])->name('daftar');

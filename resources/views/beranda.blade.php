@@ -1,8 +1,7 @@
 {{--
     Beranda publik, tahap pertama dari desain v5 (PRD v5 bab 6.1 dan 9).
 
-    Artikel, pengumuman, dan foto kegiatan menyusul di fitur 10 dan 11. Isi di
-    sini diambil dari AD/ART yang disahkan 10 April 2026, bukan teks pengisi.
+    Kabar dan galeri hanya muncul kalau sudah ada isinya. Isi lainnya diambil dari AD/ART yang disahkan 10 April 2026, bukan teks pengisi.
 
     Halaman ini PUBLIK. Tidak ada middleware auth di rutenya dan tidak boleh
     ditambahkan (PRD bagian 1 dan 3 nomor 4).
@@ -50,6 +49,10 @@
                 <a href="#asal-usul" class="py-3 hover:text-lampu">Asal-usul</a>
                 <a href="#tingkat" class="py-3 hover:text-lampu">Tingkat sabuk</a>
                 <a href="#latihan" class="py-3 hover:text-lampu">Latihan</a>
+                <a href="{{ route('kabar') }}" class="py-3 hover:text-lampu">Kabar</a>
+                @if ($galeri->isNotEmpty())
+                    <a href="{{ route('galeri') }}" class="py-3 hover:text-lampu">Galeri</a>
+                @endif
             </nav>
 
             @guest
@@ -192,6 +195,38 @@
                 </div>
             </div>
         </section>
+
+        @if ($kabar->isNotEmpty())
+            <section id="kabar" class="px-5 pb-14 md:px-10 md:pb-24">
+                <div class="mx-auto max-w-[1240px]">
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="font-judul text-judul-bagian">Kabar</h2>
+                        <x-tautan :href="route('kabar')" class="flex min-h-12 items-center">Semua kabar</x-tautan>
+                    </div>
+                    <div class="grid gap-7 md:grid-cols-3">
+                        @foreach ($kabar as $post)
+                            <x-kartu-kabar :post="$post" />
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        @if ($galeri->isNotEmpty())
+            <section id="galeri" class="px-5 pb-14 md:px-10 md:pb-24">
+                <div class="mx-auto max-w-[1240px]">
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="font-judul text-judul-bagian">Galeri</h2>
+                        <x-tautan :href="route('galeri')" class="flex min-h-12 items-center">Semua foto</x-tautan>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
+                        @foreach ($galeri as $foto)
+                            <img src="{{ $foto->urlKecil() }}" alt="{{ $foto->keterangan }}" loading="lazy" class="aspect-square w-full rounded-kartu object-cover">
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
 
         <section id="gabung" class="bg-action px-5 py-12 text-malam md:px-10 md:py-20">
             <div class="mx-auto grid max-w-[1240px] items-center gap-8 md:grid-cols-2 md:gap-16">

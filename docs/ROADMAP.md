@@ -19,8 +19,8 @@ Buka file ini tiap mulai sesi kerja. Isinya urutan, ketergantungan, dan status t
 | 07 | Dashboard anggota | `fitur/07-dashboard.md` | 06 | belum |
 | 08 | Kumpulan (dana insidental) | `fitur/08-kumpulan.md` | 06 | belum |
 | 09 | Halaman publik: profil & struktur | `fitur/09-publik-profil.md` | 02 | belum |
-| 10 | Konten: artikel & pengumuman | `fitur/10-konten.md` | 02 | belum |
-| 11 | Beranda, hero slider & galeri | `fitur/11-beranda-galeri.md` | 10 | belum |
+| 10 | Konten: artikel & pengumuman | `fitur/10-konten.md` | 02 | selesai |
+| 11 | Beranda, hero slider & galeri | `fitur/11-beranda-galeri.md` | 10 | dikerjakan: kabar dan galeri selesai, hero slider diganti pemandangan animasi |
 | 12 | Laporan & rekonsiliasi | `fitur/12-laporan.md` | 06, 08 | belum |
 | 13 | LMS materi jurus | `fitur/13-lms.md` | 07 | dikerjakan: panel pengelola selesai, halaman Warga belum |
 
@@ -41,6 +41,13 @@ Dikerjakan mengikuti PRD v5 bab 7 (BR-24 sampai BR-31). Yang membedakan dari rin
 ### Kas untuk Warga (23 Desember 2026)
 
 `/kas` (rumah lamin, rincian, riwayat) dan `/kas/{tagihan}/bayar`. Kode bayar hanya lahir lewat POST, jadi memuat ulang halaman tidak mengunci nominal. Kode tidak diberikan selama QRIS dan nomor kantong belum diisi Admin. Bukti maksimal 4 MB, jadi `client_max_body_size` nginx dan `upload_max_filesize` PHP di server minimal 6 MB.
+
+### Sebelum dibuka untuk umum
+
+1. `php artisan akun-uji:acak-sandi` di server, bukan di laptop
+2. `.env` server: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` alamat publik, `SESSION_SECURE_COOKIE=true`, `TRUSTED_PROXIES` berisi alamat host Tailscale
+3. `php artisan storage:link`, ekstensi `gd` dan `exif`, batas unggah nginx dan PHP
+4. Cadangan database harian menyala dan pernah dicoba dipulihkan
 
 ---
 
