@@ -8,8 +8,15 @@ export const HALAMAN = [
     { nama: 'ganti-sandi', jalur: '/ganti-sandi', butuhLogin: true },
 ];
 
-// Akun uji dari docs/fitur/01-auth.md.
-export const AKUN_UJI = { username: 'wargacoba1', sandi: 'wargawarga1' };
+// Sandinya dari .env (baris SANDI_UJI_*), tidak pernah ditulis di sini.
+try {
+    process.loadEnvFile('.env');
+} catch {
+    // Tanpa .env, nilainya diambil dari lingkungan yang menjalankan tes.
+}
+
+export const AKUN_UJI = { username: 'wargacoba1', sandi: process.env.SANDI_UJI_WARGACOBA1 ?? '' };
+export const AKUN_PENDING = { username: 'pendingcoba1', sandi: process.env.SANDI_UJI_PENDINGCOBA1 ?? '' };
 
 /**
  * Dijalankan di dalam browser. Mengumpulkan semua pelanggaran docs/design-tokens.md

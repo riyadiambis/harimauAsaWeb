@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +32,19 @@ class AppServiceProvider extends ServiceProvider
     private function batasiPercobaan(): void
     {
         // A-9: 5 percobaan masuk per menit per IP.
+        TrustProxies::at(config('app.proxy_tepercaya'));
+        TrustProxies::withHeaders(Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+
+        // Longgar untuk satu ranting yang mendaftar ramai-ramai dari wifi yang
+        // sama, sempit untuk mesin yang membuat akun palsu.
+        RateLimiter::for('daftar', function (Request $request) {
+            return Limit::perHour(20)->by($request->ip())->response(function () {
+                return back()->withInput(request()->except('password', 'password_confirmation'))->withErrors([
+                    'username' => 'Terlalu banyak pendaftaran dari jaringan ini. Coba lagi satu jam lagi.',
+                ]);
+            });
+        });
+
         RateLimiter::for('masuk', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip())->response(function () {
                 return back()->withErrors([

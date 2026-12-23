@@ -113,14 +113,16 @@ Ikuti `docs/design-tokens.md`. Form pakai input dengan border `--line`, fokus `-
 ## Akun uji (seeder)
 
 ```
-Admin        adminmin     / adminamin123
-Guru Besar   gurubesar    / gurusuhu212
-Sekben Umum  sekbenuang   / uangUang123
-Editor       editorcoba1  / editedit1
-Warga        wargacoba1   / wargawarga1
-Anggota      anggotacoba1 / anggotaanggota1
+Admin        adminmin
+Guru Besar   gurubesar
+Sekben Umum  sekbenuang
+Editor       editorcoba1
+Warga        wargacoba1
+Anggota      anggotacoba1
 ```
 
-Semua berstatus aktif kecuali satu akun tambahan `pendingcoba1 / pendingpending1` yang sengaja dibiarkan pending untuk menguji A-6.
+Sandinya **tidak ditulis di repo ini** karena repo ini publik. Nilainya ada di `.env`, baris `SANDI_UJI_*`, dan dibuat dengan `php artisan akun-uji:acak-sandi`.
+
+Semua berstatus aktif kecuali satu akun tambahan `pendingcoba1` yang sengaja dibiarkan pending untuk menguji A-6.
 
 Sandi ini hanya untuk pengembangan. Ganti sebelum dipakai sungguhan.

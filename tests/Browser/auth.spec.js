@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { AKUN_UJI, HALAMAN, periksaHalaman } from './tokens.js';
+import { AKUN_PENDING, AKUN_UJI, HALAMAN, periksaHalaman } from './tokens.js';
 
 function harusBersih(hasil) {
     expect(hasil.jumlahToken, 'token warna terbaca').toBeGreaterThan(5);
@@ -46,8 +46,8 @@ test('pesan gagal masuk tampil sesuai token', async ({ page }) => {
     const lebar = page.viewportSize().width;
 
     await page.goto('/masuk', { waitUntil: 'networkidle' });
-    await page.fill('#username', 'pendingcoba1');
-    await page.fill('#password', 'pendingpending1');
+    await page.fill('#username', AKUN_PENDING.username);
+    await page.fill('#password', AKUN_PENDING.sandi);
     await page.click('button[type="submit"]');
 
     await expect(

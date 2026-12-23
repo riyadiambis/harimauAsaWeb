@@ -28,7 +28,7 @@ Route::view('/', 'beranda')->name('beranda');
 
 Route::middleware('guest')->group(function () {
     Route::get('/daftar', [DaftarController::class, 'create'])->name('daftar');
-    Route::post('/daftar', [DaftarController::class, 'store']);
+    Route::post('/daftar', [DaftarController::class, 'store'])->middleware('throttle:daftar');
 
     Route::get('/masuk', [MasukController::class, 'create'])->name('masuk');
     Route::post('/masuk', [MasukController::class, 'store'])->middleware('throttle:masuk');

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class AkunUjiSeeder extends Seeder
 {
@@ -21,7 +22,6 @@ class AkunUjiSeeder extends Seeder
     public const DAFTAR = [
         'adminmin' => [
             'nama' => 'Bayu Prasetyo',
-            'sandi' => 'adminamin123',
             'hak_akses' => ['is_admin' => true],
             'status' => 'aktif',
             'umur_bulan' => 48,
@@ -31,7 +31,6 @@ class AkunUjiSeeder extends Seeder
         ],
         'gurubesar' => [
             'nama' => 'Suryadi Hasan',
-            'sandi' => 'gurusuhu212',
             'hak_akses' => ['is_guru_besar' => true],
             'status' => 'aktif',
             'umur_bulan' => 96,
@@ -41,7 +40,6 @@ class AkunUjiSeeder extends Seeder
         ],
         'sekbenuang' => [
             'nama' => 'Nurhaliza Putri',
-            'sandi' => 'uangUang123',
             'hak_akses' => ['is_sekben' => true],
             'status' => 'aktif',
             'umur_bulan' => 60,
@@ -51,7 +49,6 @@ class AkunUjiSeeder extends Seeder
         ],
         'editorcoba1' => [
             'nama' => 'Dimas Anggara',
-            'sandi' => 'editedit1',
             'hak_akses' => ['is_editor' => true],
             'status' => 'aktif',
             'umur_bulan' => 30,
@@ -61,7 +58,6 @@ class AkunUjiSeeder extends Seeder
         ],
         'wargacoba1' => [
             'nama' => 'Fikri Ramadhan',
-            'sandi' => 'wargawarga1',
             'hak_akses' => [],
             'status' => 'aktif',
             'umur_bulan' => 36,
@@ -71,7 +67,6 @@ class AkunUjiSeeder extends Seeder
         ],
         'anggotacoba1' => [
             'nama' => 'Alif Nugroho',
-            'sandi' => 'anggotaanggota1',
             'hak_akses' => [],
             'status' => 'aktif',
             'umur_bulan' => 8,
@@ -82,7 +77,6 @@ class AkunUjiSeeder extends Seeder
         // Sengaja dibiarkan pending untuk menguji A-6. Jangan disetujui.
         'pendingcoba1' => [
             'nama' => 'Rangga Saputra',
-            'sandi' => 'pendingpending1',
             'hak_akses' => [],
             'status' => 'pending',
             'umur_bulan' => 0,
@@ -93,7 +87,8 @@ class AkunUjiSeeder extends Seeder
     ];
 
     /**
-     * Akun uji sesuai docs/fitur/01-auth.md. Sandinya hanya untuk pengembangan.
+     * Akun uji sesuai docs/fitur/01-auth.md. Sandinya dari .env, lewat
+     * config/akun_uji.php. Repo ini publik, jangan pernah menulisnya di sini.
      */
     public function run(): void
     {
@@ -111,9 +106,18 @@ class AkunUjiSeeder extends Seeder
         // firstOrNew bikin seeder ini aman dijalankan ulang tanpa migrate:fresh.
         $user = User::withTrashed()->firstOrNew(['username' => $username]);
 
+        // Sandi yang belum diisi di .env tidak menghentikan seeder: akun lama
+        // tetap memegang sandinya, akun baru mendapat sandi acak yang tidak
+        // diketahui siapa pun sampai `akun-uji:acak-sandi` dijalankan.
+        $sandi = config("akun_uji.sandi.{$username}")
+            ?: ($user->exists ? null : Str::password(32));
+
+        if ($sandi !== null) {
+            $user->password = $sandi;
+        }
+
         $user->forceFill([
             'nama' => $awal['nama'],
-            'password' => $awal['sandi'],
             'is_editor' => false,
             'is_guru_besar' => false,
             'is_sekben' => false,

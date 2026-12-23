@@ -55,6 +55,13 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+     * Alamat proxy di depan aplikasi, dipisah koma. Tanpa ini semua pengunjung
+     * terbaca dari satu alamat dan pembatas percobaan masuk jadi milik bersama.
+     * Isi alamat proxynya saja, jangan "*": header alamat bisa dipalsukan.
+     */
+    'proxy_tepercaya' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', ''))))),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
