@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: ['resources/css/app.css', 'resources/css/panel.css', 'resources/js/app.js'],
             refresh: true,
             // docs/design-tokens.md: Gabarito untuk judul, Plus Jakarta Sans untuk
             // isi. Di-host sendiri lewat plugin - mini PC ini tidak selalu punya

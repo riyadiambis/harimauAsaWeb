@@ -64,7 +64,7 @@ class DuaLangkahTest extends TestCase
         $kode = $this->kode();
         $this->post(route('kode-masuk.periksa'), ['kode' => substr($kode, 0, 3).' '.substr($kode, 3)])->assertRedirect(url('/admin/anggota'));
         $this->get('/admin/anggota')->assertOk();
-        $this->get(route('kode-masuk'))->assertRedirect(route('dasbor'));
+        $this->get(route('kode-masuk'))->assertRedirect(url('/admin'));
     }
 
     public function test_kode_tidak_bisa_dipakai_dua_kali(): void
@@ -143,6 +143,6 @@ class DuaLangkahTest extends TestCase
     {
         $this->masuk($this->admin(menyala: false));
         $this->get('/dashboard')->assertOk();
-        $this->get('/admin')->assertOk()->assertSee('Pasang kode dua langkah');
+        $this->get('/admin')->assertOk()->assertSee('Akunmu baru dijaga kata sandi saja');
     }
 }

@@ -18,7 +18,7 @@ class DuaLangkahController extends Controller
 
     public function tanya(Request $request): View|RedirectResponse
     {
-        return $this->duaLangkah->perluKode($request->user()) ? view('auth.kode-masuk') : redirect()->route('dasbor');
+        return $this->duaLangkah->perluKode($request->user()) ? view('auth.kode-masuk') : redirect($request->user()->halamanAwal());
     }
 
     public function periksa(Request $request): RedirectResponse
@@ -32,7 +32,7 @@ class DuaLangkahController extends Controller
         $request->session()->regenerate();
         $this->duaLangkah->tandaiLulus($request->user()->refresh());
 
-        return redirect()->intended(route('dasbor'));
+        return redirect()->intended($request->user()->halamanAwal());
     }
 
     public function atur(Request $request): View

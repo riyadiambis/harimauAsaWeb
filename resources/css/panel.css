@@ -1,0 +1,293 @@
+@import '../../vendor/filament/filament/resources/css/theme.css';
+@import './tema.css';
+
+@source '../../app/Filament/**/*';
+@source '../views/filament/**/*';
+
+/*
+ * Panel memakai bingkai yang sama dengan halaman anggota: menu di atas malam,
+ * isinya di lembar terang. Hanya menimpa kelas .fi-*, tidak ada berkas Filament
+ * yang disalin, supaya pembaruannya tetap bisa dipasang.
+ */
+:root {
+    --mono-font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    /* Teks panel bawaannya 14px dan 12px, terlalu kecil untuk dibaca. */
+    --text-sm: 1rem;
+    --text-xs: 0.9375rem;
+}
+
+.fi-body {
+    background: var(--color-malam);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+}
+
+.fi-font-mono {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-body :focus-visible {
+    outline-color: var(--color-action);
+}
+
+/* Batang atas */
+.fi-topbar {
+    min-height: 4.5rem;
+    background: var(--color-malam);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-topbar :is(.fi-topbar-open-sidebar-btn, .fi-topbar-close-sidebar-btn) {
+    color: var(--color-awan);
+}
+
+.fi-logo {
+    height: auto !important;
+}
+
+.fi-topbar .fi-input-wrp {
+    background: var(--color-panel);
+    --tw-ring-color: var(--color-panel-aktif);
+}
+
+.fi-topbar .fi-input-wrp :is(input, .fi-icon) {
+    color: var(--color-awan);
+}
+
+.fi-topbar .fi-input-wrp input::placeholder {
+    color: #c3cdec;
+}
+
+.tombol-web,
+.tombol-tugas {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-malam);
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tombol-web {
+    padding-right: 0.9rem;
+}
+
+.tombol-web:hover {
+    background: var(--color-surface-alt);
+}
+
+.tombol-tugas {
+    background: var(--color-action);
+}
+
+.tombol-tugas:hover {
+    background: var(--color-action-hover);
+}
+
+/* Menu samping */
+.fi-sidebar {
+    background: var(--color-malam);
+}
+
+.fi-body-has-topbar .fi-sidebar-header {
+    background: var(--color-malam);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+@media (min-width: 64rem) {
+    .fi-body-has-topbar .fi-sidebar {
+        top: 4.5rem;
+        height: calc(100dvh - 4.5rem);
+    }
+}
+
+.fi-sidebar-nav {
+    row-gap: 1.25rem;
+    padding: 1rem 1rem 2rem;
+    scrollbar-color: var(--color-panel-aktif) transparent;
+}
+
+.fi-sidebar-nav-groups {
+    margin-inline: 0;
+    row-gap: 1.25rem;
+}
+
+.fi-sidebar-group-label {
+    color: #c3cdec;
+    font-weight: 600;
+}
+
+.fi-sidebar-group-btn {
+    padding: 0.25rem 1rem;
+}
+
+.fi-sidebar-group-btn .fi-icon {
+    color: #c3cdec;
+}
+
+.fi-sidebar-item > .fi-sidebar-item-btn {
+    min-height: 3rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-kontrol);
+}
+
+.fi-sidebar-item > .fi-sidebar-item-btn > :is(.fi-icon, .fi-sidebar-item-label) {
+    color: var(--color-awan);
+    font-weight: 600;
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:is(:hover, :focus-visible) {
+    background: var(--color-panel);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn:is(:hover, :focus-visible) {
+    background: var(--color-action);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > :is(.fi-icon, .fi-sidebar-item-label) {
+    color: var(--color-malam);
+}
+
+/* Lembar isi */
+.fi-main-ctn {
+    min-height: calc(100dvh - 4.5rem);
+    border-radius: var(--radius-lembar) var(--radius-lembar) 0 0;
+    background: var(--color-canvas)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='120' fill='none' stroke='%23dbe4f8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 26q16-9 32 0t32 0M150 62q16-9 32 0t32 0 32 0M46 100q16-9 32 0t32 0' /%3E%3C/svg%3E");
+}
+
+@media (min-width: 64rem) {
+    .fi-main-ctn {
+        border-top-right-radius: 0;
+    }
+}
+
+.fi-header-heading,
+.fi-modal-heading {
+    font-family: var(--font-judul);
+    letter-spacing: 0;
+}
+
+.fi-header-heading {
+    font-size: 2.25rem;
+    line-height: 1.16;
+}
+
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    border-radius: var(--radius-kartu);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-section-header-heading {
+    font-family: var(--font-judul);
+    font-size: 1.375rem;
+    line-height: 1.25;
+}
+
+.fi-modal-window {
+    border-radius: var(--radius-kartu);
+}
+
+/* Kendali: garisnya cukup jelas dan cukup besar untuk jempol. */
+.fi-main .fi-input-wrp,
+.fi-modal-window .fi-input-wrp {
+    align-items: center;
+    min-height: 3rem;
+    border-radius: var(--radius-kontrol);
+    --tw-ring-color: var(--color-line-kontrol);
+}
+
+.fi-btn:not(.fi-btn-group .fi-btn) {
+    min-height: 3rem;
+    border-radius: 999px;
+    padding-inline: 1.25rem;
+    font-weight: 700;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined) {
+    background: var(--color-action);
+    color: var(--color-malam);
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):hover {
+    background: var(--color-action-hover);
+}
+
+.fi-btn.fi-color-success:not(.fi-outlined) {
+    background: var(--color-state-paid);
+    color: var(--color-surface);
+}
+
+.fi-btn.fi-color-danger:not(.fi-outlined) {
+    background: var(--color-state-late);
+    color: var(--color-surface);
+}
+
+.fi-tabs {
+    border-radius: 999px;
+}
+
+.fi-tabs-item {
+    min-height: 2.75rem;
+    border-radius: 999px;
+}
+
+.fi-tabs-item.fi-active {
+    background: var(--color-nila);
+}
+
+.fi-tabs-item.fi-active :is(.fi-tabs-item-label, .fi-icon),
+.fi-tabs-item.fi-active {
+    color: var(--color-surface);
+}
+
+.fi-ta-table > thead > tr,
+.fi-ta-table > thead > tr > * {
+    background: var(--color-surface-alt);
+}
+
+.fi-ta-placeholder,
+.fi-in-placeholder {
+    color: var(--color-ink-muted);
+}
+
+@media (max-width: 40rem) {
+    .fi-topbar .fi-global-search-ctn {
+        display: none;
+    }
+
+    .fi-header-heading {
+        font-size: 1.875rem;
+    }
+}
+
+.fi-user-menu .fi-avatar {
+    outline: 2px solid var(--color-panel-aktif);
+    outline-offset: 2px;
+}
+
+.fi-dropdown-panel {
+    border-radius: 20px;
+}
+
+.fi-dropdown-list-item {
+    min-height: 2.75rem;
+}
+
+.fi-btn:is(.fi-color-success, .fi-color-danger, .fi-color-primary):not(.fi-outlined) .fi-icon {
+    color: currentColor;
+}

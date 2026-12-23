@@ -365,18 +365,17 @@ class AksiTingkatSabukTest extends TestCase
             ->get(AnggotaResource::getUrl('index'))
             ->getContent();
 
-        // Aksinya tombol ikon, jadi namanya ada di aria-label — bukan
-        // sebagai teks di antara tag.
-        $hitung = fn (string $label): int => substr_count($html, 'aria-label="'.$label.'"');
+        // Pilihannya tulisan di antara tag, di dalam tombol "Ubah".
+        $hitung = fn (string $label): int => preg_match_all('/>\s*'.preg_quote($label, '/').'\s*</', $html);
 
         // Satu baris pending -> tepat satu "Setujui".
         $this->assertSame(1, $hitung('Setujui'), 'jumlah tombol Setujui');
 
         // Satu baris warga -> tepat satu "No. warga".
-        $this->assertSame(1, $hitung('No. warga'), 'jumlah tombol No. warga');
+        $this->assertSame(1, $hitung('Nomor warga'), 'jumlah pilihan Nomor warga');
 
         // Dua baris, satu di antaranya pending -> tepat satu "Status".
-        $this->assertSame(1, $hitung('Status'), 'jumlah tombol Status');
+        $this->assertSame(1, $hitung('Status keanggotaan'), 'jumlah pilihan Status');
     }
 
     /** Aksi B-2 tidak boleh terender sama sekali untuk Admin. */
@@ -389,9 +388,8 @@ class AksiTingkatSabukTest extends TestCase
             ->get(AnggotaResource::getUrl('index'))
             ->getContent();
 
-        $this->assertStringNotContainsString('aria-label="Tingkat"', $html);
-        $this->assertStringNotContainsString('aria-label="No. warga"', $html);
+        $this->assertDoesNotMatchRegularExpression('/>\s*(Tingkat dan sabuk|Nomor warga)\s*</', $html);
         // A-7 justru harus ada untuk Admin.
-        $this->assertStringContainsString('aria-label="Reset sandi"', $html);
+        $this->assertMatchesRegularExpression('/>\s*Reset sandi\s*</', $html);
     }
 }

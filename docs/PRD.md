@@ -315,6 +315,11 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **B-5** ditambah: status akun Admin tidak bisa diubah sebelum hak Admin-nya dicabut. Pendaftar bisa disetujui beberapa sekaligus
 - Semua jawaban membawa Content-Security-Policy (`HeaderKeamanan`). Skrip di dalam halaman hanya jalan di `/admin`
 
+### Panel pengurus
+
+- **BR-38** Pengurus yang masuk langsung ke `/admin`. Dasbornya berisi yang perlu diurus dan menu untuk mengubah data sesuai haknya. Halaman umum hanya lewat tombol "Lihat web"
+- Panel memakai warna dan bingkai yang sama dengan halaman anggota (`resources/css/panel.css`), tanpa mode gelap
+
 ### Jadwal latihan
 
 - **BR-37** Jadwal dan tempat latihan tiap ranting diisi di panel, tampil di beranda dan Struktur kalau sudah diisi

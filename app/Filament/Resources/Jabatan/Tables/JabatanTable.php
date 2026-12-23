@@ -71,15 +71,11 @@ class JabatanTable
             // Tombol ikon: dengan 7 kolom, aksi berlabel teks terdorong keluar
             // tepi wadah tabel di 1440px.
             ->recordActions([
-                EditAction::make()
-                    ->iconButton()
-                    ->tooltip('Ubah'),
+                EditAction::make()->label('Ubah'),
 
                 // Aturan hapus induk: bawahannya naik jadi akar lewat foreign key
                 // nullOnDelete, tidak ikut terhapus. Tidak perlu pagar tambahan.
-                DeleteAction::make()
-                    ->iconButton()
-                    ->tooltip('Hapus'),
+                DeleteAction::make()->label('Hapus'),
             ])
             ->emptyStateHeading('Belum ada jabatan');
     }

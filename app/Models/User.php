@@ -229,6 +229,12 @@ class User extends Authenticatable implements FilamentUser, HasName
         );
     }
 
+    /** Halaman pertama sesudah masuk. Pengurus langsung ke tempat kerjanya. */
+    public function halamanAwal(): string
+    {
+        return $this->punyaHakAkses() ? url('/admin') : route('dasbor');
+    }
+
     /** BR-36: siapa yang boleh melihat ringkasan kas tanpa nama. */
     public function bolehLihatLaporan(): bool
     {

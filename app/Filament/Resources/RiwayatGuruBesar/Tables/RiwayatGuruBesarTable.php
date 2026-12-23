@@ -51,13 +51,9 @@ class RiwayatGuruBesarTable
                     ->sortable(),
             ])
             ->recordActions([
-                EditAction::make()
-                    ->iconButton()
-                    ->tooltip('Ubah'),
+                EditAction::make()->label('Ubah'),
 
-                DeleteAction::make()
-                    ->iconButton()
-                    ->tooltip('Hapus'),
+                DeleteAction::make()->label('Hapus'),
             ])
             ->emptyStateHeading('Belum ada riwayat Guru Besar');
     }

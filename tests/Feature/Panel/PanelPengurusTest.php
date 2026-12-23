@@ -10,7 +10,6 @@ use App\Filament\Resources\Materi\Pages\ListMateri;
 use App\Filament\Resources\RiwayatPerubahan\Pages\ListRiwayatPerubahan;
 use App\Filament\Resources\Tagihan\Pages\ListTagihan;
 use App\Filament\Resources\Verifikasi\Pages\ListVerifikasi;
-use App\Filament\Widgets\RingkasanTugas;
 use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -422,16 +421,50 @@ class PanelPengurusTest extends TestCase
 
     // --- Dasbor -----------------------------------------------------------------------------------
 
-    public function test_dasbor_berbeda_menurut_hak_akses(): void
+    public function test_dasbor_berisi_yang_bisa_dikerjakan_menurut_hak(): void
     {
-        $this->actingAs($this->pengurus('is_sekben'));
-        Livewire::test(RingkasanTugas::class)->assertSee('Bukti perlu diperiksa')->assertSee('Saldo kas')->assertDontSee('Pemegang hak akses');
+        Member::factory()->create(['status' => 'pending']);
 
-        $this->actingAs($this->pengurus('is_guru_besar'));
-        Livewire::test(RingkasanTugas::class)->assertSee('Pendaftar menunggu')->assertSee('Saldo kas')->assertDontSee('Bukti perlu diperiksa');
+        $this->actingAs($this->pengurus('is_sekben'))->get('/admin')->assertOk()
+            ->assertSee('pendaftar menunggu persetujuan')->assertSee('Dana kas sekarang')->assertSee('Catat uang masuk dan keluar')
+            ->assertDontSee('Perubahan terakhir')->assertDontSee('Tulis artikel');
 
-        $this->actingAs($this->pengurus('is_admin'));
-        Livewire::test(RingkasanTugas::class)->assertSee('Pemegang hak akses')->assertDontSee('Saldo kas')->assertDontSee('Pendaftar menunggu');
+        // Guru Besar membaca kas, tetapi tidak ditawari mengubahnya.
+        $this->actingAs($this->pengurus('is_guru_besar'))->get('/admin')->assertOk()
+            ->assertSee('Dana kas sekarang')->assertSee('Ganti jabatan dan orangnya')->assertDontSee('Catat uang masuk dan keluar');
+
+        $this->actingAs($this->pengurus('is_admin'))->get('/admin')->assertOk()
+            ->assertSee('Perubahan terakhir')->assertSee('atur hak akses')->assertSee('Nomor WhatsApp pengurus belum diisi')
+            ->assertDontSee('Dana kas sekarang')->assertDontSee('pendaftar menunggu');
+
+        $this->actingAs($this->pengurus('is_editor'))->get('/admin')->assertOk()
+            ->assertSee('Tulis artikel')->assertDontSee('Data anggota')->assertDontSee('Dana kas sekarang');
+    }
+
+    #[DataProvider('peranPengurus')]
+    public function test_semua_tautan_dasbor_bisa_dibuka(string $bendera): void
+    {
+        $html = $this->actingAs($this->pengurus($bendera))->get('/admin')->assertSee('Lihat web')->getContent();
+        preg_match_all('#href="(https?://[^"]+/admin/[^"]+)"#', $html, $cocok);
+        $this->assertNotEmpty($cocok[1]);
+
+        foreach (array_unique($cocok[1]) as $alamat) {
+            $this->assertSame(200, $this->get(html_entity_decode($alamat))->status(), $alamat);
+        }
+    }
+
+    /** @return array<int, array{string}> */
+    public static function peranPengurus(): array
+    {
+        return [['is_sekben'], ['is_guru_besar'], ['is_admin'], ['is_editor']];
+    }
+
+    public function test_pengurus_masuk_langsung_ke_panel(): void
+    {
+        $user = $this->pengurus('is_sekben');
+        $user->forceFill(['password' => 'perahu-hijau'])->save();
+
+        $this->post('/masuk', ['username' => $user->username, 'password' => 'perahu-hijau'])->assertRedirect(url('/admin'));
     }
 
     /** Nota memuat nama toko dan rekening, jadi hanya yang boleh membaca buku kas. */

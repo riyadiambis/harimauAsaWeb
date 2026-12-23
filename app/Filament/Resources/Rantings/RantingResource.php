@@ -24,9 +24,9 @@ class RantingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Cabang & ranting';
+    protected static string|UnitEnum|null $navigationGroup = 'Struktur';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     // Tanpa ini Filament menjamakkan nama kelasnya dengan aturan
     // Inggris dan URL-nya jadi /admin/rantings di aplikasi berbahasa Indonesia.

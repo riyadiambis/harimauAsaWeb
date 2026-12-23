@@ -109,7 +109,7 @@ class AksiHakAksesTest extends TestCase
             ->get(AnggotaResource::getUrl('index'))
             ->getContent();
 
-        $this->assertStringNotContainsString('aria-label="Hak akses"', $html);
+        $this->assertSame(0, preg_match_all('/>\s*Hak akses\s*</', $html));
     }
 
     public function test_halaman_admin_memuat_tombol_hak_akses_di_tiap_baris(): void
@@ -123,7 +123,7 @@ class AksiHakAksesTest extends TestCase
 
         $jumlahBaris = Member::count();
 
-        $this->assertSame($jumlahBaris, substr_count($html, 'aria-label="Hak akses"'));
+        $this->assertSame($jumlahBaris, preg_match_all('/>\s*Hak akses\s*</', $html));
     }
 
     // --- Empat kolom yang boleh diubah ---------------------------------------

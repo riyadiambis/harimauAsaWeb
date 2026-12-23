@@ -73,8 +73,6 @@ class PeriodTable
                     })
                     ->sortable(),
             ])
-            // Tombol ikon bertooltip, sama seperti tabel anggota dan jabatan:
-            // empat aksi berlabel teks tidak muat bersama enam kolom di 1440px.
             ->recordActions([
                 // --- C-11: nominal dasar hanya selama draft -------------------
                 //
@@ -85,8 +83,6 @@ class PeriodTable
                 EditAction::make()
                     ->label('Nominal dasar')
                     ->icon(Heroicon::OutlinedBanknotes)
-                    ->iconButton()
-                    ->tooltip('Ubah nominal dasar')
                     ->visible(fn (Period $record): bool => ! $record->nominalDasarTerkunci())
                     ->modalHeading('Ubah nominal dasar')
                     ->modalDescription('Hanya bisa selama periode masih draft. Sesudah tagihannya terbit, nominal ini terkunci (C-11).')
@@ -110,8 +106,6 @@ class PeriodTable
                 Action::make('terbitkan')
                     ->label('Terbitkan')
                     ->icon(Heroicon::OutlinedPaperAirplane)
-                    ->iconButton()
-                    ->tooltip('Terbitkan tagihan untuk periode ini')
                     ->color('success')
                     // C-11: periode yang sudah ditutup tidak menerima tagihan baru.
                     ->visible(fn (Period $record): bool => $record->status !== 'ditutup')
@@ -138,8 +132,6 @@ class PeriodTable
                 Action::make('tutup')
                     ->label('Tutup')
                     ->icon(Heroicon::OutlinedLockClosed)
-                    ->iconButton()
-                    ->tooltip('Tutup periode')
                     ->color('danger')
                     ->visible(fn (Period $record): bool => $record->status !== 'ditutup')
                     ->requiresConfirmation()
@@ -157,9 +149,7 @@ class PeriodTable
                     }),
 
                 // --- Aturan hapus induk: periode bertagihan ditolak ------------
-                DeleteAction::make()
-                    ->iconButton()
-                    ->tooltip('Hapus')
+                DeleteAction::make()->label('Hapus')
                     ->before(function (Period $record, DeleteAction $action): void {
                         // Kalimatnya datang dari pagar di model, bukan diketik
                         // ulang di sini — supaya panel dan Tinker tidak pernah

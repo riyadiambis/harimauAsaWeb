@@ -94,7 +94,7 @@ class AksiRantingTest extends TestCase
             ->get(AnggotaResource::getUrl('index'))
             ->getContent();
 
-        $this->assertSame(Member::count(), substr_count($html, 'aria-label="Ranting"'));
+        $this->assertSame(Member::count(), preg_match_all('/fi-dropdown-list-item-label">\s*Ranting\s*</', $html));
     }
 
     public function test_tombolnya_tidak_terender_sama_sekali_untuk_admin(): void
@@ -106,7 +106,7 @@ class AksiRantingTest extends TestCase
             ->get(AnggotaResource::getUrl('index'))
             ->getContent();
 
-        $this->assertStringNotContainsString('aria-label="Ranting"', $html);
+        $this->assertStringNotContainsString('ubahRanting', $html);
     }
 
     // --- Mengisi dan memindahkan ---------------------------------------------

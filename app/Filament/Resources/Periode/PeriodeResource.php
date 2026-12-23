@@ -24,9 +24,11 @@ class PeriodeResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Struktur';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'periode';
+
+    protected static ?string $navigationLabel = 'Masa jabatan';
 
     protected static ?string $modelLabel = 'periode kepengurusan';
 

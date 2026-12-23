@@ -11,11 +11,11 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -44,19 +44,23 @@ class AdminPanelProvider extends PanelProvider
             // redirectGuestsTo() di bootstrap/app.php.
             ->colors([
                 'primary' => Color::hex('#f2913d'),
+                // Abu-abunya kebiruan, sama dengan warna tulisan di halaman anggota.
+                'gray' => [
+                    50 => '#f4f7fd', 100 => '#edf1fb', 200 => '#dbe4f8', 300 => '#c5d1ee', 400 => '#5f6f9c', 500 => '#46547c',
+                    600 => '#3a476c', 700 => '#2f3b60', 800 => '#1a2d66', 900 => '#12214f', 950 => '#14214a',
+                ],
             ])
+            ->darkMode(false)
+            ->viteTheme('resources/css/panel.css')
             ->brandName('Harimau Asa')
+            ->brandLogo(fn () => view('filament.logo'))
             ->sidebarWidth('17rem')
             ->maxContentWidth(Width::Full)
             ->favicon(asset('gambar/logo.png'))
             ->defaultAvatarProvider(AvatarInisial::class)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->navigationGroups(['Konten', 'Kas', 'Latihan', 'Struktur', 'Cabang & ranting', 'Sistem'])
-            ->pages([
-                Dashboard::class,
-            ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->navigationGroups(['Kas', 'Struktur', 'Latihan', 'Konten', 'Sistem'])
             // AccountWidget SENGAJA TIDAK dipasang. Widget bawaan itu merender
             // tombol keluarnya sendiri langsung ke filament()->getLogoutUrl()
             // di dalam view-nya, jadi ia tidak ikut override userMenuItems di
@@ -72,22 +76,13 @@ class AdminPanelProvider extends PanelProvider
             //
             // Closure-nya menerima Action bawaan dan hanya menukar URL-nya,
             // jadi label, ikon, dan ->postToUrl() Filament tetap terpakai.
-            // Kolom angka memakai ->fontFamily(FontFamily::Mono), yang membaca
-            // var(--mono-font-family). Sejak desain baru aplikasi ini tidak lagi
-            // memuat font mono, jadi variabelnya diarahkan ke font isi yang
-            // berkasnya memang ada. Tanpa ini angkanya jatuh ke font bawaan browser.
-            ->renderHook(
-                PanelsRenderHook::HEAD_END,
-                fn (): string => Blade::render('@fonts')
-                    .'<style>:root{'
-                    ."--mono-font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;"
-                    // Teks panel bawaannya 14px dan 12px, terlalu kecil untuk dibaca.
-                    .'--text-sm:1rem;--text-xs:.9375rem}'
-                    // Abu-abu bawaannya di bawah kontras 4,5 banding 1.
-                    .'.fi-ta-placeholder,.fi-in-placeholder{color:#52525c}.dark .fi-ta-placeholder,.dark .fi-in-placeholder{color:#b4b4be}'
-                    .'.fi-font-mono{font-variant-numeric:tabular-nums}</style>',
-            )
+            // Hurufnya dari situs ini sendiri. Warna dan bentuknya di resources/css/panel.css.
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => Blade::render('@fonts'))
+            // Satu-satunya jalan ke halaman umum. Isinya tidak dicampur ke dasbor.
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => view('filament.lihat-web')->render())
             ->userMenuItems([
+                Action::make('portal')->label('Halaman anggota saya')->icon(Heroicon::OutlinedHome)->url(fn (): string => route('dasbor')),
+                Action::make('akun')->label('Profil dan kata sandi')->icon(Heroicon::OutlinedKey)->url(fn (): string => route('profil-saya')),
                 'logout' => fn (Action $action): Action => $action->url(route('keluar')),
             ])
             ->middleware([

@@ -1,86 +1,8 @@
 @import 'tailwindcss';
+@import './tema.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-
-/*
- * Token dari docs/design-tokens.md. Nama utility sengaja memakai peran
- * ("text-isi", "rounded-kartu") dan bukan angka, supaya pelanggaran terhadap
- * tabel tipografi/tata letak langsung kelihatan saat membaca Blade.
- */
-@theme {
-    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-judul: 'Gabarito', 'Plus Jakarta Sans', ui-sans-serif, sans-serif;
-
-    /* Permukaan terang */
-    --color-canvas: #edf1fb;
-    --color-surface: #ffffff;
-    --color-surface-alt: #dbe4f8;
-    --color-line: #c5d1ee;
-    --color-line-kontrol: #7587b5;
-    --color-ink: #14214a;
-    --color-ink-muted: #2f3b60;
-    --color-brand: #1d3576;
-
-    /* Permukaan gelap */
-    --color-dalam: #0b1438;
-    --color-malam: #0d1840;
-    --color-nila: #12214f;
-    --color-panel: #1a2d66;
-    --color-panel-aktif: #34539f;
-    --color-awan: #eef2ff;
-
-    /* Cahaya */
-    --color-action: #f2913d;
-    --color-action-hover: #ffa65a;
-    --color-lampu: #ffc061;
-    --color-senja: #ffb877;
-    --color-persik: #ffd0a3;
-
-    --color-state-paid: #14563a;
-    --color-state-wait: #23408c;
-    --color-state-late: #8b1d16;
-    --color-state-late-latar: #ffdad4;
-    --color-state-paid-latar: #d3f0e0;
-    --color-state-wait-latar: #dbe5ff;
-    --color-state-due: #8a2f0b;
-    --color-state-due-latar: #ffdfc4;
-
-    --color-sabuk-hitam: #11131c;
-    --color-sabuk-kuning: #ffd23f;
-    --color-sabuk-oren: #f2822b;
-    --color-sabuk-merah1: #d63a2f;
-    --color-sabuk-merah2: #a81f22;
-    --color-sabuk-putih: #ffffff;
-
-    --text-sampul: clamp(48px, 6vw, 82px);
-    --text-sampul--line-height: 1.12;
-    --text-sampul--font-weight: 700;
-
-    --text-judul-halaman: 36px;
-    --text-judul-halaman--line-height: 1.16;
-    --text-judul-halaman--font-weight: 700;
-
-    --text-judul-bagian: clamp(30px, 3.8vw, 48px);
-    --text-judul-bagian--line-height: 1.16;
-    --text-judul-bagian--font-weight: 700;
-
-    --text-judul-kartu: 22px;
-    --text-judul-kartu--line-height: 1.25;
-    --text-judul-kartu--font-weight: 700;
-
-    --text-isi: 17px;
-    --text-isi--line-height: 1.6;
-
-    --text-label: 16px;
-    --text-label--line-height: 1.5;
-
-    --radius-lembar: 40px;
-    --radius-kartu: 28px;
-    --radius-kontrol: 16px;
-
-    --ease-pegas: cubic-bezier(0.3, 1.5, 0.5, 1);
-}
 
 @layer base {
     body {

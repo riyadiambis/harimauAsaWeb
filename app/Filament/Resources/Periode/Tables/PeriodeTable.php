@@ -48,13 +48,9 @@ class PeriodeTable
                     ->sortable(),
             ])
             ->recordActions([
-                EditAction::make()
-                    ->iconButton()
-                    ->tooltip('Ubah'),
+                EditAction::make()->label('Ubah'),
 
-                DeleteAction::make()
-                    ->iconButton()
-                    ->tooltip('Hapus')
+                DeleteAction::make()->label('Hapus')
                     ->before(function (PeriodeKepengurusan $record, DeleteAction $action): void {
                         $jumlah = $record->jabatan()->count();
 
