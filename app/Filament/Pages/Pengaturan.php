@@ -83,6 +83,10 @@ class Pengaturan extends Page
                             ->required(),
                         TextInput::make('tanggal_buka')->label(Setting::LABEL['tanggal_buka'])->integer()->minValue(1)->maxValue(28)->required(),
                         TextInput::make('tanggal_tutup')->label(Setting::LABEL['tanggal_tutup'])->integer()->minValue(1)->maxValue(28)->gte('tanggal_buka')->required(),
+                        Toggle::make('tagihan_otomatis')
+                            ->label('Terbitkan tagihan otomatis tiap bulan')
+                            ->helperText('Kalau mati, tagihan hanya terbit saat Sekben menekan tombolnya di Bulan iuran.')
+                            ->columnSpanFull(),
                     ]),
 
                 Section::make('Denda')

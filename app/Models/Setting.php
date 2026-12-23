@@ -43,6 +43,9 @@ class Setting extends Model
         'tanggal_buka' => 1,
         'tanggal_tutup' => 5,
         'tingkat_wajib_iuran' => ['warga'],
+        // Dimatikan selama aturan iurannya belum diputuskan. Tombol Terbitkan di
+        // panel tetap jalan, karena itu ditekan orang.
+        'tagihan_otomatis' => true,
         'denda_aktif' => false,
         'denda_nominal' => 1000,
         'denda_batas' => 3,
@@ -70,6 +73,7 @@ class Setting extends Model
         'tanggal_buka' => 'Tanggal mulai bayar',
         'tanggal_tutup' => 'Tanggal terakhir bebas denda',
         'tingkat_wajib_iuran' => 'Yang wajib iuran',
+        'tagihan_otomatis' => 'Tagihan bulanan terbit otomatis',
         'denda_aktif' => 'Denda menyala',
         'denda_nominal' => 'Denda per bulan telat',
         'denda_batas' => 'Paling banyak denda per tagihan',

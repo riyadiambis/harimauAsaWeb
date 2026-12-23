@@ -122,6 +122,10 @@ class Dasbor extends Dashboard
                 $tugas[] = ['jumlah' => null, 'judul' => 'Cadangan data sudah lebih dari sehari tidak jalan. Hubungi pengelola server', 'tombol' => 'Lihat', 'alamat' => RiwayatPerubahanResource::getUrl()];
             }
 
+            if (! Setting::nilai('tagihan_otomatis')) {
+                $tugas[] = ['jumlah' => null, 'judul' => 'Tagihan kas otomatis sedang dimatikan', 'tombol' => 'Atur', 'alamat' => Pengaturan::getUrl()];
+            }
+
             if (! Setting::kantongSiap()) {
                 $tugas[] = ['jumlah' => null, 'judul' => 'Tujuan transfer kas belum diisi', 'tombol' => 'Isi', 'alamat' => Pengaturan::getUrl()];
             }
