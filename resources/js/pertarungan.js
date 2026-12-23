@@ -10,6 +10,8 @@
  * perangkat meminta gerak dikurangi, pesilat diam dulu dan ada tombol untuk
  * memutarnya.
  */
+import { Alam } from './alam.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 const [LEBAR, TINGGI, TANAH] = [1600, 1000, 892];
 const [PAHA, BETIS, BADAN, LENGAN, HASTA] = [42, 43, 47, 30, 33];
@@ -373,6 +375,7 @@ export class Pertarungan {
         this.svg = buat('svg', { viewBox: `0 0 ${LEBAR} ${TINGGI}` });
         this.svg.style.cssText = 'position:absolute;display:block';
         this.kotak.append(this.svg);
+        this.alam = new Alam(buat, this.svg);
         this.dunia = buat('g', {}, this.svg);
         this.bayang = [0, 1].map(() => buat('ellipse', { cy: TANAH + 9, ry: 7, fill: '#050a20', opacity: 0.55 }, this.dunia));
         this.garisJejak = buat('path', { fill: 'none', stroke: WARNA.lampu, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0 }, this.dunia);
@@ -380,7 +383,7 @@ export class Pertarungan {
         this.efek = buat('g', { fill: 'none', 'stroke-linecap': 'round' }, this.dunia);
         this.kilas = buat('rect', { width: LEBAR, height: TINGGI, fill: '#ffe9c4', opacity: 0 }, this.svg);
         this.langit = buat('g', { fill: 'none', 'stroke-linecap': 'round' });
-        this.svg.prepend(this.langit);
+        this.svg.insertBefore(this.langit, this.dunia);
         this.kunang = Array.from({ length: 9 }, (_, i) => ({ el: buat('circle', { r: 2.6, fill: WARNA.lampu, opacity: 0 }, this.svg), x: 560 + i * 58, y: 700 + ((i * 47) % 150), f: i * 1.7 }));
 
         this.lukis(0, 0, ALUR[0], ALUR[0]);
@@ -567,6 +570,7 @@ export class Pertarungan {
             bunyi && bunyi.dentum();
         }
         if (k.cipratan) {
+            this.alam.riakkan(this.fokus[0], 838, 1.5);
             for (let i = 0; i < 22; i++) {
                 const sisi = i % 2 ? 1 : -1;
                 this.percikan.push({ jenis: 'air', x: this.fokus[0] + sisi * (20 + i * 7), y: TANAH - 34, dx: sisi * (0.05 + (i % 5) * 0.035), dy: -0.42 - (i % 7) * 0.055, umur: 0, lama: 900 + (i % 4) * 120, el: buat('circle', { r: 2.5 + (i % 3) * 1.4, fill: i % 3 ? '#eef2ff' : WARNA.lampu }, this.efek) });
@@ -635,6 +639,7 @@ export class Pertarungan {
             this.kejadian(kini[6]);
         }
         this.lukis(kini[1](this.t / kini[0]), nyata, ALUR[this.i], kini);
+        this.alam.lukis(this.lambat > 0 ? nyata * 0.3 : nyata);
         this.lukisEfek(dt);
         this.lukisHantu(dt);
         this.lukisKamera(nyata);
