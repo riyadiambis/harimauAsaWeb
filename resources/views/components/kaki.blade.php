@@ -10,7 +10,7 @@
             @endif
         </div>
         <nav aria-label="Semua halaman" class="grid grid-cols-2 gap-x-8 font-semibold md:grid-cols-3">
-            @foreach (['profil' => 'Profil', 'struktur' => 'Struktur', 'kabar' => 'Kabar', 'galeri' => 'Galeri', ...(auth()->check() ? ['dasbor' => 'Beranda saya'] : ['daftar' => 'Daftar', 'masuk' => 'Masuk'])] as $rute => $label)
+            @foreach (['profil' => 'Profil', 'struktur' => 'Struktur', 'kabar' => 'Kabar', 'galeri' => 'Galeri', ...(auth()->check() ? ['dasbor' => 'Beranda saya'] : ['daftar' => 'Daftar', 'masuk' => 'Masuk']), 'privasi' => 'Privasi'] as $rute => $label)
                 <a href="{{ route($rute) }}" class="flex min-h-12 items-center hover:text-lampu">{{ $label }}</a>
             @endforeach
         </nav>

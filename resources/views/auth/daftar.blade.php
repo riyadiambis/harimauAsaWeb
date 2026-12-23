@@ -127,6 +127,8 @@
             <p class="text-label text-ink-muted">Setelah disetujui, nama dan sabukmu tampil di halaman Struktur yang bisa dibuka semua orang.</p>
         @endif
 
+        <p class="text-label text-ink-muted">Datamu dipakai untuk urusan perguruan saja. <x-tautan :href="route('privasi')">Baca kebijakan privasi</x-tautan>.</p>
+
         <div aria-hidden="true" class="absolute -left-[9999px]">
             <label for="situs">Jangan diisi</label>
             <input id="situs" name="situs" tabindex="-1" autocomplete="off">

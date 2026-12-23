@@ -12,7 +12,7 @@ class PetaSitusController extends Controller
 {
     public function __invoke(): Response
     {
-        $alamat = collect(['beranda', 'profil', 'struktur', 'kabar', 'galeri', 'daftar'])
+        $alamat = collect(['beranda', 'profil', 'struktur', 'kabar', 'galeri', 'daftar', 'privasi'])
             ->map(fn (string $nama): array => [route($nama), null])
             ->concat(Post::tampil(false)->get()->map(fn (Post $p): array => [$p->alamat(), $p->updated_at]));
 

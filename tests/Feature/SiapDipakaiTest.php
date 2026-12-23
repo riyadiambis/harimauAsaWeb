@@ -99,6 +99,12 @@ class SiapDipakaiTest extends TestCase
         $this->actingAs($warga)->get($alamat)->assertNotFound();
     }
 
+    public function test_kebijakan_privasi_terbuka_untuk_umum(): void
+    {
+        $this->get('/privasi')->assertOk()->assertSee('Kalau kamu masuk dengan Google');
+        $this->get('/')->assertSee(route('privasi'));
+    }
+
     public function test_peta_situs_hanya_berisi_halaman_umum(): void
     {
         $dasar = ['tipe' => 'artikel', 'konten' => '<p>x</p>', 'status' => 'terbit', 'published_at' => now()->subDay()];

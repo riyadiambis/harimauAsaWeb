@@ -53,6 +53,7 @@ Route::get('/galeri', [KabarController::class, 'galeri'])->name('galeri');
 
 // Fitur 09. Isi /profil dari AD/ART, isi /struktur dari panel.
 Route::get('/profil', [StrukturController::class, 'profil'])->name('profil');
+Route::view('/privasi', 'publik.privasi')->name('privasi');
 Route::get('/peta-situs.xml', PetaSitusController::class)->name('peta-situs');
 Route::get('/struktur', [StrukturController::class, 'struktur'])->name('struktur');
 
