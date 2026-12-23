@@ -53,7 +53,7 @@ class MasukController extends Controller
 
         // Kalau harus_ganti_sandi true, middleware PastikanSandiSudahDiganti yang
         // membelokkan ke /ganti-sandi pada request berikutnya (A-8).
-        return redirect()->intended('/');
+        return redirect()->intended(route('dasbor'));
     }
 
     public function destroy(Request $request): RedirectResponse

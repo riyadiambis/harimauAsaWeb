@@ -225,6 +225,12 @@ class User extends Authenticatable implements FilamentUser, HasName
         );
     }
 
+    /** BR-30: apakah tingkatnya termasuk yang wajib iuran bulanan. */
+    public function wajibIuran(): bool
+    {
+        return in_array($this->member?->tingkat_keanggotaan, Setting::nilai('tingkat_wajib_iuran'), true);
+    }
+
     /**
      * Data keanggotaan: tingkat, sabuk, ranting, dan status (pending/aktif).
      *

@@ -25,7 +25,7 @@ class BayarController extends Controller
     {
         Gate::authorize('bayar', $invoice);
 
-        $invoice->load(['period', 'items']);
+        $invoice->load(['period', 'kumpulan', 'items']);
         $terakhir = $invoice->payments()->latest('id')->first();
 
         $keadaan = match (true) {
@@ -33,7 +33,7 @@ class BayarController extends Controller
             $invoice->status === 'lunas' => 'lunas',
             $invoice->status === 'menunggu_verifikasi' => 'terkirim',
             $invoice->kodeAktif() => 'transfer',
-            $terakhir?->status === 'ditolak' => 'ditolak',
+            in_array($terakhir?->status, ['ditolak', 'dibatalkan'], true) => 'ditolak',
             default => 'mulai',
         };
 
@@ -41,9 +41,12 @@ class BayarController extends Controller
             'tagihan' => $invoice,
             'bayar' => $terakhir,
             'keadaan' => $keadaan,
+            'kembali' => $invoice->kumpulan_id !== null
+                ? route('kumpulan')
+                : route('kas', ['tagihan' => $invoice->id, 'tahun' => $invoice->period?->tahun]),
             'kantongSiap' => Setting::kantongSiap(),
             'tautanPengurus' => Setting::tautanPengurus(
-                'Halo, saya '.auth()->user()->nama.' mau bertanya soal pembayaran kas '.$invoice->labelUntuk().'.'
+                'Halo, saya '.auth()->user()->nama.' mau bertanya soal pembayaran '.$invoice->labelUntuk().'.'
             ),
         ]);
     }

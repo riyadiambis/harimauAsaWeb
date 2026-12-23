@@ -30,9 +30,16 @@ class JabatanForm
             Select::make('user_id')
                 ->label('Pemegang jabatan')
                 ->relationship('user', 'nama')
-                ->required()
+                ->placeholder('Belum punya akun')
                 ->searchable()
-                ->preload(),
+                ->preload()
+                ->live(),
+
+            TextInput::make('nama_pemegang')
+                ->label('Nama pemegang')
+                ->helperText('Untuk pengurus yang belum punya akun. Kosongkan kalau jabatannya belum ada orangnya.')
+                ->visible(fn (callable $get): bool => blank($get('user_id')))
+                ->maxLength(150),
 
             // B-3: teks bebas. Tidak ada enum, daftar pilihan, maupun validasi
             // terhadap daftar apa pun — hanya panjang maksimum kolomnya.

@@ -76,7 +76,7 @@ class Pembayaran
                 // Bukti ulang sesudah ditolak: uangnya sudah telanjur ditransfer
                 // dengan kode yang lama, jadi acuannya nominal yang lama juga.
                 'nominal_diharapkan' => $tagihan->nominal_bayar
-                    ?? $tagihan->payments()->where('status', 'ditolak')->latest('id')->value('nominal_diharapkan')
+                    ?? $tagihan->payments()->whereIn('status', ['ditolak', 'dibatalkan'])->latest('id')->value('nominal_diharapkan')
                     ?? $tagihan->nominal_tagihan,
                 'bukti_path' => $buktiPath,
                 'bukti_hash' => $buktiHash,
@@ -171,6 +171,39 @@ class Pembayaran
 
             $tagihan->update(['status' => 'pending']);
             $tagihan->lepasKode();
+        });
+
+        $payment->refresh();
+    }
+
+    /**
+     * Persetujuan yang keliru, misalnya uangnya ternyata tidak masuk. Tagihannya
+     * kembali belum dibayar dan uangnya keluar dari hitungan saldo. Barisnya
+     * tetap ada (BR-8), dengan alasan yang dibaca anggota juga.
+     */
+    public function batalkan(Payment $payment, string $alasan, User $pembatal): void
+    {
+        $alasan = trim($alasan);
+
+        if ($alasan === '') {
+            throw KasException::alasanKosong();
+        }
+
+        $this->kunci($payment->invoice, function (Invoice $tagihan) use ($payment, $alasan, $pembatal): void {
+            $bayar = Payment::query()->lockForUpdate()->findOrFail($payment->getKey());
+
+            if ($bayar->status !== 'disetujui') {
+                throw KasException::belumDisetujui();
+            }
+
+            $bayar->fill([
+                'status' => 'dibatalkan',
+                'catatan' => $alasan,
+                'diperiksa_oleh' => $pembatal->getKey(),
+                'diperiksa_at' => now(),
+            ])->denganAlasan($alasan)->save();
+
+            $tagihan->update(['status' => 'pending', 'paid_at' => null]);
         });
 
         $payment->refresh();

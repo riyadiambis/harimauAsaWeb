@@ -96,6 +96,10 @@
             />
         </div>
 
+        @if (App\Models\Setting::nilai('daftar_anggota_publik'))
+            <p class="text-label text-ink-muted">Setelah disetujui, nama dan sabukmu tampil di halaman Struktur yang bisa dibuka semua orang.</p>
+        @endif
+
         <x-tombol>Daftar</x-tombol>
     </form>
 

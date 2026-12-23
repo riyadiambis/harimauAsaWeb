@@ -51,6 +51,9 @@ class Setting extends Model
         'nama_kantong' => null,
         'nomor_kantong' => null,
         'qris_path' => null,
+        // Diputuskan Riyadi 23 Desember 2026. Isinya nama dan sabuk saja (BR-22),
+        // dan Admin bisa mematikannya kapan saja.
+        'daftar_anggota_publik' => true,
     ];
 
     /**
@@ -71,6 +74,7 @@ class Setting extends Model
         'nama_kantong' => 'Nama pemilik kantong',
         'nomor_kantong' => 'Nomor kantong',
         'qris_path' => 'Gambar QRIS',
+        'daftar_anggota_publik' => 'Nama anggota tampil untuk umum',
     ];
 
     /** Sudahkah Warga punya tujuan transfer? Tanpa ini kode bayar tidak berguna. */

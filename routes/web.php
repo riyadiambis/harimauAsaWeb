@@ -7,8 +7,15 @@ use App\Http\Controllers\Auth\MasukController;
 use App\Http\Controllers\BayarController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BuktiBayarController;
+use App\Http\Controllers\DasborController;
 use App\Http\Controllers\KabarController;
 use App\Http\Controllers\KasController;
+use App\Http\Controllers\KumpulanController;
+use App\Http\Controllers\MateriController;
+use App\Http\Controllers\ProfilSayaController;
+use App\Http\Controllers\StrukturController;
+use App\Http\Controllers\UnduhLaporanController;
+use App\Models\Materi;
 use Illuminate\Support\Facades\Route;
 
 // Beranda PUBLIK. Tidak ada middleware auth di sini, dan jangan ditambahkan.
@@ -33,6 +40,10 @@ Route::redirect('/pengumuman', '/artikel#pengumuman');
 Route::get('/pengumuman/{slug}', [KabarController::class, 'pengumuman'])->name('pengumuman');
 Route::get('/galeri', [KabarController::class, 'galeri'])->name('galeri');
 
+// Fitur 09. Isi /profil dari AD/ART, isi /struktur dari panel.
+Route::get('/profil', [StrukturController::class, 'profil'])->name('profil');
+Route::get('/struktur', [StrukturController::class, 'struktur'])->name('struktur');
+
 Route::middleware('guest')->group(function () {
     Route::get('/daftar', [DaftarController::class, 'create'])->name('daftar');
     Route::post('/daftar', [DaftarController::class, 'store'])->middleware('throttle:daftar');
@@ -55,6 +66,21 @@ Route::middleware(['auth', 'sandi.diganti'])->group(function () {
     Route::put('/ganti-sandi', [GantiSandiController::class, 'update'])->name('ganti-sandi.update');
 
     Route::post('/keluar', [MasukController::class, 'destroy'])->name('keluar');
+
+    Route::get('/dashboard', DasborController::class)->name('dasbor');
+    Route::view('/menjadi-warga', 'portal.menjadi-warga')->name('menjadi-warga');
+    Route::get('/kumpulan', KumpulanController::class)->name('kumpulan');
+
+    Route::get('/profil-saya', [ProfilSayaController::class, 'edit'])->name('profil-saya');
+    Route::put('/profil-saya', [ProfilSayaController::class, 'update'])->name('profil-saya.simpan');
+
+    // BR-20: Warga dan pengelolanya. Anggota mendapat 403.
+    Route::middleware('can:tonton,'.Materi::class)->group(function () {
+        Route::get('/materi', [MateriController::class, 'index'])->name('materi');
+        Route::get('/materi/{slug}', [MateriController::class, 'show'])->name('materi.baca');
+    });
+
+    Route::get('/laporan-kas/unduh', UnduhLaporanController::class)->name('laporan.unduh');
 
     // Kas milik sendiri. Siapa boleh membuka tagihan mana: InvoicePolicy::bayar().
     Route::get('/kas', [KasController::class, 'index'])->name('kas');

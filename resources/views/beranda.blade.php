@@ -7,20 +7,7 @@
     ditambahkan (PRD bagian 1 dan 3 nomor 4).
 --}}
 @php
-    // ART Pasal 2.
-    $sabuk = [
-        ['nama' => 'Hitam atau polos', 'warna' => 'bg-sabuk-hitam', 'arti' => 'Murid baru. Seperti harimau yang baru tumbuh kuku.', 'alt' => 'Anak harimau, kuku mulai tumbuh'],
-        ['nama' => 'Kuning', 'warna' => 'bg-sabuk-kuning', 'arti' => 'Mulai berkembang. Harimau mulai tumbuh ekor.', 'alt' => 'Anak harimau dengan ekor panjang'],
-        ['nama' => 'Oren', 'warna' => 'bg-sabuk-oren', 'arti' => 'Kemampuan mulai terbentuk. Harimau mulai punya loreng.', 'alt' => 'Harimau remaja dengan loreng pertama'],
-        ['nama' => 'Merah, warga tingkat 1', 'warna' => 'bg-sabuk-merah1', 'arti' => 'Harimau muda yang mulai punya kekuatan dan tanggung jawab.', 'alt' => 'Harimau muda dengan loreng lengkap'],
-        ['nama' => 'Merah, warga tingkat 2', 'warna' => 'bg-sabuk-merah2', 'arti' => 'Harimau dewasa yang matang dalam kemampuan.', 'alt' => 'Harimau dewasa'],
-        ['nama' => 'Putih, warga tingkat 3', 'warna' => 'bg-sabuk-putih', 'arti' => 'Harimau putih. Ilmunya matang, bijaksana, dan mampu mengendalikan diri.', 'alt' => 'Harimau putih'],
-    ];
-
-    foreach ($sabuk as $i => $s) {
-        $sabuk[$i]['gambar'] = asset('gambar/harimau'.($i + 1).'.webp');
-    }
-
+    $sabuk = App\Support\Sabuk::semua();
     $awal = 3;
 
     // ART Pasal 3, 5, dan 14; AD Pasal 14.
@@ -46,9 +33,9 @@
             <x-logo class="mr-auto" />
 
             <nav aria-label="Bagian halaman" class="hidden h-12 items-center gap-7 rounded-full bg-malam/75 px-7 md:flex">
-                <a href="#asal-usul" class="py-3 hover:text-lampu">Asal-usul</a>
+                <a href="{{ route('profil') }}" class="py-3 hover:text-lampu">Profil</a>
+                <a href="{{ route('struktur') }}" class="py-3 hover:text-lampu">Struktur</a>
                 <a href="#tingkat" class="py-3 hover:text-lampu">Tingkat sabuk</a>
-                <a href="#latihan" class="py-3 hover:text-lampu">Latihan</a>
                 <a href="{{ route('kabar') }}" class="py-3 hover:text-lampu">Kabar</a>
                 @if ($galeri->isNotEmpty())
                     <a href="{{ route('galeri') }}" class="py-3 hover:text-lampu">Galeri</a>
@@ -59,7 +46,7 @@
                 <x-tombol :href="route('masuk')" jenis="terang" class="min-h-12 px-6">Masuk</x-tombol>
             @else
                 <div class="flex flex-wrap items-center gap-2">
-                    <x-tombol :href="route('kas')" class="min-h-12 px-5">Kas saya</x-tombol>
+                    <x-tombol :href="route('dasbor')" class="min-h-12 px-5">Beranda saya</x-tombol>
                     {{-- B-15 lewat User::punyaHakAkses() - pemeriksaan yang sama
                          dengan gerbang panelnya sendiri, bukan pemeriksaan kedua. --}}
                     @if (auth()->user()->punyaHakAkses())
@@ -147,6 +134,10 @@
                     <h2 class="text-judul-kartu">Asal-usul</h2>
                     <p>Mpom Bahri melatih dan mewariskan ilmu kuntau. Ahmad Syifa Aqmal kemudian menyusunnya menjadi pencak silat yang lebih terstruktur.</p>
                     <p>Perguruan ini berdiri pada 20 Agustus 2020 di Melak Ulu.</p>
+                    <div class="flex flex-wrap gap-x-6">
+                        <x-tautan :href="route('profil')" class="flex min-h-12 items-center">Baca profil lengkap</x-tautan>
+                        <x-tautan :href="route('struktur')" class="flex min-h-12 items-center">Lihat pengurus</x-tautan>
+                    </div>
                 </div>
             </div>
         </section>

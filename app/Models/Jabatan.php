@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // B-3: nama_jabatan teks bebas — tidak ada enum, tidak ada daftar tetap, dan
 // tidak divalidasi terhadap apa pun.
 #[Table('jabatan')]
-#[Fillable(['periode_id', 'user_id', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan'])]
+#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan'])]
 class Jabatan extends Model
 {
     use HasFactory, MencatatAudit;
@@ -27,7 +27,7 @@ class Jabatan extends Model
      */
     public function kolomDiaudit(): array
     {
-        return ['periode_id', 'user_id', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan'];
+        return ['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan'];
     }
 
     /**
@@ -136,6 +136,15 @@ class Jabatan extends Model
         }
 
         return $id;
+    }
+
+    /**
+     * Nama yang tampil di bagan. Null berarti jabatannya belum ada orangnya.
+     * Nama dari akun didahulukan supaya ikut berubah kalau akunnya diperbaiki.
+     */
+    public function pemegang(): ?string
+    {
+        return $this->user?->nama ?? $this->nama_pemegang;
     }
 
     /**

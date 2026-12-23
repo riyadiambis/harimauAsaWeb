@@ -49,6 +49,16 @@ class KasException extends RuntimeException
         return new self('Tagihan ini tidak punya denda yang bisa dibebaskan.');
     }
 
+    public static function kumpulan(string $pesan): self
+    {
+        return new self($pesan);
+    }
+
+    public static function belumDisetujui(): self
+    {
+        return new self('Hanya pembayaran yang sudah disetujui yang bisa dibatalkan.');
+    }
+
     public static function catatanBukuKas(string $pesan): self
     {
         return new self($pesan);

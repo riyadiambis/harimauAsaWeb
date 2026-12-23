@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Jabatan;
+use App\Models\Kumpulan;
 use App\Models\Member;
 use App\Models\MutasiKas;
 use App\Models\Payment;
@@ -33,6 +34,7 @@ class UraianAudit
         InvoiceItem::class => 'Denda',
         Period::class => 'Periode kas',
         MutasiKas::class => 'Buku kas',
+        Kumpulan::class => 'Kumpulan',
         Setting::class => 'Pengaturan',
         Jabatan::class => 'Jabatan',
         PeriodeKepengurusan::class => 'Periode kepengurusan',
@@ -64,6 +66,7 @@ class UraianAudit
         'invoice_id' => 'Nomor tagihan',
         'user_id' => 'Nomor akun',
         'period_id' => 'Nomor periode',
+        'kumpulan_id' => 'Nomor kumpulan',
         'ranting_id' => 'Nomor ranting',
     ];
 
@@ -128,7 +131,7 @@ class UraianAudit
     private static function nilai(string $kolom, mixed $nilai): string
     {
         // Bendera tersimpan sebagai 0 dan 1 di baris yang ditulis Eloquent.
-        if (str_starts_with($kolom, 'is_') || in_array($kolom, ['harus_ganti_sandi', 'dihapuskan', 'denda_aktif', 'aktif'], true)) {
+        if (str_starts_with($kolom, 'is_') || in_array($kolom, ['harus_ganti_sandi', 'dihapuskan', 'denda_aktif', 'daftar_anggota_publik', 'aktif'], true)) {
             return $nilai ? 'ya' : 'tidak';
         }
 

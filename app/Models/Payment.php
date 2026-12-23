@@ -44,6 +44,7 @@ class Payment extends Model
         'menunggu' => 'Menunggu diperiksa',
         'disetujui' => 'Disetujui',
         'ditolak' => 'Ditolak',
+        'dibatalkan' => 'Persetujuan dibatalkan',
     ];
 
     /**

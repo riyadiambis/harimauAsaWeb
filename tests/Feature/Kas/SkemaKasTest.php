@@ -5,6 +5,7 @@ namespace Tests\Feature\Kas;
 use App\Exceptions\HapusIndukException;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\Kumpulan;
 use App\Models\Period;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -255,11 +256,16 @@ class SkemaKasTest extends TestCase
         DB::table('settings')->insert(['setting_key' => 'nominal_iuran', 'value' => '7000']);
     }
 
-    /** kumpulan_id ditambahkan di fitur 08, bersama tabel tujuannya. */
-    public function test_kolom_kumpulan_id_belum_dibuat(): void
+    /** Fitur 08: satu orang, satu tagihan untuk tiap kumpulan. */
+    public function test_tagihan_kumpulan_tidak_bisa_kembar(): void
     {
-        $kolom = collect(DB::select('SHOW COLUMNS FROM invoices'))->pluck('Field')->all();
+        $user = User::factory()->create();
+        $kumpulan = Kumpulan::factory()->create();
+        $baris = ['user_id' => $user->id, 'kumpulan_id' => $kumpulan->id];
 
-        $this->assertNotContains('kumpulan_id', $kolom);
+        Invoice::factory()->kumpulan()->create($baris);
+
+        $this->expectException(QueryException::class);
+        Invoice::factory()->kumpulan()->create($baris);
     }
 }

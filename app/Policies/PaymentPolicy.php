@@ -40,6 +40,12 @@ class PaymentPolicy
         return false;
     }
 
+    /** Membatalkan persetujuan yang keliru. Sekben saja, alasannya wajib. */
+    public function batalkan(User $user, Payment $payment): bool
+    {
+        return $user->is_sekben && $payment->status === 'disetujui';
+    }
+
     public function putuskan(User $user, Payment $payment): bool
     {
         return $user->is_sekben && $payment->status === 'menunggu';

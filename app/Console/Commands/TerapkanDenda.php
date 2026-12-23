@@ -126,7 +126,8 @@ class TerapkanDenda extends Command
     private function masihTenggang(Invoice $invoice): bool
     {
         // "Sekali per tagihan": hanya penolakan pertama yang memberi tenggang.
-        $ditolak = $invoice->payments()->where('status', 'ditolak')->oldest('diperiksa_at')->first();
+        // Persetujuan yang dibatalkan ikut, karena kelirunya di pihak pengurus.
+        $ditolak = $invoice->payments()->whereIn('status', ['ditolak', 'dibatalkan'])->oldest('diperiksa_at')->first();
 
         return $ditolak !== null
             && $ditolak->diperiksa_at->copy()->addDays(self::TENGGANG_HARI)->isFuture();

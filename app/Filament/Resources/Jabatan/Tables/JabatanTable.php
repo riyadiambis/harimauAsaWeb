@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\Jabatan\Tables;
 
+use App\Models\Jabatan;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class JabatanTable
 {
@@ -23,7 +25,12 @@ class JabatanTable
 
                 TextColumn::make('user.nama')
                     ->label('Pemegang')
-                    ->searchable()
+                    ->getStateUsing(fn (Jabatan $record): ?string => $record->pemegang())
+                    ->placeholder('Belum diisi')
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query
+                        ->where(fn (Builder $q) => $q
+                            ->where('nama_pemegang', 'like', "%{$search}%")
+                            ->orWhereHas('user', fn (Builder $u) => $u->where('nama', 'like', "%{$search}%"))))
                     ->sortable(),
 
                 TextColumn::make('parent.nama_jabatan')
@@ -33,6 +40,8 @@ class JabatanTable
 
                 TextColumn::make('periode.nama')
                     ->label('Periode')
+                    // Penyaringnya sudah ada. Disembunyikan supaya tombol aksi muat.
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->sortable(),
 
                 TextColumn::make('ranting.nama')

@@ -113,6 +113,13 @@ class Pengaturan extends Page
                             ->columnSpanFull(),
                     ]),
 
+                Section::make('Halaman Struktur')
+                    ->schema([
+                        Toggle::make('daftar_anggota_publik')
+                            ->label('Tampilkan nama dan sabuk anggota ke semua orang')
+                            ->helperText('Kalau mati, daftarnya hanya terlihat setelah masuk. Nomor HP dan data lain tidak pernah ditampilkan.'),
+                    ]),
+
                 Section::make('Kontak')
                     ->schema([
                         TextInput::make('kontak_pengurus')

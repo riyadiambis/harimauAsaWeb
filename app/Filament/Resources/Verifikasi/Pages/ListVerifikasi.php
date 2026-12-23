@@ -23,8 +23,8 @@ class ListVerifikasi extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', 'menunggu')),
             'disetujui' => Tab::make('Disetujui')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', 'disetujui')),
-            'ditolak' => Tab::make('Ditolak')
-                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', 'ditolak')),
+            'ditolak' => Tab::make('Ditolak dan dibatalkan')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->whereIn('status', ['ditolak', 'dibatalkan'])),
         ];
     }
 }

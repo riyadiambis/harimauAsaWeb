@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
     'user_id',
     'tipe',
     'period_id',
+    'kumpulan_id',
     'status',
     'paid_at',
 ])]
@@ -34,7 +35,7 @@ class Invoice extends Model
      */
     public function kolomDiaudit(): array
     {
-        return ['user_id', 'period_id', 'tipe', 'nominal_tagihan', 'status'];
+        return ['user_id', 'period_id', 'kumpulan_id', 'tipe', 'nominal_tagihan', 'status'];
     }
 
     /**
@@ -144,7 +145,7 @@ class Invoice extends Model
     /** Untuk apa tagihan ini, dalam kata yang dibaca pengurus. */
     public function labelUntuk(): string
     {
-        return $this->period?->label() ?? 'kumpulan';
+        return $this->period?->label() ?? $this->kumpulan?->nama ?? 'kumpulan';
     }
 
     /** Denda yang masih dihitung di tagihan ini. */
@@ -221,6 +222,14 @@ class Invoice extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(Period::class);
+    }
+
+    /**
+     * @return BelongsTo<Kumpulan, $this>
+     */
+    public function kumpulan(): BelongsTo
+    {
+        return $this->belongsTo(Kumpulan::class)->withTrashed();
     }
 
     /**

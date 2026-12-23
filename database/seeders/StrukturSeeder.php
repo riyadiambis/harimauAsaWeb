@@ -21,44 +21,65 @@ class StrukturSeeder extends Seeder
     // palsu seolah ada pengurus yang mengubah data.
     use WithoutModelEvents;
 
+    /**
+     * Isi lama seeder ini, semuanya akun uji dan bukan pengurus sungguhan.
+     *
+     * @var array<int, string>
+     */
+    private const LAMA = ['Ketua Wilayah Kutai Barat', 'Ketua Wilayah Samarinda', 'Sekben Umum'];
+
     public function run(): void
     {
-        $periode = PeriodeKepengurusan::updateOrCreate(
-            ['nama' => 'Kepengurusan 2026-2027'],
-            ['tahun_mulai' => 2026, 'tahun_selesai' => 2027, 'aktif' => true],
+        // AD Pasal 8: masa jabatan 5 tahun. Tanggal mulainya belum dipastikan
+        // pengurus (P4), dihitung dari pengesahan pedoman 10 April 2026.
+        PeriodeKepengurusan::where('nama', 'Kepengurusan 2026-2027')
+            ->update(['nama' => 'Kepengurusan 2026-2031', 'tahun_selesai' => 2031]);
+
+        $periode = PeriodeKepengurusan::firstOrCreate(
+            ['nama' => 'Kepengurusan 2026-2031'],
+            ['tahun_mulai' => 2026, 'tahun_selesai' => 2031, 'aktif' => ! PeriodeKepengurusan::where('aktif', true)->exists()],
         );
 
-        $melak = Ranting::where('nama', 'Melak Ulu')->first();
-        $samarindaUlu = Ranting::where('nama', 'Samarinda Ulu')->first();
+        // Bagan ini tampil untuk umum, jadi nama akun uji tidak boleh tersisa.
+        // Jabatan yang sudah dipegang akun sungguhan tidak disentuh.
+        $akunUji = User::withTrashed()->whereIn('username', array_keys(AkunUjiSeeder::DAFTAR))->pluck('id');
+        Jabatan::where('periode_id', $periode->id)->whereIn('user_id', $akunUji)->whereIn('nama_jabatan', self::LAMA)->delete();
+        Jabatan::where('periode_id', $periode->id)->whereIn('user_id', $akunUji)->update(['user_id' => null]);
 
-        // TODO: ganti dengan data pengurus resmi.
-        $guruBesar = $this->jabatan($periode, 'gurubesar', 'Guru Besar', null, null, 1);
+        $ranting = Ranting::pluck('id', 'nama');
 
-        $kutaiBarat = $this->jabatan($periode, 'editorcoba1', 'Ketua Wilayah Kutai Barat', $guruBesar, null, 1);
-        $this->jabatan($periode, 'wargacoba1', 'Ketua Ranting Melak Ulu', $kutaiBarat, $melak, 1);
+        // Tiga nama ini dari halaman pengesahan AD/ART. Ketua Cabang dan Ketua
+        // Ranting belum ada di sumber mana pun, jadi dibiarkan kosong.
+        $guruBesar = $this->jabatan($periode, 'Guru Besar', 'Ahmad Syifa Aqmal', null, 1);
+        $ketua = $this->jabatan($periode, 'Ketua Perguruan', 'Akhmad Nur Afdan', $guruBesar, 1);
+        $this->jabatan($periode, 'Sekretaris dan Bendahara', 'Nur Hidayatullah', $ketua, 1);
 
-        $samarinda = $this->jabatan($periode, 'anggotacoba1', 'Ketua Wilayah Samarinda', $guruBesar, null, 2);
-        $this->jabatan($periode, 'adminmin', 'Ketua Ranting Samarinda Ulu', $samarinda, $samarindaUlu, 1);
-
-        $this->jabatan($periode, 'sekbenuang', 'Sekben Umum', $guruBesar, null, 3);
+        foreach (['Kutai Barat' => 'Melak Ulu', 'Samarinda' => 'Samarinda Ulu'] as $cabang => $namaRanting) {
+            $ketuaCabang = $this->jabatan($periode, "Ketua Cabang {$cabang}", null, $ketua, 2);
+            $this->jabatan($periode, "Ketua Ranting {$namaRanting}", null, $ketuaCabang, 1, $ranting[$namaRanting] ?? null);
+        }
     }
 
-    private function jabatan(
-        PeriodeKepengurusan $periode,
-        string $username,
-        string $namaJabatan,
-        ?Jabatan $atasan,
-        ?Ranting $ranting,
-        int $urutan,
-    ): Jabatan {
-        return Jabatan::updateOrCreate(
-            ['periode_id' => $periode->id, 'nama_jabatan' => $namaJabatan],
-            [
-                'user_id' => User::where('username', $username)->value('id'),
-                'parent_id' => $atasan?->id,
-                'ranting_id' => $ranting?->id,
-                'urutan' => $urutan,
-            ],
-        );
+    /**
+     * Baris yang sudah disunting pengurus dibiarkan. Yang dilengkapi hanya nama
+     * yang masih kosong dan letaknya di bagan.
+     */
+    private function jabatan(PeriodeKepengurusan $periode, string $nama, ?string $pemegang, ?Jabatan $atasan, int $urutan, ?int $rantingId = null): Jabatan
+    {
+        $jabatan = Jabatan::firstOrNew(['periode_id' => $periode->id, 'nama_jabatan' => $nama]);
+        $jabatan->urutan ??= $urutan;
+        $jabatan->ranting_id ??= $rantingId;
+
+        if ($jabatan->user_id === null) {
+            $jabatan->nama_pemegang ??= $pemegang;
+        }
+
+        if (! $jabatan->exists || $jabatan->parent_id === null) {
+            $jabatan->parent_id = $atasan?->id;
+        }
+
+        $jabatan->save();
+
+        return $jabatan;
     }
 }

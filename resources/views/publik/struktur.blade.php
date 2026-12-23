@@ -1,0 +1,62 @@
+@php
+    use App\Support\Sabuk;
+
+    $daftar = $anggota === null ? collect() : $ranting->map(fn ($r) => [$r->nama, 'Cabang '.$r->wilayah->nama, $anggota->get($r->id, collect())])
+        ->push(['Belum memilih ranting', null, $anggota->get(0, collect())])
+        ->filter(fn ($baris) => $baris[1] !== null || $baris[2]->isNotEmpty());
+@endphp
+
+<x-layout.publik judul="Struktur perguruan" :pengantar="$periode?->nama">
+    <div class="flex flex-col gap-16 md:gap-20">
+        <section aria-labelledby="judul-pengurus">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <h2 id="judul-pengurus" class="font-judul text-judul-bagian">Pengurus</h2>
+                @if ($semuaPeriode->count() > 1)
+                    <nav aria-label="Masa kepengurusan" class="flex flex-wrap gap-2">
+                        @foreach ($semuaPeriode as $p)
+                            <a href="{{ route('struktur', ['periode' => $p->id]) }}" @if ($p->is($periode)) aria-current="true" @endif class="flex min-h-12 items-center rounded-full px-5 font-bold {{ $p->is($periode) ? 'bg-nila text-surface' : 'bg-surface-alt' }}">{{ $p->tahun_mulai }} sampai {{ $p->tahun_selesai }}</a>
+                        @endforeach
+                    </nav>
+                @endif
+            </div>
+
+            @if ($bagan->isEmpty())
+                <p class="rounded-kartu bg-surface p-6">Susunan pengurus belum diisi.</p>
+            @else
+                <div class="hidden overflow-x-auto pb-4 lg:block"><ul class="bagan">@foreach ($bagan as $j)<x-bagan :jabatan="$j" />@endforeach</ul></div>
+                <ul class="flex flex-col gap-2 lg:hidden">@foreach ($bagan as $j)<x-bagan-hp :jabatan="$j" />@endforeach</ul>
+            @endif
+        </section>
+
+        <section aria-labelledby="judul-anggota">
+            <h2 id="judul-anggota" class="mb-6 font-judul text-judul-bagian">{{ $anggota === null ? 'Cabang dan ranting' : 'Warga dan anggota' }}</h2>
+
+            @if ($anggota === null)
+                <ul class="grid gap-3 md:grid-cols-2">
+                    @foreach ($ranting as $r)
+                        <li class="rounded-kartu bg-surface p-6"><p class="text-judul-kartu">Ranting {{ $r->nama }}</p><p class="text-ink-muted">Cabang {{ $r->wilayah->nama }}</p></li>
+                    @endforeach
+                </ul>
+                <p class="mt-5">Daftar nama hanya terlihat oleh anggota. <x-tautan :href="route('masuk')" class="inline-flex min-h-12 items-center">Masuk dulu</x-tautan></p>
+            @else
+                <div class="grid items-start gap-5 md:grid-cols-2">
+                    @foreach ($daftar as [$nama, $cabang, $orang])
+                        <section class="rounded-kartu bg-surface p-6">
+                            <h3 class="text-judul-kartu">{{ $cabang ? 'Ranting '.$nama : $nama }}</h3>
+                            <p class="text-ink-muted">{{ implode(', ', array_filter([$cabang, $orang->count().' orang'])) }}</p>
+                            <ul class="mt-3">
+                                @foreach ($orang as $m)
+                                    <li class="flex items-center gap-3 border-line py-3 not-last:border-b">
+                                        <span aria-hidden="true" class="h-4 w-10 flex-none rounded-[4px] border border-line-kontrol {{ Sabuk::ke($m->tingkatan_urutan)['warna'] }}"></span>
+                                        <span class="min-w-0 flex-1 font-bold">{{ $m->user->nama }}</span>
+                                        <span class="flex-none text-right text-label text-ink-muted">{{ $m->labelTingkatan() }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    </div>
+</x-layout.publik>

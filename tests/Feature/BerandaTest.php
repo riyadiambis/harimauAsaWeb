@@ -232,14 +232,15 @@ class BerandaTest extends TestCase
 
     /**
      * Loop yang menghantui rancangan sesi lalu tidak mungkin terjadi lagi: /
-     * merender halaman, bukan mengalihkan, jadi pantulan dari middleware `guest`
-     * di /masuk berhenti di sini.
+     * merender halaman, bukan mengalihkan, dan pantulan dari middleware `guest`
+     * di /masuk berhenti di /dashboard.
      */
     public function test_tidak_ada_loop_pengalihan(): void
     {
         $anggota = $this->penggunaDengan([]);
 
-        $this->actingAs($anggota)->get(route('masuk'))->assertRedirect('/');
+        $this->actingAs($anggota)->get(route('masuk'))->assertRedirect(route('dasbor'));
+        $this->actingAs($anggota)->get(route('dasbor'))->assertSuccessful();
         $this->actingAs($anggota)->get('/')->assertSuccessful();
     }
 }

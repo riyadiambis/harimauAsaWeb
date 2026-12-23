@@ -34,7 +34,7 @@ class TagihanTable
             ->defaultSort('created_at', 'desc')
             // Nama, periode, dan ranting dibaca dari relasi; tanpa ini tiap baris
             // memicu query sendiri.
-            ->modifyQueryUsing(fn ($query) => $query->with(['user', 'period', 'items']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['user', 'period', 'kumpulan', 'items']))
             ->columns([
                 TextColumn::make('user.nama')
                     ->label('Nama')
@@ -42,14 +42,12 @@ class TagihanTable
                     ->sortable(),
 
                 TextColumn::make('period_id')
-                    ->label('Periode')
+                    ->label('Untuk')
                     // Nama bulan Indonesia, dari label() yang sama dengan yang
                     // dipakai perintah konsol dan tabel periode kas.
                     //
-                    // Tagihan kumpulan (fitur 08) tidak terikat periode kas, jadi
-                    // kolom ini memang kosong untuk baris seperti itu nanti.
-                    ->getStateUsing(fn (Invoice $record): ?string => $record->period?->label())
-                    ->placeholder('—'),
+                    // Tagihan kumpulan (fitur 08) menampilkan nama kumpulannya.
+                    ->getStateUsing(fn (Invoice $record): string => $record->labelUntuk()),
 
                 TextColumn::make('nominal_tagihan')
                     ->label('Nominal tagihan')
@@ -98,6 +96,8 @@ class TagihanTable
                         ->get()
                         ->mapWithKeys(fn (Period $periode): array => [$periode->id => $periode->label()])
                         ->all()),
+
+                SelectFilter::make('tipe')->label('Jenis')->options(['kas' => 'Kas bulanan', 'kumpulan' => 'Kumpulan']),
 
                 SelectFilter::make('status')
                     ->label('Status')

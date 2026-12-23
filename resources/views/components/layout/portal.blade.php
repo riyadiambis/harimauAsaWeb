@@ -1,13 +1,22 @@
 @props(['judul', 'aktif'])
 
-{{-- Komputer: menu di kiri. HP: menu melayang di bawah. Yang tampil hanya
-     halaman yang memang sudah ada, supaya tidak ada tautan buntu. --}}
+{{-- Komputer: menu di kiri. HP: menu melayang di bawah, paling banyak lima, dan
+     hanya yang aktif yang bertulisan. Sisanya dicapai dari Profil saya. --}}
 @php
-    $menu = [['kas', 'Kas', route('kas')], ['rumah', 'Beranda', route('beranda')]];
+    $user = auth()->user();
+    $warga = $user->can('tonton', App\Models\Materi::class);
+    $kas = $user->wajibIuran();
 
-    if (auth()->user()->punyaHakAkses()) {
-        $menu[] = ['panel', 'Panel', url('/admin')];
-    }
+    // [kunci, tulisan, tulisan pendek untuk HP, alamat, tampil di HP]
+    $menu = array_filter([
+        ['rumah', 'Beranda saya', 'Beranda', route('dasbor'), true],
+        $kas ? ['kas', 'Kas', 'Kas', route('kas'), true] : null,
+        ['kumpulan', 'Kumpulan', 'Kumpulan', route('kumpulan'), ! ($kas && $warga)],
+        $warga ? ['materi', 'Materi jurus', 'Materi', route('materi'), true] : null,
+        ['kabar', 'Kabar', 'Kabar', route('kabar'), true],
+        ['saya', 'Profil saya', 'Saya', route('profil-saya'), true],
+        $user->punyaHakAkses() ? ['panel', 'Panel pengelola', 'Panel', url('/admin'), false] : null,
+    ]);
 @endphp
 
 <x-layout.dasar :judul="$judul" class="bg-dalam md:bg-malam">
@@ -17,7 +26,7 @@
                 <x-logo class="px-3" />
 
                 <nav aria-label="Portal" class="flex flex-col gap-1">
-                    @foreach ($menu as [$ikon, $label, $alamat])
+                    @foreach ($menu as [$ikon, $label, , $alamat])
                         <a
                             href="{{ $alamat }}"
                             @if ($ikon === $aktif) aria-current="page" @endif
@@ -33,23 +42,19 @@
             </div>
         </div>
 
-        <main class="min-h-screen pb-28 md:rounded-tl-lembar md:bg-canvas md:px-[clamp(24px,4vw,56px)] md:pt-11 md:pb-14">
-            <div class="mx-auto max-w-[1240px]">{{ $slot }}</div>
+        <main class="flex min-h-screen flex-col pb-28 md:rounded-tl-lembar md:bg-canvas md:px-[clamp(24px,4vw,56px)] md:pt-11 md:pb-14">
+            <div class="mx-auto flex w-full max-w-[1240px] grow flex-col">{{ $slot }}</div>
         </main>
     </div>
 
-    <nav aria-label="Menu bawah" class="fixed inset-x-4 bottom-4 z-10 flex h-17 items-center justify-between rounded-full bg-malam p-2 text-awan md:hidden">
-        @foreach ($menu as [$ikon, $label, $alamat])
+    <nav aria-label="Menu bawah" class="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-10 mx-auto flex h-17 max-w-[460px] items-center justify-between rounded-full bg-malam p-2 text-awan md:hidden">
+        @foreach (array_filter($menu, fn (array $m): bool => $m[4]) as [$ikon, , $label, $alamat])
             <a
                 href="{{ $alamat }}"
+                aria-label="{{ $label }}"
                 @if ($ikon === $aktif) aria-current="page" @endif
-                class="flex h-13 items-center gap-2 rounded-full px-4 text-label font-bold {{ $ikon === $aktif ? 'bg-action text-malam' : '' }}"
-            ><x-ikon :nama="$ikon" />{{ $label }}</a>
+                class="tekan flex h-13 min-w-13 items-center justify-center gap-2 rounded-full text-label font-bold {{ $ikon === $aktif ? 'bg-action px-4 text-malam' : '' }}"
+            ><x-ikon :nama="$ikon" />@if ($ikon === $aktif)<span>{{ $label }}</span>@endif</a>
         @endforeach
-
-        <form method="POST" action="{{ route('keluar') }}">
-            @csrf
-            <button aria-label="Keluar" class="grid h-13 w-13 cursor-pointer place-items-center rounded-full"><x-ikon nama="keluar" /></button>
-        </form>
     </nav>
 </x-layout.dasar>

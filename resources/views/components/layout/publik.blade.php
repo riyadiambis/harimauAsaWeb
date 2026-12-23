@@ -5,16 +5,16 @@
         <div class="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-3 gap-y-1 px-5 pt-7 md:gap-x-6 md:px-10">
             <x-logo class="mr-auto" />
 
-            <nav aria-label="Menu utama" class="order-last flex w-full gap-6 font-semibold md:order-none md:w-auto">
-                <a href="{{ route('beranda') }}" class="flex min-h-12 items-center hover:text-lampu">Beranda</a>
-                <a href="{{ route('kabar') }}" class="flex min-h-12 items-center hover:text-lampu">Kabar</a>
-                <a href="{{ route('galeri') }}" class="flex min-h-12 items-center hover:text-lampu">Galeri</a>
+            <nav aria-label="Menu utama" class="order-last flex w-full justify-between gap-2 font-semibold md:order-none md:w-auto md:gap-6">
+                @foreach (['beranda' => 'Beranda', 'profil' => 'Profil', 'struktur' => 'Struktur', 'kabar' => 'Kabar', 'galeri' => 'Galeri'] as $rute => $label)
+                    <a href="{{ route($rute) }}" @if (request()->routeIs($rute)) aria-current="page" @endif class="flex min-h-12 min-w-12 items-center justify-center hover:text-lampu aria-[current=page]:text-lampu">{{ $label }}</a>
+                @endforeach
             </nav>
 
             @guest
                 <x-tombol :href="route('masuk')" jenis="terang" class="min-h-12 px-5">Masuk</x-tombol>
             @else
-                <x-tombol :href="route('kas')" class="min-h-12 px-5">Kas saya</x-tombol>
+                <x-tombol :href="route('dasbor')" class="min-h-12 px-5">Beranda saya</x-tombol>
             @endguest
         </div>
 

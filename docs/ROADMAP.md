@@ -16,13 +16,13 @@ Buka file ini tiap mulai sesi kerja. Isinya urutan, ketergantungan, dan status t
 | 04 | Jendela bayar & denda otomatis | `fitur/04-kas-denda.md` | 03 | selesai, denda dimatikan sampai disahkan pengurus |
 | 05 | Pembayaran (kode unik, QRIS, bukti) | `fitur/05-kas-pembayaran.md` | 04 | selesai |
 | 06 | Verifikasi & audit log | `fitur/06-kas-verifikasi.md` | 05 | selesai |
-| 07 | Dashboard anggota | `fitur/07-dashboard.md` | 06 | belum |
-| 08 | Kumpulan (dana insidental) | `fitur/08-kumpulan.md` | 06 | belum |
-| 09 | Halaman publik: profil & struktur | `fitur/09-publik-profil.md` | 02 | belum |
+| 07 | Dashboard anggota | `fitur/07-dashboard.md` | 06 | selesai |
+| 08 | Kumpulan (dana insidental) | `fitur/08-kumpulan.md` | 06 | selesai |
+| 09 | Halaman publik: profil & struktur | `fitur/09-publik-profil.md` | 02 | selesai |
 | 10 | Konten: artikel & pengumuman | `fitur/10-konten.md` | 02 | selesai |
 | 11 | Beranda, hero slider & galeri | `fitur/11-beranda-galeri.md` | 10 | dikerjakan: kabar dan galeri selesai, hero slider diganti pemandangan animasi |
-| 12 | Laporan & rekonsiliasi | `fitur/12-laporan.md` | 06, 08 | belum |
-| 13 | LMS materi jurus | `fitur/13-lms.md` | 07 | dikerjakan: panel pengelola selesai, halaman Warga belum |
+| 12 | Laporan & rekonsiliasi | `fitur/12-laporan.md` | 06, 08 | selesai |
+| 13 | LMS materi jurus | `fitur/13-lms.md` | 07 | selesai |
 
 **Sistem sudah bisa dipakai sungguhan setelah 07.** Sisanya pengembangan, bukan prasyarat.
 
@@ -41,6 +41,15 @@ Dikerjakan mengikuti PRD v5 bab 7 (BR-24 sampai BR-31). Yang membedakan dari rin
 ### Kas untuk Warga (23 Desember 2026)
 
 `/kas` (rumah lamin, rincian, riwayat) dan `/kas/{tagihan}/bayar`. Kode bayar hanya lahir lewat POST, jadi memuat ulang halaman tidak mengunci nominal. Kode tidak diberikan selama QRIS dan nomor kantong belum diisi Admin. Bukti maksimal 4 MB, jadi `client_max_body_size` nginx dan `upload_max_filesize` PHP di server minimal 6 MB.
+
+### Portal anggota, kumpulan, dan laporan (23 Desember 2026)
+
+- `/dashboard` halaman pertama sesudah masuk, `/profil-saya` (nomor HP, nomor warga B-13, ranting sekali isi B-21), `/kumpulan`, `/materi`, `/menjadi-warga`
+- Kumpulan memakai tabel `invoices` (`kumpulan_id`), jadi halaman bayar dan verifikasinya sama. Aturannya di `App\Support\Kas\PenerbitKumpulan`, tanpa denda
+- **Persetujuan yang keliru dibatalkan Sekben**, alasannya wajib dan dibaca anggota. Status pembayaran `dibatalkan`, barisnya tetap ada (BR-8), tagihannya kembali `pending`
+- `/admin/laporan` per triwulan (BR-23). Dana = isi kantong + tunai di tangan Sekben, harus selalu sama dengan `BukuKas`. Unduhan CSV memakai titik koma
+- `/struktur` terbuka untuk umum beserta nama dan sabuk anggota aktif, diputuskan Riyadi. Bisa dimatikan Admin di Pengaturan (`daftar_anggota_publik`)
+- `jabatan.user_id` boleh kosong. Pengurus tanpa akun memakai `nama_pemegang`, dan tanpa keduanya tampil "Belum diisi"
 
 ### Sebelum dibuka untuk umum
 

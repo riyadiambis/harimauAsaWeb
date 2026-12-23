@@ -36,6 +36,15 @@ class MateriPolicy
         return $this->kelola($user);
     }
 
+    /**
+     * BR-20: menonton. Warga aktif, ditambah yang memang mengelolanya.
+     */
+    public function tonton(User $user): bool
+    {
+        return $this->kelola($user)
+            || ($user->member?->tingkat_keanggotaan === 'warga' && $user->member->status === 'aktif');
+    }
+
     private function kelola(User $user): bool
     {
         return $user->is_guru_besar || $user->is_sekben || $user->is_admin;

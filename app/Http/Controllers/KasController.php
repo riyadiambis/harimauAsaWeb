@@ -20,6 +20,7 @@ class KasController extends Controller
     {
         $tagihan = Invoice::query()
             ->where('user_id', $request->user()->id)
+            ->where('tipe', 'kas')
             ->where('status', '!=', 'dibatalkan')
             ->with(['period', 'items', 'payments' => fn ($bayar) => $bayar->latest('id')])
             ->get()
@@ -43,11 +44,7 @@ class KasController extends Controller
             'tahun' => $tahun,
             'tahunAda' => $tahunAda,
             'jendela' => RumahKas::jendela($tagihan, $tahun),
-            'wajibIuran' => in_array(
-                $request->user()->member?->tingkat_keanggotaan,
-                Setting::nilai('tingkat_wajib_iuran'),
-                true,
-            ),
+            'wajibIuran' => $request->user()->wajibIuran(),
         ]);
     }
 

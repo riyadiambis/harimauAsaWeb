@@ -153,3 +153,50 @@
         @apply rounded-kartu bg-surface-alt px-6 py-4 font-semibold;
     }
 }
+
+/* Bagan pengurus di komputer: garis turun dari atasan, lalu bercabang. */
+@layer components {
+    .bagan,
+    .bagan ul {
+        @apply flex justify-center;
+    }
+
+    .bagan {
+        @apply mx-auto w-max;
+    }
+
+    .bagan ul {
+        @apply relative pt-9;
+    }
+
+    .bagan ul::before {
+        content: '';
+        @apply absolute top-0 left-1/2 h-4.5 border-l-2 border-line-kontrol;
+    }
+
+    .bagan li {
+        @apply relative flex flex-col items-center px-2.5;
+    }
+
+    .bagan ul > li::before {
+        content: '';
+        @apply absolute -top-4.5 left-1/2 h-4.5 border-l-2 border-line-kontrol;
+    }
+
+    .bagan ul > li::after {
+        content: '';
+        @apply absolute -top-4.5 right-0 left-0 border-t-2 border-line-kontrol;
+    }
+
+    .bagan ul > li:first-child::after {
+        @apply left-1/2;
+    }
+
+    .bagan ul > li:last-child::after {
+        @apply right-1/2;
+    }
+
+    .bagan ul > li:only-child::after {
+        @apply hidden;
+    }
+}

@@ -48,7 +48,7 @@ class MasukTest extends TestCase
             'password' => 'rahasia123',
         ]);
 
-        $response->assertRedirect('/');
+        $response->assertRedirect(route('dasbor'));
         $this->assertAuthenticatedAs($user);
     }
 

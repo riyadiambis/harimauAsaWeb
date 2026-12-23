@@ -2,13 +2,15 @@
     use App\Models\Setting;
 
     $rupiah = fn (int $n): string => 'Rp'.number_format($n, 0, ',', '.');
-    $untuk = $tagihan->period?->label() ?? 'kumpulan';
+    $kumpulan = $tagihan->kumpulan_id !== null;
+    $untuk = $kumpulan ? $tagihan->labelUntuk() : 'kas '.$tagihan->labelUntuk();
+    $namaKembali = $kumpulan ? 'Lihat kumpulan' : 'Lihat rumah kas';
 @endphp
 
-<x-layout.portal :judul="'Bayar kas '.$untuk" aktif="kas">
+<x-layout.portal :judul="'Bayar '.$untuk" :aktif="$kumpulan ? 'kumpulan' : 'kas'">
     <div class="flex items-center gap-3 px-5 pt-8 text-surface md:mb-6 md:px-0 md:pt-0 md:text-ink">
-        <a href="{{ route('kas', ['tagihan' => $tagihan->id, 'tahun' => $tagihan->period?->tahun]) }}" aria-label="Kembali ke kas" class="grid size-12 flex-none place-items-center rounded-kontrol bg-panel text-surface hover:bg-panel-aktif"><x-ikon nama="kembali" /></a>
-        <h1 class="font-judul text-[clamp(24px,3.4vw,40px)] leading-[1.16] font-bold">Bayar kas {{ $untuk }}</h1>
+        <a href="{{ $kembali }}" aria-label="Kembali" class="grid size-12 flex-none place-items-center rounded-kontrol bg-panel text-surface hover:bg-panel-aktif"><x-ikon nama="kembali" /></a>
+        <h1 class="font-judul text-[clamp(24px,3.4vw,40px)] leading-[1.16] font-bold">Bayar {{ $untuk }}</h1>
     </div>
 
     <div class="px-4 pt-5 pb-14 md:p-0">
@@ -79,17 +81,17 @@
 
                 @if ($keadaan === 'terkirim')
                     <h2 class="font-judul text-judul-bagian text-balance">Bukti sudah terkirim</h2>
-                    <p>{{ $rupiah($bayar->nominal_diharapkan) }} untuk kas {{ $untuk }} sedang diperiksa Sekben Umum. Kamu tidak perlu mengirim ulang.</p>
+                    <p>{{ $rupiah($bayar->nominal_diharapkan) }} untuk {{ $untuk }} sedang diperiksa Sekben Umum. Kamu tidak perlu mengirim ulang.</p>
                     @if ($bayar->bukti_path)
                         <a href="{{ route('kas.bukti', $bayar) }}" class="flex min-h-12 items-center font-bold underline underline-offset-4">Lihat gambar yang kukirim</a>
                     @endif
-                    <x-tombol :href="route('kas')" jenis="gelap" class="w-full">Lihat rumah kas</x-tombol>
+                    <x-tombol :href="$kembali" jenis="gelap" class="w-full">{{ $namaKembali }}</x-tombol>
                 @elseif ($keadaan === 'lunas')
                     <h2 class="font-judul text-judul-bagian text-balance">Sudah lunas</h2>
-                    <p>Kas {{ $untuk }} sudah diterima. Terima kasih.</p>
-                    <x-tombol :href="route('kas')" jenis="gelap" class="w-full">Lihat rumah kas</x-tombol>
+                    <p>Pembayaran {{ $untuk }} sudah diterima. Terima kasih.</p>
+                    <x-tombol :href="$kembali" jenis="gelap" class="w-full">{{ $namaKembali }}</x-tombol>
                 @elseif ($keadaan === 'ditolak')
-                    <h2 class="font-judul text-judul-bagian text-balance">Bukti belum bisa diterima</h2>
+                    <h2 class="font-judul text-judul-bagian text-balance">{{ $bayar->status === 'dibatalkan' ? 'Pembayaranmu perlu dicek lagi' : 'Bukti belum bisa diterima' }}</h2>
                     <div class="w-full rounded-kartu bg-surface px-5 py-4 text-left text-ink">
                         <p class="text-label text-ink-muted">Alasan dari Sekben Umum</p>
                         <p class="font-bold">{{ $bayar->catatan }}</p>

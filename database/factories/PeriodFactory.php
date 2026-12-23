@@ -11,13 +11,18 @@ use Illuminate\Support\Carbon;
  */
 class PeriodFactory extends Factory
 {
+    private static int $ke = 0;
+
     /**
      * @return array<string, mixed>
      */
     public function definition(): array
     {
-        $bulan = fake()->numberBetween(1, 12);
-        $tahun = fake()->numberBetween(2026, 2030);
+        // Berurutan, bukan acak: (bulan, tahun) unik di database, dan dua periode
+        // acak dalam satu tes sesekali kebetulan sama.
+        $ke = self::$ke++ % 120;
+        $bulan = $ke % 12 + 1;
+        $tahun = 2031 + intdiv($ke, 12);
         $awal = Carbon::create($tahun, $bulan, 1);
 
         return [

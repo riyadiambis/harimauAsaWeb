@@ -58,13 +58,12 @@ class VerifikasiResource extends Resource
             ->stackedOnMobile()
             // Yang paling lama menunggu diperiksa lebih dulu.
             ->defaultSort('created_at')
-            ->modifyQueryUsing(fn ($query) => $query->with(['invoice.user', 'invoice.period', 'pemeriksa']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['invoice.user', 'invoice.period', 'invoice.kumpulan', 'pemeriksa']))
             ->columns([
                 TextColumn::make('invoice.user.nama')->label('Nama')->searchable(),
                 TextColumn::make('periode')
                     ->label('Untuk')
-                    ->getStateUsing(fn (Payment $record): ?string => $record->invoice?->period?->label())
-                    ->placeholder('Kumpulan'),
+                    ->getStateUsing(fn (Payment $record): ?string => $record->invoice?->labelUntuk()),
                 TextColumn::make('metode')
                     ->label('Cara bayar')
                     ->formatStateUsing(fn (string $state): string => Payment::LABEL_METODE[$state] ?? $state),
@@ -120,7 +119,7 @@ class VerifikasiResource extends Resource
                             app(Pembayaran::class)->setujui($record, (int) $data['nominal_diterima'], auth()->user());
                         },
                         'Pembayaran disetujui',
-                        $record->invoice->user->nama.' lunas untuk '.($record->invoice->period?->label() ?? 'kumpulan ini').'.',
+                        $record->invoice->user->nama.' lunas untuk '.$record->invoice->labelUntuk().'.',
                     )),
 
                 Action::make('tolak')
@@ -150,6 +149,24 @@ class VerifikasiResource extends Resource
                     ->modalContent(fn (Payment $record): View => view('filament.bukti-bayar', ['pembayaran' => $record]))
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup'),
+
+                Action::make('batalkan')
+                    ->label('Batalkan persetujuan')
+                    ->icon(Heroicon::OutlinedArrowUturnLeft)
+                    ->color('danger')
+                    ->visible(fn (Payment $record): bool => auth()->user()?->can('batalkan', $record) ?? false)
+                    ->modalHeading(fn (Payment $record): string => 'Batalkan pembayaran '.$record->invoice->user->nama.'?')
+                    ->modalDescription('Tagihannya kembali belum dibayar dan uangnya dikeluarkan dari hitungan saldo. Alasannya dibaca anggota dan tersimpan di riwayat perubahan.')
+                    ->schema([
+                        Textarea::make('alasan')->label('Alasan')->required()->maxLength(500)->rows(3),
+                    ])
+                    ->modalSubmitActionLabel('Batalkan persetujuan')
+                    ->modalCancelActionLabel('Kembali')
+                    ->action(fn (Payment $record, array $data) => self::jalankan(
+                        fn () => app(Pembayaran::class)->batalkan($record, $data['alasan'], auth()->user()),
+                        'Persetujuan dibatalkan',
+                        'Tagihannya kembali menunggu dibayar.',
+                    )),
             ])
             ->toolbarActions([])
             ->emptyStateHeading('Tidak ada bukti di sini')
@@ -159,7 +176,7 @@ class VerifikasiResource extends Resource
     /**
      * Penolakan aturan kas muncul sebagai kalimat, bukan halaman galat.
      */
-    public static function jalankan(Closure $kerja, string $judul, string $isi): void
+    public static function jalankan(Closure $kerja, string $judul, string|Closure $isi): void
     {
         try {
             $kerja();
@@ -169,7 +186,7 @@ class VerifikasiResource extends Resource
             return;
         }
 
-        Notification::make()->success()->title($judul)->body($isi)->send();
+        Notification::make()->success()->title($judul)->body(value($isi))->send();
     }
 
     /**

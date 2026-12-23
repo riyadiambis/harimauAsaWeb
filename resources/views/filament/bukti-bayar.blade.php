@@ -25,7 +25,7 @@
 
         <dl style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px">
             <dt>Untuk</dt>
-            <dd style="font-weight:600">{{ $tagihan->period?->label() ?? 'Kumpulan' }}</dd>
+            <dd style="font-weight:600">{{ $tagihan->labelUntuk() }}</dd>
             @foreach ($tagihan->items as $item)
                 <dt>{{ $item->deskripsi }}</dt>
                 <dd style="{{ $item->dihapuskan ? 'text-decoration:line-through' : '' }}">{{ $rupiah($item->nominal) }}</dd>
