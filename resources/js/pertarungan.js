@@ -17,7 +17,9 @@ const WARNA = { tubuh: '#080f2c', ikat: '#f2913d', sabuk: '#e2503a', lampu: '#ff
 
 // ---------------------------------------------------------------- pose
 // Menghadap kanan, satuan piksel gambar, titik nol di tanah. Tangan dihitung dari bahu.
-const pose = (hx, hy, condong, kd, kb, td, tb) => ({ hx, hy, condong, kdx: kd[0], kdy: kd[1], kbx: kb[0], kby: kb[1], tdx: td[0], tdy: td[1], tbx: tb[0], tby: tb[1] });
+const pose = (hx, hy, condong, kd, kb, td, tb) => ({ hx, hy, condong, kdx: kd[0], kdy: kd[1], kbx: kb[0], kby: kb[1], tdx: td[0], tdy: td[1], tbx: tb[0], tby: tb[1], putar: 0 });
+// Pose yang badannya sudah berputar sekian derajat. Positif berarti ke depan.
+const berputar = (p, putar, ganti = {}) => ({ ...p, ...ganti, putar });
 
 const SIAP = pose(0, 58, 10, [48, 0], [-52, 0], [54, -4], [10, 28]);
 const SIAP2 = pose(3, 51, 14, [48, 0], [-52, 0], [52, 4], [16, 20]);
@@ -36,16 +38,17 @@ const TERPENTAL = pose(-16, 52, -24, [40, 0], [-64, 0], [34, -28], [32, -8]);
 const TEGAK = pose(0, 82, 0, [12, 0], [-12, 0], [31, 2], [28, 6]);
 const HORMAT = pose(-4, 79, 34, [12, 0], [-12, 0], [32, 0], [29, 4]);
 
+const GULUNG = pose(0, 120, 30, [26, 78], [6, 70], [24, 22], [16, 26]);
+
 // ---------------------------------------------------------------- jurus
 // [lama ms, irama, pose kiri, x kiri, pose kanan, x kanan, kejadian saat mulai, kejadian saat tiba]
 const [LEMBUT, CEPAT, NAIK] = [(t) => t * t * (3 - 2 * t), (t) => 1 - (1 - t) ** 4, (t) => 1 - (1 - t) ** 2];
 const A = 0;
 const B = 1;
 const ALUR = [
-    [500, LEMBUT, SIAP, 700, SIAP, 924],
-    [330, LEMBUT, SIAP2, 712, SIAP2, 918],
-    [330, LEMBUT, SIAP, 720, SIAP, 928],
-    [330, LEMBUT, SIAP2, 732, SIAP2, 920],
+    [360, LEMBUT, SIAP, 700, SIAP, 924],
+    [260, LEMBUT, SIAP2, 718, SIAP2, 918],
+    [260, LEMBUT, SIAP, 730, SIAP, 924],
     // kiri memukul, kanan menangkis
     [230, LEMBUT, ANCANG, 740, SIAP, 926],
     [130, CEPAT, PUKUL, 812, TANGKIS, 932, { desir: [A, 'tb'] }, { kena: [A, 'tb', 0.6] }],
@@ -70,17 +73,34 @@ const ALUR = [
     [140, LEMBUT, TANGKIS2, 700, PUKUL2, 822],
     [320, LEMBUT, SIAP2, 684, SIAP, 898],
     [260, LEMBUT, SIAP, 676, SIAP2, 906],
+    // kiri menyerang beruntun
+    [170, LEMBUT, ANCANG, 716, SIAP, 902],
+    [100, CEPAT, PUKUL, 792, TANGKIS, 910, { desir: [A, 'tb'], bayangan: [A, 520] }, { kena: [A, 'tb', 0.5] }],
+    [100, CEPAT, PUKUL2, 802, TANGKIS2, 920, { desir: [A, 'td'] }, { kena: [A, 'td', 0.5] }],
+    [100, CEPAT, PUKUL, 812, TANGKIS, 930, { desir: [A, 'tb'] }, { kena: [A, 'tb', 0.6] }],
+    [100, CEPAT, PUKUL2, 822, TANGKIS2, 940, { desir: [A, 'td'] }, { kena: [A, 'td', 0.8], gelombang: [A, 'td', 0.5] }],
+    // kanan salto mundur
+    [130, LEMBUT, PUKUL2, 822, JONGKOK, 946],
+    [230, NAIK, SIAP2, 790, berputar(GULUNG, -190), 990, { debu: [B, 0.8], bayangan: [B, 460] }],
+    [230, LEMBUT, SIAP, 760, berputar(JONGKOK, -360), 1034, null, { debu: [B, 0.9] }],
+    [260, LEMBUT, SIAP2, 700, SIAP2, 1020],
+    // beradu tendangan di udara
+    [260, LEMBUT, berputar(JONGKOK, 0, { condong: 38 }), 640, berputar(JONGKOK, 0, { condong: 38 }), 978],
+    [340, NAIK, TERBANG, 704, TERBANG, 902, { desir: [A, 'kb'], debu: [A, 0.9], debu2: [B, 0.9], bayangan: [A, 380], bayangan2: [B, 380] }, { kena: [A, 'kb', 1.3], gelombang: [A, 'kb', 1], cakar: [A, 'kb'], burung: true, cipratan: true, lambat: 620 }],
+    [520, CEPAT, berputar(TERPENTAL, -360), 570, berputar(TERPENTAL, -360), 1030, null, { debu: [A, 1], debu2: [B, 1] }],
+    [340, LEMBUT, SIAP2, 590, JONGKOK, 1016],
+    [420, LEMBUT, SIAP, 660, SIAP, 950],
     // kiri tendangan terbang
     [260, LEMBUT, JONGKOK, 690, SIAP, 910],
-    [330, NAIK, TERBANG, 816, TANGKIS, 934, { desir: [A, 'kb'], debu: [A, 0.5] }, { kena: [A, 'kb', 1], lambat: 210 }],
-    [420, CEPAT, JONGKOK, 806, TERPENTAL, 1010, null, { debu: [A, 0.7] }],
+    [330, NAIK, TERBANG, 816, TANGKIS, 934, { desir: [A, 'kb'], debu: [A, 0.5], bayangan: [A, 360] }, { kena: [A, 'kb', 1], gelombang: [A, 'kb', 0.8], cakar: [A, 'kb'], cipratan: true, lambat: 420 }],
+    [460, CEPAT, JONGKOK, 806, berputar(TERPENTAL, -360), 1010, null, { debu: [A, 0.7] }],
     [380, LEMBUT, SIAP2, 776, SIAP2, 1000, { debu: [B, 0.8] }],
     [420, LEMBUT, SIAP, 748, SIAP, 970],
     [420, LEMBUT, SIAP2, 730, SIAP2, 944],
     [420, LEMBUT, SIAP, 712, SIAP, 930],
     // saling memberi hormat
     [620, LEMBUT, TEGAK, 712, TEGAK, 916],
-    [420, LEMBUT, HORMAT, 712, HORMAT, 916, { gong: true }],
+    [420, LEMBUT, HORMAT, 712, HORMAT, 916, { gong: true, lampion: true }],
     [620, LEMBUT, HORMAT, 712, HORMAT, 916],
     [420, LEMBUT, TEGAK, 712, TEGAK, 916],
     [300, LEMBUT, TEGAK, 710, TEGAK, 918],
@@ -141,7 +161,7 @@ class Pesilat {
         const telapak = ([, , ux, uy]) => `L${f1(ux + 13)} ${f1(uy + 1)}`;
         const d = (sx, sy, s) => `M${f1(sx)} ${f1(sy)}L${f1(s[0])} ${f1(s[1])}L${f1(s[2])} ${f1(s[3])}`;
 
-        this.g.setAttribute('transform', `translate(${f1(x)} ${TANAH}) scale(${this.hadap} 1)`);
+        this.g.setAttribute('transform', `translate(${f1(x)} ${TANAH}) scale(${this.hadap} 1)${p.putar ? ` rotate(${f1(p.putar)} ${f1(p.hx)} ${f1(-hy)})` : ''}`);
         this.kakiDekat.setAttribute('d', d(p.hx, -hy, kd) + telapak(kd));
         this.kakiJauh.setAttribute('d', d(p.hx, -hy, kb) + telapak(kb));
         this.lenganDekat.setAttribute('d', d(bx, by + 5, td));
@@ -161,9 +181,13 @@ class Pesilat {
         this.sabuk.setAttribute('d', `M${f1(p.hx - 9)} ${f1(-hy - 4)}L${f1(p.hx + 10)} ${f1(-hy - 2)}M${f1(p.hx + 6)} ${f1(-hy - 3)}q${f1(ex * 0.2)} 12 ${f1(4 + ex * 0.45)} ${f1(25 - Math.abs(ex) * 0.2)}`);
 
         const dunia = (s) => [x + this.hadap * s[2], TANAH + s[3]];
-        this.titik = { kd: dunia(kd), kb: dunia(kb), td: dunia(td), tb: dunia(tb), tanah: [x + this.hadap * p.hx, TANAH + 6] };
+        this.titik = { badan: dunia([0, 0, p.hx, -hy]), kd: dunia(kd), kb: dunia(kb), td: dunia(td), tb: dunia(tb), tanah: [x + this.hadap * p.hx, TANAH + 6] };
     }
 }
+
+// Bentuk lampion, burung, dan satu goresan cakar, digambar di titik nol.
+const LAMPION = 'M-9 -13H9L12 9Q0 15 -12 9Z';
+const SAYAP = (naik) => `M-13 ${f1(-naik)}Q-5 ${f1(-naik * 0.2 - 3)} 0 0Q5 ${f1(-naik * 0.2 - 3)} 13 ${f1(-naik)}`;
 
 // ---------------------------------------------------------------- suara
 class Suara {
@@ -254,6 +278,14 @@ class Suara {
         this.sapuDerau(700, 180, 0.22, 0.14 * kuat, 0.6, 'lowpass');
     }
 
+    /** Benturan besar: gendang rendah, dentang, dan gemuruh yang memudar. */
+    dentum() {
+        const saat = this.ctx.currentTime;
+        this.gendang(120, 30, 0.9, 0.95, saat);
+        [523, 784, 1174].forEach((hz, i) => this.gendang(hz * 1.02, hz, 0.7 - i * 0.15, 0.1 / (i + 1), saat));
+        this.sapuDerau(3800, 140, 0.8, 0.35, 0.5, 'lowpass', saat);
+    }
+
     gong() {
         const saat = this.ctx.currentTime;
         [98, 147.4, 196.8, 271].forEach((hz, i) => this.gendang(hz * 1.01, hz, 2.8 - i * 0.4, 0.2 / (i + 1), saat));
@@ -262,7 +294,7 @@ class Suara {
     /** Dipanggil tiap bingkai: menjadwalkan gendang, petikan, dan jangkrik sedikit ke depan. */
     iringi() {
         const kini = this.ctx.currentTime;
-        const langkah = 60 / 104 / 2;
+        const langkah = 60 / 116 / 2;
         if (!this.berikut || this.berikut < kini) {
             this.berikut = kini + 0.05;
         }
@@ -325,6 +357,12 @@ export class Pertarungan {
         this.waktu = 0;
         this.lambat = 0;
         this.guncang = 0;
+        // Kamera hanya bergerak di beranda: di sana pembungkusnya memotong yang keluar.
+        this.kamera = kendali;
+        this.zum = 1;
+        this.fokus = [800, 700];
+        this.henti = 0;
+        this.hantu = [];
         this.jejak = null;
         this.percikan = [];
 
@@ -340,6 +378,9 @@ export class Pertarungan {
         this.garisJejak = buat('path', { fill: 'none', stroke: WARNA.lampu, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0 }, this.dunia);
         this.pesilat = [new Pesilat(this.dunia, 1), new Pesilat(this.dunia, -1)];
         this.efek = buat('g', { fill: 'none', 'stroke-linecap': 'round' }, this.dunia);
+        this.kilas = buat('rect', { width: LEBAR, height: TINGGI, fill: '#ffe9c4', opacity: 0 }, this.svg);
+        this.langit = buat('g', { fill: 'none', 'stroke-linecap': 'round' });
+        this.svg.prepend(this.langit);
         this.kunang = Array.from({ length: 9 }, (_, i) => ({ el: buat('circle', { r: 2.6, fill: WARNA.lampu, opacity: 0 }, this.svg), x: 560 + i * 58, y: 700 + ((i * 47) % 150), f: i * 1.7 }));
 
         this.lukis(0, 0, ALUR[0], ALUR[0]);
@@ -397,6 +438,7 @@ export class Pertarungan {
         }
         const [px, py] = getComputedStyle(this.gambar).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
         const skala = Math.max(w / LEBAR, h / TINGGI);
+        this.letak = { skala, x: (w - LEBAR * skala) * px, y: (h - TINGGI * skala) * py };
         Object.assign(this.kotak.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
         Object.assign(this.svg.style, { width: `${LEBAR * skala}px`, height: `${TINGGI * skala}px`, left: `${(w - LEBAR * skala) * px}px`, top: `${(h - TINGGI * skala) * py}px` });
     }
@@ -495,8 +537,56 @@ export class Pertarungan {
                 const s = (i / 9) * Math.PI * 2 + 0.3;
                 this.percikan.push({ jenis: 'kilat', x, y, dx: Math.cos(s), dy: Math.sin(s), kuat, umur: 0, lama: 260, el: buat('path', { stroke: i % 2 ? WARNA.lampu : '#ffffff', 'stroke-width': 4 + kuat * 2 }, this.efek) });
             }
-            this.guncang = 5 * kuat;
+            this.guncang = 7 * kuat;
+            this.fokus = [x, y];
+            // Berhenti sekejap di titik benturan, supaya pukulannya terasa berat.
+            this.henti = 45 + 40 * kuat;
             bunyi && bunyi.kena(kuat);
+        }
+        [k.bayangan, k.bayangan2].forEach((h) => h && this.hantu.push({ siapa: h[0], sisa: h[1], jeda: 0 }));
+        if (k.gelombang) {
+            const [siapa, bagian, kuat] = k.gelombang;
+            const [x, y] = this.pesilat[siapa].titik[bagian];
+            this.percikan.push({ jenis: 'gelombang', x, y, kuat, umur: 0, lama: 620, el: buat('circle', { cx: x, cy: y, stroke: WARNA.lampu }, this.efek) });
+            this.percikan.push({ jenis: 'tanah', x, y: TANAH + 10, kuat, umur: 0, lama: 760, el: buat('ellipse', { cx: x, cy: TANAH + 10, stroke: '#ffffff' }, this.efek) });
+        }
+        if (k.cakar) {
+            const [x, y] = this.pesilat[k.cakar[0]].titik[k.cakar[1]];
+            // Empat goresan, seperti cakaran harimau di lambang perguruan.
+            for (let i = 0; i < 4; i++) {
+                const pendek = Math.abs(i - 1.5) * 18;
+                const [ax, ay] = [x + (i - 1.5) * 46 + 78, y - 138 + pendek];
+                const [ux, uy] = [-150, 262 - pendek * 2];
+                // Sabit tipis: runcing di kedua ujung, gemuk di sepertiga atas.
+                const sabit = (g) => `M0 0Q${f1(ux * 0.3 + g)} ${f1(uy * 0.42 + g * 0.6)} ${f1(ux)} ${f1(uy)}Q${f1(ux * 0.3 - g)} ${f1(uy * 0.36 - g * 0.6)} 0 0Z`;
+                [[WARNA.ikat, 30], ['#fff3d6', 13]].forEach(([fill, tebal]) => {
+                    this.percikan.push({ jenis: 'cakar', ax, ay, jeda: i * 38, umur: 0, lama: 760, el: buat('path', { d: sabit(tebal), fill, opacity: 0 }, this.efek) });
+                });
+            }
+            this.terang = 0.42;
+            bunyi && bunyi.dentum();
+        }
+        if (k.cipratan) {
+            for (let i = 0; i < 22; i++) {
+                const sisi = i % 2 ? 1 : -1;
+                this.percikan.push({ jenis: 'air', x: this.fokus[0] + sisi * (20 + i * 7), y: TANAH - 34, dx: sisi * (0.05 + (i % 5) * 0.035), dy: -0.42 - (i % 7) * 0.055, umur: 0, lama: 900 + (i % 4) * 120, el: buat('circle', { r: 2.5 + (i % 3) * 1.4, fill: i % 3 ? '#eef2ff' : WARNA.lampu }, this.efek) });
+            }
+        }
+        if (k.burung) {
+            for (let i = 0; i < 8; i++) {
+                this.percikan.push({ jenis: 'burung', x: 1010 - i * 34, y: 640 - (i % 3) * 26, dx: -0.14 - (i % 4) * 0.035, dy: -0.12 - (i % 3) * 0.03, f: i, umur: -i * 70, lama: 3000, el: buat('path', { stroke: WARNA.tubuh, 'stroke-width': 4, opacity: 0 }, this.langit) });
+            }
+        }
+        if (k.lampion) {
+            for (let i = 0; i < 12; i++) {
+                const el = buat('g', { opacity: 0 }, this.langit);
+                buat('circle', { r: 30, fill: WARNA.lampu, opacity: 0.2 }, el);
+                buat('path', { d: LAMPION, fill: i % 3 ? WARNA.lampu : WARNA.ikat }, el);
+                this.percikan.push({ jenis: 'lampion', x: 520 + ((i * 197) % 880), y: 850, f: i * 1.3, umur: -i * 210, lama: 7600, el });
+            }
+        }
+        if (k.debu2) {
+            this.kejadian({ debu: k.debu2 });
         }
         if (k.debu) {
             const [siapa, kuat] = k.debu;
@@ -508,6 +598,7 @@ export class Pertarungan {
         }
         if (k.lambat) {
             this.lambat = k.lambat;
+            this.lamaLambat = k.lambat;
         }
         if (k.gong && bunyi) {
             bunyi.gong();
@@ -528,8 +619,9 @@ export class Pertarungan {
 
     maju(nyata) {
         // Gerak melambat sebentar tepat saat tendangan terbang mengenai tangkisan.
-        const dt = this.lambat > 0 ? nyata * 0.18 : nyata;
-        this.lambat = Math.max(0, this.lambat - nyata);
+        const dt = this.henti > 0 ? 0 : this.lambat > 0 ? nyata * 0.16 : nyata;
+        this.lambat = this.henti > 0 ? this.lambat : Math.max(0, this.lambat - nyata);
+        this.henti = Math.max(0, this.henti - nyata);
         this.waktu += nyata;
         this.t += dt;
 
@@ -544,6 +636,8 @@ export class Pertarungan {
         }
         this.lukis(kini[1](this.t / kini[0]), nyata, ALUR[this.i], kini);
         this.lukisEfek(dt);
+        this.lukisHantu(dt);
+        this.lukisKamera(nyata);
     }
 
     lukis(t, dt, dari, ke) {
@@ -556,6 +650,46 @@ export class Pertarungan {
             this.pesilat[n].gambar(p, x, this.waktu, dt);
             this.bayang[n].setAttribute('cx', f1(x));
             this.bayang[n].setAttribute('rx', f1(Math.max(30, 62 - Math.max(0, p.hy - 80) * 0.5)));
+        });
+    }
+
+    /** Bayangan jingga yang tertinggal di belakang gerak cepat. */
+    lukisHantu(dt) {
+        this.hantu = this.hantu.filter((h) => {
+            h.sisa -= dt;
+            h.jeda -= dt;
+            if (h.jeda <= 0 && dt > 0) {
+                h.jeda = 48;
+                const el = this.pesilat[h.siapa].g.cloneNode(true);
+                [...el.children].forEach((c) => (c.tagName === 'circle' ? c.setAttribute('fill', WARNA.ikat) : c.setAttribute('stroke', WARNA.ikat)));
+                this.dunia.insertBefore(el, this.pesilat[0].g);
+                this.percikan.push({ jenis: 'hantu', umur: 0, lama: 260, el });
+            }
+
+            return h.sisa > 0;
+        });
+    }
+
+    /** Mendekat ke titik benturan selama gerak lambat, lalu mundur pelan. */
+    lukisKamera(nyata) {
+        this.terang = Math.max(0, (this.terang ?? 0) - nyata / 520);
+        this.kilas.setAttribute('opacity', this.terang.toFixed(2));
+
+        if (!this.kamera || !this.letak) {
+            return;
+        }
+
+        const tuju = this.lambat > 0 && this.lamaLambat > 300 ? 1.24 : 1;
+        this.zum += (tuju - this.zum) * Math.min(1, nyata / (tuju > 1 ? 110 : 340));
+
+        const diam = this.zum < 1.004;
+        const { skala, x, y } = this.letak;
+        const g = diam ? 0 : this.guncang * skala;
+        const gerak = diam ? '' : `translate(${f1(Math.sin(this.waktu * 0.11) * g)}px,${f1(Math.cos(this.waktu * 0.13) * g)}px) scale(${this.zum.toFixed(4)})`;
+
+        [this.gambar, this.kotak].forEach((el) => {
+            el.style.transform = gerak;
+            el.style.transformOrigin = `${f1(x + this.fokus[0] * skala)}px ${f1(y + this.fokus[1] * skala)}px`;
         });
     }
 
@@ -577,7 +711,7 @@ export class Pertarungan {
 
         this.percikan = this.percikan.filter((p) => {
             p.umur += dt;
-            const t = p.umur / p.lama;
+            const t = Math.max(0, p.umur / p.lama);
             if (t >= 1) {
                 p.el.remove();
 
@@ -587,6 +721,32 @@ export class Pertarungan {
                 const [a, b] = [8 + t * 34 * p.kuat, 16 + CEPAT(t) * 52 * p.kuat];
                 p.el.setAttribute('d', `M${f1(p.x + p.dx * a)} ${f1(p.y + p.dy * a)}L${f1(p.x + p.dx * b)} ${f1(p.y + p.dy * b)}`);
                 p.el.setAttribute('opacity', f1(1 - t));
+            } else if (p.jenis === 'hantu') {
+                p.el.setAttribute('opacity', (0.45 * (1 - t)).toFixed(2));
+            } else if (p.jenis === 'gelombang' || p.jenis === 'tanah') {
+                const r = CEPAT(t) * 250 * p.kuat;
+                p.el.setAttribute(p.jenis === 'tanah' ? 'rx' : 'r', f1(p.jenis === 'tanah' ? r * 1.5 : r));
+                if (p.jenis === 'tanah') {
+                    p.el.setAttribute('ry', f1(r * 0.12));
+                }
+                p.el.setAttribute('stroke-width', f1(16 * (1 - t) * p.kuat + 0.5));
+                p.el.setAttribute('opacity', (0.85 * (1 - t)).toFixed(2));
+            } else if (p.jenis === 'cakar') {
+                const g = Math.min(1, Math.max(0, (p.umur - p.jeda) / 130));
+                p.el.setAttribute('transform', `translate(${f1(p.ax)} ${f1(p.ay)}) scale(${CEPAT(g).toFixed(3)})`);
+                p.el.setAttribute('opacity', g > 0 ? Math.min(1, (1 - t) * 1.8).toFixed(2) : 0);
+            } else if (p.jenis === 'air') {
+                p.el.setAttribute('cx', f1(p.x + p.dx * p.umur));
+                p.el.setAttribute('cy', f1(Math.min(TANAH + 6, p.y + p.dy * p.umur + 0.00092 * p.umur * p.umur)));
+                p.el.setAttribute('opacity', (0.9 * (1 - t)).toFixed(2));
+            } else if (p.jenis === 'burung') {
+                const u = Math.max(0, p.umur);
+                p.el.setAttribute('d', SAYAP(Math.sin(u / 52 + p.f) * 11));
+                p.el.setAttribute('transform', `translate(${f1(p.x + p.dx * u)} ${f1(p.y + p.dy * u)}) scale(${f1(1.25 - t * 0.5)})`);
+                p.el.setAttribute('opacity', u ? Math.min(1, (1 - t) * 3).toFixed(2) : 0);
+            } else if (p.jenis === 'lampion') {
+                p.el.setAttribute('transform', `translate(${f1(p.x + Math.sin(p.umur / 900 + p.f) * 22)} ${f1(p.y - t * 720)}) scale(${f1(1.5 - t * 0.7)})`);
+                p.el.setAttribute('opacity', Math.min(1, t * 9, (1 - t) * 4).toFixed(2));
             } else {
                 p.el.setAttribute('cx', f1(p.x + p.dx * p.umur * 0.13));
                 p.el.setAttribute('cy', f1(p.y + p.dy * p.umur * 0.07));
@@ -618,5 +778,6 @@ export class Pertarungan {
         this.suara?.ctx.close();
         this.kotak.remove();
         this.panel?.remove();
+        this.gambar.style.transform = '';
     }
 }

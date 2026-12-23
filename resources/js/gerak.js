@@ -89,6 +89,12 @@ export function pasangGerak(tenang) {
         return;
     }
 
+    // Judul beranda mendarat sekata demi sekata. Hurufnya sudah terbaca sejak awal.
+    document.querySelectorAll('[data-judul] > span').forEach((kata, i) => jalankan(kata, [
+        { transform: 'translateY(-38px) rotate(-5deg) scale(1.12)' },
+        { transform: 'none' },
+    ], 720, { delay: 80 + i * 110 }));
+
     saatTerlihat('[data-lamin]', nyalakanLamin);
     saatTerlihat('.bagan', (bagan) => bukaBagan(bagan));
 

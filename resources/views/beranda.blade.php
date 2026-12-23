@@ -66,7 +66,7 @@
                 <p role="status" class="mb-6 inline-block rounded-kontrol bg-lampu px-4 py-3 font-semibold text-malam">{{ session('status') }}</p>
             @endif
 
-            <h1 class="max-w-[9em] font-judul text-sampul text-balance">Pertalian Silat Harimau Asa</h1>
+            <h1 data-judul class="max-w-[9em] font-judul text-sampul text-balance">@foreach (explode(' ', 'Pertalian Silat Harimau Asa') as $kata)<span class="inline-block">{{ $kata }}</span> @endforeach</h1>
             <p class="mt-3 mb-6 max-w-[30em] text-[19px] leading-normal font-semibold [text-shadow:0_1px_8px_#0b1438] md:mt-5 md:mb-7">
                 Perguruan silat kuntau dari Melak Ulu, Kutai Barat. Berlatih bersama sejak 2020.
             </p>

@@ -24,11 +24,34 @@ Alpine.data('pemilihSabuk', (daftar, awal) => ({
     daftar,
     n: awal,
 
+    // Sekali saat bagiannya terlihat: harimaunya tumbuh dari sabuk pertama.
+    init() {
+        if (tenang()) {
+            return;
+        }
+
+        const pengamat = new IntersectionObserver(([m]) => {
+            if (!m.isIntersecting) {
+                return;
+            }
+
+            pengamat.disconnect();
+            daftar.slice(0, awal).forEach((_, i) => setTimeout(() => !this.dipilih && this.tampilkan(i + 1), i * 420));
+        }, { threshold: 0.4 });
+
+        pengamat.observe(this.$refs.harimau);
+    },
+
     get aktif() {
         return this.daftar[this.n - 1];
     },
 
     pilih(n) {
+        this.dipilih = true;
+        this.tampilkan(n);
+    },
+
+    tampilkan(n) {
         if (n === this.n) {
             return;
         }
