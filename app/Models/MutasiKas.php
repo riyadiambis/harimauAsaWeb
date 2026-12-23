@@ -32,6 +32,8 @@ class MutasiKas extends Model
         'donasi' => 'Donasi',
         'pengeluaran' => 'Pengeluaran',
         'biaya_bank' => 'Biaya bank',
+        'pencairan_qris' => 'Pencairan QRIS Midtrans',
+        'potongan_qris' => 'Potongan QRIS Midtrans',
         'koreksi' => 'Koreksi',
     ];
 
@@ -46,7 +48,17 @@ class MutasiKas extends Model
         'donasi' => 'masuk',
         'pengeluaran' => 'keluar',
         'biaya_bank' => 'keluar',
+        'pencairan_qris' => 'masuk',
+        'potongan_qris' => 'keluar',
     ];
+
+    /**
+     * Hanya memindahkan uang yang sudah tercatat sebagai iuran, dari tangan
+     * Sekben atau dari Midtrans ke kantong. Bukan pemasukan baru.
+     *
+     * @var array<int, string>
+     */
+    public const PINDAHAN = ['setoran_tunai', 'pencairan_qris'];
 
     /**
      * @return array<int, string>

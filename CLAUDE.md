@@ -1,7 +1,7 @@
 # Portal Anggota & Kas — Pertalian Silat Harimau Asa
 
 Aplikasi web tunggal: profil publik perguruan + portal anggota berisi sistem iuran kas otomatis.
-Self-hosted di mini PC, tanpa payment gateway berbayar.
+Self-hosted di mini PC. Pembayaran lewat QRIS Midtrans (BR-32 sampai BR-35), dengan transfer biasa sebagai cadangan.
 
 ## Stack
 

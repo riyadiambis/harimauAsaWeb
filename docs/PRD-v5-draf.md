@@ -30,7 +30,7 @@ Yang TIDAK berubah: tiga sumbu keanggotaan, besaran iuran dan denda, stack, dan 
 
 ## 1. Ringkasan
 
-Satu aplikasi web untuk Pertalian Silat Harimau Asa. Sisi publik memperkenalkan perguruan. Sisi anggota mengurus kas, pengumuman, dan materi jurus. Aplikasi dipasang di server sendiri tanpa payment gateway berbayar.
+Satu aplikasi web untuk Pertalian Silat Harimau Asa. Sisi publik memperkenalkan perguruan. Sisi anggota mengurus kas, pengumuman, dan materi jurus. Aplikasi dipasang di server sendiri. Pembayaran lewat QRIS Midtrans yang lunas sendiri, dengan transfer biasa sebagai cadangan (BR-32 sampai BR-35 di PRD.md).
 
 ### Masalah yang dipecahkan
 
@@ -71,7 +71,7 @@ Tiga hal ini terpisah dan tidak saling memengaruhi:
 5. Biaya bulanan mendekati nol.
 
 ### Bukan tujuan versi 1
-Aplikasi native, payment gateway berbayar, absensi, ujian kenaikan tingkat, kuis atau progres di materi, cicilan, banyak perguruan, dan chat realtime.
+Aplikasi native, absensi, ujian kenaikan tingkat, kuis atau progres di materi, cicilan, banyak perguruan, dan chat realtime.
 
 ## 4. Cerita pengguna
 

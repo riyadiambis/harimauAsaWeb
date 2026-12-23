@@ -39,6 +39,11 @@ class KasException extends RuntimeException
         return new self('Sedang banyak yang membayar, coba lagi beberapa menit lagi.');
     }
 
+    public static function qrisGagal(): self
+    {
+        return new self('QRIS belum bisa dibuat sekarang. Coba lagi sebentar lagi, atau hubungi pengurus.');
+    }
+
     public static function alasanKosong(): self
     {
         return new self('Alasannya wajib diisi.');

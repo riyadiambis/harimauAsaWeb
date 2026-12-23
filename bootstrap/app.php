@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'sandi.diganti' => PastikanSandiSudahDiganti::class,
         ]);
 
+        // Dikirim server Midtrans, yang tidak punya sesi maupun token.
+        $middleware->validateCsrfTokens(except: ['midtrans/kabar']);
+
         // Halaman masuk aplikasi ini /masuk, bukan /login bawaan Laravel.
         $middleware->redirectGuestsTo(fn () => route('masuk'));
     })

@@ -16,9 +16,9 @@ use Illuminate\Support\Collection;
  * - tagihan() menghitung kewajiban per bulan iuran, memakai nominal_tagihan (BR-2)
  * - arus() menghitung uang yang benar-benar bergerak, menurut tanggalnya (BR-28)
  *
- * Dana di sini berarti isi kantong ditambah uang tunai yang masih dipegang
- * Sekben. Setoran tunai hanya memindahkan uang di antara keduanya, jadi tidak
- * dihitung sebagai pemasukan.
+ * Dana di sini berarti isi kantong, ditambah uang tunai yang masih dipegang
+ * Sekben dan uang QRIS yang belum dicairkan Midtrans. Setoran dan pencairan hanya
+ * memindahkan uang di antaranya, jadi tidak dihitung sebagai pemasukan.
  */
 class Laporan
 {
@@ -84,7 +84,7 @@ class Laporan
         $mutasi = MutasiKas::query()
             ->whereDate('tanggal', '>=', $this->mulai)
             ->whereDate('tanggal', '<=', $this->selesai)
-            ->where('kategori', '!=', 'setoran_tunai')
+            ->whereNotIn('kategori', MutasiKas::PINDAHAN)
             ->get();
 
         $perKategori = fn (string $jenis): array => $mutasi->where('jenis', $jenis)
@@ -94,6 +94,7 @@ class Laporan
 
         $masuk = array_filter([
             'Iuran dan kumpulan lewat transfer' => $terima('transfer'),
+            'Iuran dan kumpulan lewat QRIS' => $terima('qris'),
             'Iuran dan kumpulan tunai' => $terima('tunai'),
         ]) + $perKategori('masuk');
         $keluar = $perKategori('keluar');
@@ -144,7 +145,7 @@ class Laporan
     private function danaSebelum(Carbon $saat): int
     {
         $mutasi = fn (string $jenis): int => (int) MutasiKas::where('jenis', $jenis)
-            ->where('kategori', '!=', 'setoran_tunai')
+            ->whereNotIn('kategori', MutasiKas::PINDAHAN)
             ->whereDate('tanggal', '<', $saat)
             ->sum('nominal');
 

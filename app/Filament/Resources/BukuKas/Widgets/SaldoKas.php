@@ -22,9 +22,13 @@ class SaldoKas extends StatsOverviewWidget
 
         return [
             Stat::make('Saldo yang seharusnya ada', $rupiah($buku->saldoSeharusnya()))
-                ->description('Transfer disetujui ditambah catatan di bawah'),
+                ->description('Isi kantong menurut transfer dan catatan di bawah'),
             Stat::make('Uang tunai belum disetor', $rupiah($buku->tunaiDiTangan()))
                 ->description('Sudah diterima, belum masuk kantong'),
+            ...($buku->pernahQris() ? [
+                Stat::make('Uang QRIS belum cair', $rupiah($buku->qrisBelumCair()))
+                    ->description('Sudah dibayar anggota, masih di Midtrans'),
+            ] : []),
             Stat::make('Pencocokan terakhir', match (true) {
                 $selisih === null => 'Belum pernah',
                 $selisih === 0 => 'Cocok',

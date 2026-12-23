@@ -5,6 +5,7 @@ namespace App\Support\Kas;
 use App\Exceptions\KasException;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\Qris;
 use App\Models\Setting;
 use App\Models\User;
 use Closure;
@@ -125,6 +126,36 @@ class Pembayaran
     }
 
     /**
+     * BR-33: uang QRIS yang sudah dipastikan masuk oleh Midtrans. Dipanggil dari
+     * PembayaranQris di dalam transaksi yang sudah mengunci tagihannya.
+     *
+     * Uangnya selalu dicatat. Kalau tagihannya ternyata sudah lunas atau gugur,
+     * catatannya masuk antrean Sekben supaya kelebihannya dikembalikan.
+     */
+    public function terimaQris(Invoice $tagihan, Qris $qris): Payment
+    {
+        $dibutuhkan = in_array($tagihan->status, ['pending', 'menunggu_verifikasi'], true) && ! $tagihan->trashed();
+
+        $bayar = $tagihan->payments()->create([
+            'metode' => 'qris',
+            'nominal_diharapkan' => $qris->nominal,
+            'nominal_diterima' => $dibutuhkan ? $qris->nominal : null,
+            'status' => $dibutuhkan ? 'disetujui' : 'menunggu',
+            'diajukan_oleh' => $tagihan->user_id,
+            'diperiksa_at' => $dibutuhkan ? now() : null,
+            'catatan' => $dibutuhkan
+                ? null
+                : 'Uang QRIS ini masuk padahal tagihannya sudah '.mb_strtolower($tagihan->labelStatus()).'. Setujui kalau uangnya dibiarkan masuk kas. Tolak kalau sudah dikembalikan lewat Midtrans.',
+        ]);
+
+        if ($dibutuhkan) {
+            $this->lunaskan($tagihan);
+        }
+
+        return $bayar;
+    }
+
+    /**
      * `nominalDiterima` diketik dari mutasi kantong, termasuk angka kodenya
      * (BR-28). Uang yang kurang ditolak di sini, bukan dibulatkan diam-diam.
      */
@@ -133,7 +164,10 @@ class Pembayaran
         $this->kunci($payment->invoice, function (Invoice $tagihan) use ($payment, $nominalDiterima, $pemeriksa): void {
             $bayar = $this->muatYangMenunggu($payment);
 
-            if ($nominalDiterima < $tagihan->nominal_tagihan) {
+            if ($bayar->metode === 'qris') {
+                // Jumlahnya sudah pasti dari Midtrans, bukan dari ketikan.
+                $nominalDiterima = $bayar->nominal_diharapkan;
+            } elseif ($nominalDiterima < $tagihan->nominal_tagihan) {
                 throw KasException::uangKurang($nominalDiterima, $tagihan->nominal_tagihan);
             }
 
@@ -169,7 +203,7 @@ class Pembayaran
                 ->denganAlasan($alasan)
                 ->save();
 
-            $tagihan->update(['status' => 'pending']);
+            $this->bukaLagi($tagihan);
             $tagihan->lepasKode();
         });
 
@@ -203,19 +237,40 @@ class Pembayaran
                 'diperiksa_at' => now(),
             ])->denganAlasan($alasan)->save();
 
-            $tagihan->update(['status' => 'pending', 'paid_at' => null]);
+            $this->bukaLagi($tagihan);
         });
 
         $payment->refresh();
     }
 
+    /**
+     * Tagihannya kembali menunggu dibayar, kecuali ada pembayaran lain yang
+     * sudah sah atau masih diperiksa, atau tagihannya memang sudah gugur.
+     */
+    private function bukaLagi(Invoice $tagihan): void
+    {
+        if ($tagihan->status === 'dibatalkan' || $tagihan->payments()->where('status', 'disetujui')->exists()) {
+            return;
+        }
+
+        $tagihan->update([
+            'status' => $tagihan->payments()->where('status', 'menunggu')->exists() ? 'menunggu_verifikasi' : 'pending',
+            'paid_at' => null,
+        ]);
+    }
+
     private function lunaskan(Invoice $tagihan): void
     {
+        // Uang tambahan di tagihan yang sudah lunas atau gugur tidak mengubahnya.
+        if (in_array($tagihan->status, ['lunas', 'dibatalkan'], true)) {
+            return;
+        }
+
         $tagihan->update(['status' => 'lunas', 'paid_at' => now()]);
         $tagihan->lepasKode();
     }
 
-    private function pastikanBisaDibayar(Invoice $tagihan): void
+    public function pastikanBisaDibayar(Invoice $tagihan): void
     {
         if ($tagihan->status === 'menunggu_verifikasi') {
             throw KasException::masihDiperiksa();

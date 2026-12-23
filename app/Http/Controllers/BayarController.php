@@ -7,6 +7,7 @@ use App\Http\Requests\KirimBuktiRequest;
 use App\Models\Invoice;
 use App\Models\Setting;
 use App\Support\Kas\Pembayaran;
+use App\Support\Midtrans;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -21,17 +22,21 @@ use Illuminate\View\View;
  */
 class BayarController extends Controller
 {
-    public function show(Invoice $invoice): View
+    public function show(Invoice $invoice, Midtrans $midtrans): View
     {
         Gate::authorize('bayar', $invoice);
 
         $invoice->load(['period', 'kumpulan', 'items']);
         $terakhir = $invoice->payments()->latest('id')->first();
 
+        $adaQris = $midtrans->tersediaUntuk(auth()->user());
+        $qris = $adaQris ? $invoice->qris()->berlaku()->latest('id')->first() : null;
+
         $keadaan = match (true) {
             $invoice->status === 'dibatalkan' => abort(404),
             $invoice->status === 'lunas' => 'lunas',
             $invoice->status === 'menunggu_verifikasi' => 'terkirim',
+            $qris !== null => 'qris',
             $invoice->kodeAktif() => 'transfer',
             in_array($terakhir?->status, ['ditolak', 'dibatalkan'], true) => 'ditolak',
             default => 'mulai',
@@ -41,6 +46,8 @@ class BayarController extends Controller
             'tagihan' => $invoice,
             'bayar' => $terakhir,
             'keadaan' => $keadaan,
+            'adaQris' => $adaQris,
+            'qris' => $qris,
             'kembali' => $invoice->kumpulan_id !== null
                 ? route('kumpulan')
                 : route('kas', ['tagihan' => $invoice->id, 'tahun' => $invoice->period?->tahun]),

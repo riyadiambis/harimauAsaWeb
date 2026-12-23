@@ -18,7 +18,42 @@
             <p role="alert" class="mb-5 rounded-kontrol bg-state-late-latar px-5 py-4 font-semibold text-state-late">{{ session('galat') }}</p>
         @endif
 
-        @if ($keadaan === 'transfer')
+        @if ($keadaan === 'qris')
+            <div class="mx-auto grid max-w-[1040px] gap-5 lg:grid-cols-[2fr_3fr]" x-data="tungguQris(@js(route('kas.qris.status', $qris)), {{ $qris->habis_at->getTimestampMs() }})">
+                <section aria-label="Kode QRIS" class="flex flex-col items-center gap-4 rounded-kartu bg-surface p-6 text-center">
+                    <img src="{{ route('kas.qris.gambar', $qris) }}" alt="Kode QRIS senilai {{ $rupiah($qris->nominal) }}" width="300" height="300" class="aspect-square w-full max-w-[300px] rounded-kontrol">
+                    <a href="{{ route('kas.qris.gambar', $qris) }}" download="qris-harimau-asa.png" class="tekan inline-flex min-h-12 items-center rounded-full bg-surface-alt px-6 font-bold">Simpan gambar QRIS</a>
+                </section>
+
+                <section aria-label="Jumlah dan cara bayar" class="rounded-[36px] bg-nila p-6 text-surface md:p-8">
+                    <p>Bayar dengan QRIS</p>
+                    <p class="font-judul text-[clamp(52px,7vw,84px)] leading-[1.16] font-bold">{{ $rupiah($qris->nominal) }}</p>
+                    <p class="mt-1 text-awan">Jumlahnya sudah terisi di kode, jadi tidak perlu mengetik apa pun.</p>
+
+                    <div class="mt-5 h-2 overflow-hidden rounded-full bg-panel-aktif" aria-hidden="true"><div class="ombak h-full rounded-full bg-lampu" :style="`width:${persen}%`"></div></div>
+                    <p class="mt-2 text-label text-awan">Berlaku sampai pukul {{ $qris->habis_at->format('H.i') }}<span x-cloak x-show="sisa > 0">, <span x-text="teks"></span> lagi</span></p>
+
+                    <ol class="mt-6 list-decimal space-y-2 pl-6 marker:font-bold marker:text-lampu">
+                        <li>Pindai kodenya dari aplikasi bank atau dompet digital apa saja.</li>
+                        <li>Membayar dari HP ini? Simpan gambarnya, lalu buka dari galeri di aplikasi bankmu.</li>
+                        <li>Halaman ini berubah sendiri begitu uangnya masuk. Tidak perlu kirim bukti.</li>
+                    </ol>
+
+                    <p role="status" class="mt-6 flex items-center gap-3 rounded-kontrol bg-panel px-5 py-4 font-semibold">
+                        <span class="denyut size-3 flex-none rounded-full bg-lampu" aria-hidden="true"></span>
+                        <span x-text="kabar">Menunggu pembayaranmu</span>
+                    </p>
+                </section>
+
+                @if ($qris->uji)
+                    <section class="rounded-kartu bg-state-due-latar p-6 text-state-due lg:col-span-2">
+                        <h2 class="font-bold">Mode uji, jangan dibayar sungguhan</h2>
+                        <p class="mt-1">Salin alamat gambar ini ke <a href="https://simulator.sandbox.midtrans.com/v2/qris/index" target="_blank" rel="noopener" class="font-bold underline underline-offset-4">simulator Midtrans</a> untuk pura-pura membayar.</p>
+                        <p class="mt-2 break-all">{{ $qris->url_uji }}</p>
+                    </section>
+                @endif
+            </div>
+        @elseif ($keadaan === 'transfer')
             @php
                 $angka = $rupiah($tagihan->nominal_bayar);
                 $lama = (int) Setting::nilai('kode_berlaku_jam') * 3600 * 1000;
@@ -102,14 +137,38 @@
                         @include('kas.unggah')
                     </div>
 
-                    <form method="POST" action="{{ route('kas.kode', $tagihan) }}" class="w-full">
-                        @csrf
-                        <x-tombol jenis="terang" class="w-full">Aku belum transfer, minta kode baru</x-tombol>
-                    </form>
+                    @if ($adaQris)
+                        <form method="POST" action="{{ route('kas.qris.buat', $tagihan) }}" class="w-full">
+                            @csrf
+                            <x-tombol jenis="terang" class="w-full">Aku belum bayar, pakai QRIS</x-tombol>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('kas.kode', $tagihan) }}" class="w-full">
+                            @csrf
+                            <x-tombol jenis="terang" class="w-full">Aku belum transfer, minta kode baru</x-tombol>
+                        </form>
+                    @endif
                 @else
                     <h2 class="font-judul text-judul-bagian text-balance">{{ $rupiah($tagihan->nominal_tagihan) }}</h2>
 
-                    @if ($kantongSiap)
+                    @if ($adaQris)
+                        <p>Pindai satu kode, jumlahnya sudah terisi, dan tagihanmu lunas sendiri begitu uangnya masuk.</p>
+                        <form method="POST" action="{{ route('kas.qris.buat', $tagihan) }}" class="w-full">
+                            @csrf
+                            <x-tombol class="w-full">Bayar dengan QRIS</x-tombol>
+                        </form>
+
+                        @if ($kantongSiap)
+                            <details class="w-full rounded-kartu bg-canvas px-5 text-left">
+                                <summary class="flex min-h-14 cursor-pointer items-center font-bold">Pakai transfer biasa</summary>
+                                <form method="POST" action="{{ route('kas.kode', $tagihan) }}" class="pb-5">
+                                    @csrf
+                                    <p class="mb-4">Buktinya kamu kirim sendiri, lalu diperiksa Sekben Umum.</p>
+                                    <x-tombol jenis="gelap" class="w-full">Minta kode bayar</x-tombol>
+                                </form>
+                            </details>
+                        @endif
+                    @elseif ($kantongSiap)
                         <p>Kamu akan mendapat jumlah transfer dengan dua angka kode di belakangnya, berlaku {{ Setting::nilai('kode_berlaku_jam') }} jam. Kalau pernah minta kode sebelumnya, jangan pakai jumlah yang lama.</p>
                         <form method="POST" action="{{ route('kas.kode', $tagihan) }}" class="w-full">
                             @csrf

@@ -52,6 +52,8 @@ class TerapkanDenda extends Command
             ->where(fn (Builder $query) => $query
                 ->whereNull('kode_expired_at')
                 ->orWhere('kode_expired_at', '<=', now()))
+            // BR-34: begitu juga nominal yang sudah tertulis di QRIS yang berlaku.
+            ->whereDoesntHave('qris', fn (Builder $query) => $query->berlaku())
             ->whereHas('period', fn (Builder $query) => $query
                 ->where('kena_denda', true)
                 ->whereDate('tanggal_tutup', '<', today()))
@@ -75,7 +77,7 @@ class TerapkanDenda extends Command
                 // kode atau mengirim bukti di sela daftar di atas dibaca.
                 $invoice = Invoice::query()->with('period')->lockForUpdate()->findOrFail($invoiceId);
 
-                if ($invoice->status !== 'pending' || $invoice->kodeAktif() || $this->masihTenggang($invoice)) {
+                if ($invoice->status !== 'pending' || $invoice->kodeAktif() || $invoice->qris()->berlaku()->exists() || $this->masihTenggang($invoice)) {
                     return 0;
                 }
 

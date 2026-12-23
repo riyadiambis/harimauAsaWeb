@@ -13,6 +13,8 @@
                     style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#eef1f8">
             </a>
             <p style="margin-top:8px">Ketuk gambar untuk memperbesar.</p>
+        @elseif ($pembayaran->metode === 'qris')
+            <p>Dibayar lewat QRIS dan dipastikan langsung oleh Midtrans, jadi tidak ada gambar bukti.</p>
         @else
             <p>Tidak ada gambar, dicatat langsung oleh Sekben.</p>
         @endif

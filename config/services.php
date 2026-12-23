@@ -28,6 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Kuncinya hanya di .env server. Mode uji berlaku selama `produksi` belum true.
+    'midtrans' => [
+        'aktif' => (bool) env('MIDTRANS_AKTIF', false),
+        'produksi' => (bool) env('MIDTRANS_PRODUKSI', false),
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

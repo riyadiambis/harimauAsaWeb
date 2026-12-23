@@ -273,6 +273,17 @@
     }
 }
 
+.gerak .denyut {
+    animation: denyut 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes denyut {
+    to {
+        opacity: 0.3;
+        transform: scale(0.7);
+    }
+}
+
 .gerak .napas {
     transform-origin: 50% 92%;
     animation: napas 4.2s ease-in-out infinite;

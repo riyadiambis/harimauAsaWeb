@@ -19,6 +19,7 @@ use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 
 class ListBukuKas extends ListRecords
 {
@@ -69,6 +70,25 @@ class ListBukuKas extends ListRecords
                         ->send();
                 }),
 
+            Action::make('pencairan')
+                ->label('Catat pencairan QRIS')
+                ->icon(Heroicon::OutlinedQrCode)
+                ->color('gray')
+                ->visible(fn (): bool => $bolehMenulis() && app(BukuKas::class)->pernahQris())
+                ->modalHeading('Uang QRIS masuk ke kantong')
+                ->modalDescription(fn (): string => 'Yang belum cair Rp'.number_format(app(BukuKas::class)->qrisBelumCair(), 0, ',', '.').'. Salin kedua angkanya dari laporan pencairan di Midtrans.')
+                ->modalSubmitActionLabel('Simpan')
+                ->schema([
+                    TextInput::make('masuk')->label('Uang yang masuk ke kantong')->prefix('Rp')->integer()->minValue(1)->maxValue(1_000_000_000)->required(),
+                    TextInput::make('potongan')->label('Potongan Midtrans')->helperText('Isi 0 kalau tidak ada potongan.')->prefix('Rp')->integer()->minValue(0)->maxValue(1_000_000_000)->default(0)->required(),
+                    DatePicker::make('tanggal')->label('Tanggal')->default(today())->maxDate(today())->required(),
+                ])
+                ->action(fn (array $data) => VerifikasiResource::jalankan(
+                    fn () => app(BukuKas::class)->catatPencairan((int) $data['masuk'], (int) $data['potongan'], $data['tanggal'], auth()->user()),
+                    'Pencairan tercatat',
+                    'Saldo sudah dihitung ulang.',
+                )),
+
             Action::make('catat')
                 ->label('Catat uang')
                 ->icon(Heroicon::OutlinedPlus)
@@ -78,7 +98,8 @@ class ListBukuKas extends ListRecords
                 ->schema([
                     Select::make('kategori')
                         ->label('Jenis')
-                        ->options(MutasiKas::LABEL_KATEGORI)
+                        // Dua kategori QRIS selalu dicatat berpasangan lewat tombolnya sendiri.
+                        ->options(Arr::except(MutasiKas::LABEL_KATEGORI, ['pencairan_qris', 'potongan_qris']))
                         ->required()
                         ->native(false)
                         ->live(),

@@ -99,6 +99,52 @@ Alpine.data('sisaKode', (habis, lama) => ({
     },
 }));
 
+// Menunggu uang QRIS masuk. Server yang bertanya ke Midtrans, halaman ini hanya
+// menanyakan hasilnya, dan berhenti bertanya selama tabnya tidak terlihat.
+Alpine.data('tungguQris', (alamat, habis) => ({
+    sisa: habis - Date.now(),
+    kabar: 'Menunggu pembayaranmu',
+
+    init() {
+        const jam = setInterval(() => {
+            this.sisa = habis - Date.now();
+
+            if (this.sisa <= 0) {
+                clearInterval(jam);
+                window.location.reload();
+            }
+        }, 1000);
+
+        const tanya = () => document.hidden || this.tanya();
+
+        setInterval(tanya, 5000);
+        // Kembali dari aplikasi bank: langsung ditanyakan, tidak menunggu giliran.
+        document.addEventListener('visibilitychange', tanya);
+    },
+
+    async tanya() {
+        try {
+            const jawab = await fetch(alamat, { headers: { Accept: 'application/json' } });
+            const { status } = await jawab.json();
+
+            if (jawab.ok && status !== 'menunggu') {
+                this.kabar = status === 'dibayar' ? 'Uangnya sudah masuk' : 'Kodenya sudah tidak berlaku';
+                window.location.reload();
+            }
+        } catch {
+            // Sinyal putus sebentar. Dicoba lagi di giliran berikutnya.
+        }
+    },
+
+    get teks() {
+        return `${Math.max(1, Math.ceil(this.sisa / 60000))} menit`;
+    },
+
+    get persen() {
+        return Math.max(0, Math.min(100, this.sisa / 9000));
+    },
+}));
+
 Alpine.data('salin', (isi) => ({
     sudah: false,
 

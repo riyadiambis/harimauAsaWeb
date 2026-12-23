@@ -100,11 +100,12 @@ class VerifikasiResource extends Resource
                     ->label('Periksa')
                     ->icon(Heroicon::OutlinedMagnifyingGlass)
                     ->visible(fn (Payment $record): bool => auth()->user()?->can('putuskan', $record) ?? false)
-                    ->modalHeading(fn (Payment $record): string => 'Bukti dari '.$record->invoice->user->nama)
+                    ->modalHeading(fn (Payment $record): string => ($record->metode === 'qris' ? 'Kelebihan bayar dari ' : 'Bukti dari ').$record->invoice->user->nama)
                     ->modalWidth(Width::FourExtraLarge)
                     ->modalContent(fn (Payment $record): View => view('filament.bukti-bayar', ['pembayaran' => $record]))
                     ->schema([
                         TextInput::make('nominal_diterima')
+                            ->visible(fn (Payment $record): bool => $record->metode !== 'qris')
                             ->label('Uang yang masuk ke kantong')
                             ->helperText('Lihat di mutasi kantong, ketik sampai angka terakhir.')
                             ->prefix('Rp')
@@ -116,7 +117,7 @@ class VerifikasiResource extends Resource
                     ->modalSubmitActionLabel('Setujui, uangnya sudah masuk')
                     ->action(fn (Payment $record, array $data) => self::jalankan(
                         function () use ($record, $data): void {
-                            app(Pembayaran::class)->setujui($record, (int) $data['nominal_diterima'], auth()->user());
+                            app(Pembayaran::class)->setujui($record, (int) ($data['nominal_diterima'] ?? 0), auth()->user());
                         },
                         'Pembayaran disetujui',
                         $record->invoice->user->nama.' lunas untuk '.$record->invoice->labelUntuk().'.',

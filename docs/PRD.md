@@ -24,7 +24,7 @@ Aplikasi web tunggal yang menggabungkan **profil publik** perguruan Pertalian Si
 
 Sisi publik memperkenalkan perguruan lewat halaman profil, struktur kepengurusan, artikel, pengumuman, dan galeri. Sisi anggota menangani tagihan kas bulanan, denda keterlambatan otomatis, pembayaran lewat QRIS, verifikasi oleh Sekben Umum, pengumpulan dana insidental, dan pustaka materi jurus untuk Warga.
 
-Di-deploy sendiri di mini PC dengan domain sendiri. Tanpa payment gateway berbayar — pembayaran diverifikasi lewat kombinasi kode unik nominal dan bukti transfer.
+Di-deploy sendiri di mini PC dengan domain sendiri. Pembayaran utama lewat QRIS Midtrans yang lunas sendiri (diputuskan 23 Desember 2026, menggantikan "tanpa payment gateway berbayar"). Transfer dengan kode unik dan bukti tetap ada sebagai cadangan.
 
 ## 2. Masalah yang dipecahkan
 
@@ -49,7 +49,6 @@ Di-deploy sendiri di mini PC dengan domain sendiri. Tanpa payment gateway berbay
 ## 4. Bukan tujuan (v1)
 
 - Aplikasi mobile native
-- Payment gateway berbayar
 - Absensi latihan
 - Sistem ujian kenaikan tingkat (LMS hanya pustaka referensi, tanpa progres atau kuis)
 - Multi-perguruan
@@ -141,7 +140,7 @@ ANGGOTA (butuh login)
   /dashboard            Isi berbeda menurut tingkat keanggotaan
   /kas                  Tagihan & riwayat (Warga)
   /kas/{id}             Detail tagihan + rincian denda
-  /kas/{id}/bayar       Pembayaran (QRIS + kode unik + unggah bukti)
+  /kas/{id}/bayar       Pembayaran (QRIS otomatis, cadangan: kode unik + unggah bukti)
   /kumpulan             Daftar pengumpulan dana yang menyangkut dirinya
   /materi               LMS pustaka jurus (khusus Warga)
   /materi/{slug}        Detail materi
@@ -299,6 +298,14 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-8** Data pembayaran tidak pernah dihapus permanen. Soft delete. Penolakan mengubah status, tidak menghapus baris.
 - **BR-9** Sistem tidak pernah meluluskan pembayaran otomatis hanya berdasarkan tangkapan layar. Tangkapan layar adalah alat bantu isi form, bukan bukti sah.
 
+### QRIS otomatis (Midtrans)
+
+- **BR-32** Satu QRIS untuk satu tagihan, nominalnya sudah terisi dan berlaku 15 menit. Menekan tombol dua kali memakai QRIS yang sama. Tidak memakai angka kode.
+- **BR-33** Tagihan hanya lunas kalau Midtrans sendiri menjawab lunas saat ditanya memakai kunci kita, dan nominalnya sama persis. Isi kabar yang masuk ke `/midtrans/kabar` tidak pernah dipercaya langsung. Uang yang masuk untuk tagihan yang sudah lunas atau gugur tetap dicatat dan masuk antrean Sekben.
+- **BR-34** QRIS yang masih berlaku membekukan nominal, sama seperti BR-5: job denda melewatinya.
+- **BR-35** Uang QRIS dihitung "belum cair" sampai Sekben mencatat pencairannya. Potongan Midtrans ditanggung kas, tidak ditagihkan ke anggota, dan tampil sebagai pengeluaran di laporan. Pencocokan BR-18 memakai uang yang sudah cair.
+- Mode uji Midtrans hanya muncul untuk akun uji, karena bisa "dibayar" tanpa uang. Kunci Midtrans hanya di `.env` server.
+
 ### Keanggotaan
 
 - **BR-10** Yang kena tagihan kas bulanan: `tingkat_keanggotaan = warga` **DAN** `status = aktif`. Tingkat `anggota` tidak kena kas bulanan — mereka hanya kena Kumpulan.
@@ -345,6 +352,7 @@ Saat anggota menekan "Bayar" pada tagihan Rp6.000: sistem memberi kode 43, `nomi
 |---|---|---|
 | `kas:terbitkan-tagihan` | Tgl 1, 00:05 | Tagihan untuk semua Warga aktif |
 | `kas:terapkan-denda` | Tgl 6, 00:05 | Tambah item denda sesuai BR-3 dan BR-5 |
+| `kas:periksa-qris` | Tiap menit | Tanyakan QRIS yang masih menunggu ke Midtrans (BR-33) |
 | `kas:lepas-kode` | Tiap 10 menit | Bebaskan kode unik kedaluwarsa |
 | `kas:pengingat` | Tgl 3, 5, 6 pukul 08:00 | Notifikasi tagihan; tgl 5 berisi peringatan denda besok |
 | `kas:backup` | Harian 02:00 | Dump database + salin folder unggahan |

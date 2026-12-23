@@ -22,6 +22,11 @@ Schedule::command('kas:terapkan-denda')
     ->dailyAt('00:10')
     ->timezone('Asia/Makassar');
 
+Schedule::command('kas:periksa-qris')
+    ->everyMinute()
+    ->withoutOverlapping(10)
+    ->timezone('Asia/Makassar');
+
 Schedule::command('kas:lepas-kode')
     ->everyTenMinutes()
     ->timezone('Asia/Makassar');

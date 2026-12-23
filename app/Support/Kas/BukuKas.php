@@ -2,10 +2,13 @@
 
 namespace App\Support\Kas;
 
+use App\Exceptions\KasException;
 use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Models\MutasiKas;
 use App\Models\Payment;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * BR-28: saldo yang seharusnya ada di kantong.
@@ -34,6 +37,47 @@ class BukuKas
     {
         return (int) Payment::where('status', 'disetujui')->where('metode', 'tunai')->sum('nominal_diterima')
             - (int) MutasiKas::where('kategori', 'setoran_tunai')->sum('nominal');
+    }
+
+    /**
+     * Uang QRIS yang sudah dibayar anggota tapi belum masuk kantong. Pencairan
+     * dicatat sebesar uang sebelum dipotong, potongannya di baris sendiri.
+     */
+    public function qrisBelumCair(): int
+    {
+        return (int) Payment::where('status', 'disetujui')->where('metode', 'qris')->sum('nominal_diterima')
+            - (int) MutasiKas::where('kategori', 'pencairan_qris')->sum('nominal');
+    }
+
+    public function pernahQris(): bool
+    {
+        return Payment::where('metode', 'qris')->exists();
+    }
+
+    /** Uang yang cair ke kantong dan potongannya, dicatat berpasangan. */
+    public function catatPencairan(int $masuk, int $potongan, string $tanggal, User $pencatat): void
+    {
+        $kotor = $masuk + $potongan;
+
+        if ($masuk < 1 || $potongan < 0) {
+            throw KasException::catatanBukuKas('Uang yang masuk harus lebih dari nol.');
+        }
+
+        DB::transaction(function () use ($kotor, $potongan, $tanggal, $pencatat): void {
+            // Dikunci supaya dua pencatatan bersamaan tidak melebihi sisanya.
+            Payment::where('metode', 'qris')->lockForUpdate()->pluck('id');
+
+            if ($kotor > $this->qrisBelumCair()) {
+                throw KasException::catatanBukuKas('Jumlahnya melebihi uang QRIS yang belum cair. Cek lagi angkanya di Midtrans.');
+            }
+
+            $isi = ['tanggal' => $tanggal, 'dicatat_oleh' => $pencatat->getKey()];
+            MutasiKas::create([...$isi, 'kategori' => 'pencairan_qris', 'nominal' => $kotor, 'keterangan' => 'Pencairan dari Midtrans, sebelum potongan']);
+
+            if ($potongan > 0) {
+                MutasiKas::create([...$isi, 'kategori' => 'potongan_qris', 'nominal' => $potongan, 'keterangan' => 'Potongan QRIS oleh Midtrans']);
+            }
+        });
     }
 
     /** Tagihan yang belum lunas, termasuk yang buktinya sedang diperiksa. */

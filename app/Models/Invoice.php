@@ -241,6 +241,14 @@ class Invoice extends Model
     }
 
     /**
+     * @return HasMany<Qris, $this>
+     */
+    public function qris(): HasMany
+    {
+        return $this->hasMany(Qris::class);
+    }
+
+    /**
      * @return HasMany<InvoiceItem, $this>
      */
     public function items(): HasMany

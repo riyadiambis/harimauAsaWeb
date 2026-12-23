@@ -13,6 +13,7 @@ use App\Http\Controllers\KasController;
 use App\Http\Controllers\KumpulanController;
 use App\Http\Controllers\MateriController;
 use App\Http\Controllers\ProfilSayaController;
+use App\Http\Controllers\QrisController;
 use App\Http\Controllers\StrukturController;
 use App\Http\Controllers\UnduhLaporanController;
 use App\Models\Materi;
@@ -90,10 +91,17 @@ Route::middleware(['auth', 'sandi.diganti'])->group(function () {
     Route::post('/kas/{invoice}/kode', [BayarController::class, 'kode'])->whereNumber('invoice')->middleware('throttle:bayar')->name('kas.kode');
     Route::post('/kas/{invoice}/bukti', [BayarController::class, 'bukti'])->whereNumber('invoice')->middleware('throttle:bayar')->name('kas.bukti.kirim');
 
+    // QRIS otomatis lewat Midtrans.
+    Route::post('/kas/{invoice}/qris', [QrisController::class, 'buat'])->whereNumber('invoice')->middleware('throttle:bayar')->name('kas.qris.buat');
+    Route::get('/kas/qris/{qris}/gambar', [QrisController::class, 'gambar'])->whereNumber('qris')->name('kas.qris.gambar');
+    Route::get('/kas/qris/{qris}/status', [QrisController::class, 'status'])->whereNumber('qris')->middleware('throttle:qris-status')->name('kas.qris.status');
+
     // Bukti transfer di disk privat. Yang boleh membukanya diputuskan PaymentPolicy.
     Route::get('/kas/bukti/{payment}', BuktiBayarController::class)->name('kas.bukti');
     Route::get('/buku-kas/nota/{mutasi}', [BuktiBayarController::class, 'nota'])->whereNumber('mutasi')->name('kas.nota');
 });
+
+Route::post('/midtrans/kabar', [QrisController::class, 'kabar'])->middleware('throttle:120,1')->name('midtrans.kabar');
 
 // Menimpa POST /admin/logout milik Filament dengan jalur keluar aplikasi.
 //

@@ -37,6 +37,7 @@ class Payment extends Model
         'transfer' => 'Transfer',
         'tunai' => 'Tunai',
         'subsidi' => 'Ditanggung perguruan',
+        'qris' => 'QRIS otomatis',
     ];
 
     /** @var array<string, string> */
@@ -83,6 +84,11 @@ class Payment extends Model
      */
     public function peringatan(): array
     {
+        // Tidak ada gambar yang perlu dicocokkan, uangnya sudah pasti masuk.
+        if ($this->metode === 'qris') {
+            return $this->catatan === null ? [] : [$this->catatan];
+        }
+
         $peringatan = [];
 
         if ($this->bukti_hash !== null) {

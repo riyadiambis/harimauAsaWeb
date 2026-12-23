@@ -64,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
             });
         });
 
+        // Halaman bayar bertanya tiap lima detik, jadi dua tab pun masih muat.
+        RateLimiter::for('qris-status', fn (Request $request) => Limit::perMinute(40)->by($request->user()?->id ?: $request->ip()));
+
         RateLimiter::for('cek-username', function (Request $request) {
             return Limit::perMinute(30)->by($request->ip());
         });
