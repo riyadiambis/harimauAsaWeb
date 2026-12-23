@@ -14,7 +14,7 @@
         $kas ? ['kas', 'Kas', 'Kas', route('kas'), true] : null,
         ['kumpulan', 'Kumpulan', 'Kumpulan', route('kumpulan'), ! ($kas && $warga)],
         $warga ? ['materi', 'Materi jurus', 'Materi', route('materi'), true] : null,
-        ['kabar', 'Kabar', 'Kabar', route('kabar'), true],
+        ['kabar', 'Kabar', 'Kabar', route('kabar-anggota'), true],
         ['saya', 'Profil saya', 'Saya', route('profil-saya'), true],
         $user->punyaHakAkses() ? ['panel', 'Panel pengelola', 'Panel', url('/admin'), false] : null,
     ]);

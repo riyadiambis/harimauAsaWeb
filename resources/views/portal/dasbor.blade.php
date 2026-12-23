@@ -59,7 +59,7 @@
                     <ul class="mt-2">
                         @foreach ($pengumuman as $post)
                             <li class="border-line-kontrol/50 not-last:border-b">
-                                <a href="{{ $post->alamat() }}" class="block py-3">
+                                <a href="{{ route('kabar-anggota.baca', $post->slug) }}" class="block py-3">
                                     <span class="block font-bold">{{ $post->judul }}</span>
                                     <span class="block text-label text-ink-muted">{{ $post->penting ? 'Penting, ' : '' }}{{ $post->published_at->translatedFormat('j F Y') }}</span>
                                 </a>

@@ -10,6 +10,7 @@ use App\Http\Controllers\BayarController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BuktiBayarController;
 use App\Http\Controllers\DasborController;
+use App\Http\Controllers\KabarAnggotaController;
 use App\Http\Controllers\KabarController;
 use App\Http\Controllers\KasController;
 use App\Http\Controllers\KumpulanController;
@@ -96,6 +97,9 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
         Route::get('/materi/{slug}', [MateriController::class, 'show'])->name('materi.baca');
     });
 
+    // Kabar di bingkai anggota. Halaman umumnya /artikel.
+    Route::get('/kabar', [KabarAnggotaController::class, 'index'])->name('kabar-anggota');
+    Route::get('/kabar/{slug}', [KabarAnggotaController::class, 'baca'])->name('kabar-anggota.baca');
     Route::get('/laporan-kas', LaporanAnggotaController::class)->name('laporan');
     Route::get('/laporan-kas/unduh', UnduhLaporanController::class)->name('laporan.unduh');
 

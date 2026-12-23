@@ -326,6 +326,10 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - `public/sw.js` menyimpan gaya, skrip, huruf, dan gambar di perangkat. Halaman, data kas, foto anggota, dan bukti bayar tidak pernah disimpan
 - Panel berpindah menu tanpa memuat ulang halaman (`spa()`)
 
+### Kabar anggota
+
+- **BR-39** Menu Kabar anggota membuka `/kabar`, di dalam bingkai anggota: pengumuman penting di atas, dengan pilihan Pengumuman, Artikel, dan Khusus anggota. `/artikel` tetap halaman umum
+
 ### Jadwal latihan
 
 - **BR-37** Jadwal dan tempat latihan tiap ranting diisi di panel, tampil di beranda dan Struktur kalau sudah diisi

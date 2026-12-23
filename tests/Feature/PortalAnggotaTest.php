@@ -210,4 +210,27 @@ class PortalAnggotaTest extends TestCase
             }
         }
     }
+
+    public function test_kabar_anggota_tetap_di_bingkai_anggota(): void
+    {
+        $buat = fn (array $isi): Post => Post::factory()->create(['status' => 'terbit', 'published_at' => now()->subDay(), ...$isi]);
+        $artikel = $buat(['tipe' => 'artikel', 'judul' => 'Sejarah kuntau', 'visibilitas' => 'publik', 'konten' => '<p>Isi</p><script>alert(1)</script>']);
+        $dalam = $buat(['tipe' => 'pengumuman', 'judul' => 'Latihan pindah hari', 'visibilitas' => 'anggota', 'penting' => true, 'published_at' => now()->subWeek()]);
+        $draf = $buat(['tipe' => 'artikel', 'judul' => 'Belum jadi', 'status' => 'draft']);
+
+        $this->get('/kabar')->assertRedirect(route('masuk'));
+        $this->get("/kabar/{$dalam->slug}")->assertRedirect(route('masuk'));
+
+        $this->actingAs($this->orang('anggota'));
+        // Yang penting di atas walau lebih lama, dan menunya tetap terlihat.
+        $this->get('/kabar')->assertOk()->assertSeeInOrder(['Latihan pindah hari', 'Sejarah kuntau'])->assertSee('Beranda saya')->assertDontSee('Belum jadi');
+        $this->get('/kabar?isi=artikel')->assertSee('Sejarah kuntau')->assertDontSee('Latihan pindah hari');
+        $this->get('/kabar?isi=anggota')->assertSee('Latihan pindah hari')->assertDontSee('Sejarah kuntau');
+        $this->get('/kabar?isi[]=x')->assertOk();
+
+        $this->get("/kabar/{$artikel->slug}")->assertOk()->assertSee('Beranda saya')->assertDontSee('alert(1)', false)->assertSee(rawurlencode($artikel->alamat()), false);
+        $this->get("/kabar/{$dalam->slug}")->assertOk()->assertDontSee('wa.me/?text=', false);
+        $this->get("/kabar/{$draf->slug}")->assertNotFound();
+        $this->get('/dashboard')->assertSee(route('kabar-anggota.baca', $dalam->slug), false);
+    }
 }
