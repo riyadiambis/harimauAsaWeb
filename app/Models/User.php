@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
 // harus_ganti_sandi sengaja tidak fillable — hanya Admin yang boleh mengubahnya
 // (B-6), jadi jangan sampai tertembus mass-assignment dari form pendaftaran.
 #[Fillable(['nama', 'username', 'email', 'no_hp', 'password'])]
-#[Hidden(['password', 'remember_token', 'dua_langkah_kunci'])]
+#[Hidden(['password', 'remember_token', 'dua_langkah_kunci', 'google_id', 'google_email'])]
 class User extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<UserFactory> */
@@ -56,7 +56,7 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     public function kolomDiaudit(): array
     {
-        return ['nama', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin', 'harus_ganti_sandi', 'dua_langkah_sejak'];
+        return ['nama', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin', 'harus_ganti_sandi', 'dua_langkah_sejak', 'google_sejak'];
     }
 
     /**
@@ -69,6 +69,7 @@ class User extends Authenticatable implements FilamentUser, HasName
         return [
             'dua_langkah_kunci' => 'encrypted',
             'dua_langkah_sejak' => 'datetime',
+            'google_sejak' => 'datetime',
             'password' => 'hashed',
             'is_editor' => 'boolean',
             'is_guru_besar' => 'boolean',
@@ -157,9 +158,17 @@ class User extends Authenticatable implements FilamentUser, HasName
     {
         $this->password = $sandiSementara;
         $this->harus_ganti_sandi = true;
+        // Kalau akunnya sempat dikuasai orang, pintu Google-nya ikut ditutup.
+        $this->forceFill(['google_id' => null, 'google_email' => null, 'google_sejak' => null]);
         // "Ingat saya" di perangkat lama ikut mati. Sesinya diakhiri AuthenticateSession.
         $this->setRememberToken(Str::random(60));
         $this->save();
+    }
+
+    /** BR-45. Null berarti tautannya dilepas. */
+    public function tautkanGoogle(?string $id, ?string $email = null): void
+    {
+        $this->forceFill(['google_id' => $id, 'google_email' => $id === null ? null : $email, 'google_sejak' => $id === null ? null : now()])->save();
     }
 
     /**

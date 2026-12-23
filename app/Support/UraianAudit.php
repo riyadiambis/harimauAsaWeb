@@ -62,6 +62,7 @@ class UraianAudit
         'is_admin' => 'Hak Admin',
         'harus_ganti_sandi' => 'Wajib ganti sandi',
         'dua_langkah_sejak' => 'Kode dua langkah menyala sejak',
+        'google_sejak' => 'Akun Google tertaut sejak',
         'no_warga' => 'Nomor warga',
         'tingkatan' => 'Sabuk',
         'dihapuskan' => 'Dibebaskan',

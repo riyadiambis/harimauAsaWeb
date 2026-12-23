@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Google;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,7 +40,8 @@ class HeaderKeamanan
             'frame-src https://www.youtube-nocookie.com',
             "object-src 'none'",
             "base-uri 'self'",
-            "form-action 'self'",
+            // Tombol tautkan Google berakhir di halaman Google.
+            "form-action 'self'".(Google::aktif() ? ' https://accounts.google.com' : ''),
             "frame-ancestors 'self'",
         ]));
         $kepala->set('Referrer-Policy', 'strict-origin-when-cross-origin');

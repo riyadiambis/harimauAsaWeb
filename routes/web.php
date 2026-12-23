@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\CekUsernameController;
 use App\Http\Controllers\Auth\DaftarController;
 use App\Http\Controllers\Auth\DuaLangkahController;
 use App\Http\Controllers\Auth\GantiSandiController;
+use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\MasukController;
 use App\Http\Controllers\Auth\PerangkatController;
 use App\Http\Controllers\BayarController;
@@ -66,6 +67,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/masuk', [MasukController::class, 'store'])->middleware('throttle:masuk');
 });
 
+// BR-45. Kembalinya dipakai untuk masuk dan untuk menautkan, jadi di luar grup guest.
+Route::get('/masuk/google', [GoogleController::class, 'masuk'])->middleware(['guest', 'throttle:20,1'])->name('google.masuk');
+Route::get('/masuk/google/kembali', [GoogleController::class, 'kembali'])->middleware('throttle:20,1')->name('google.kembali');
+
 // Di luar grup guest: halaman konfirmasi setelah daftar (A-4, tanpa auto-login).
 Route::get('/daftar/selesai', [DaftarController::class, 'selesai'])->name('daftar.selesai');
 
@@ -84,6 +89,10 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
     Route::delete('/perangkat', [PerangkatController::class, 'keluarkan'])->middleware('throttle:sandi')->name('perangkat.keluarkan');
     Route::post('/dua-langkah', [DuaLangkahController::class, 'pasang'])->middleware('throttle:kode-masuk')->name('dua-langkah.pasang');
     Route::delete('/dua-langkah', [DuaLangkahController::class, 'matikan'])->middleware('throttle:kode-masuk')->name('dua-langkah.matikan');
+
+    Route::get('/google', [GoogleController::class, 'atur'])->name('google');
+    Route::post('/google', [GoogleController::class, 'tautkan'])->middleware('throttle:sandi');
+    Route::delete('/google', [GoogleController::class, 'lepas'])->middleware('throttle:sandi');
 
     Route::get('/ganti-sandi', [GantiSandiController::class, 'edit'])->name('ganti-sandi.edit');
     Route::put('/ganti-sandi', [GantiSandiController::class, 'update'])->middleware('throttle:sandi')->name('ganti-sandi.update');

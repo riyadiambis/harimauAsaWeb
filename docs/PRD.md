@@ -337,6 +337,7 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-42** Guru Besar dan Sekben mengisi absensi latihan di `/admin/absensi`: satu ranting satu kali per hari, pilihannya hadir, izin, atau tidak hadir. Anggota melihat catatannya sendiri di `/latihan`. Hak khusus pelatih menunggu keputusan rapat
 - **BR-43** Tanggal ganti sabuk tercatat sendiri dan tampil di Profil saya. Yang lama diisi pengurus lewat Riwayat sabuk di tabel Anggota
 - **BR-44** Anggota aktif punya kartu digital di `/kartu`. QR-nya membuka `/kartu/{kode}` yang menampilkan nama, nomor induk, tingkat, sabuk, dan ranting, dan menolak yang sudah tidak aktif. Kodenya acak dan bisa diganti pemiliknya
+- **BR-45** Akun yang sudah ada bisa ditautkan ke satu akun Google di Profil saya, dengan memasukkan kata sandi. Sesudah itu bisa masuk lewat Google. Google tidak membuat akun baru: pendaftaran tetap lewat persetujuan pengurus. Kode dua langkah tetap diminta, dan reset sandi oleh pengurus melepas tautannya
 
 ### Jadwal latihan
 

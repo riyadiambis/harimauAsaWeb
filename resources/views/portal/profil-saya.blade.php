@@ -81,6 +81,7 @@
                     [route('ganti-sandi.edit'), 'Ganti kata sandi'],
                     [route('perangkat'), 'Perangkat yang masuk'],
                     [route('dua-langkah'), 'Kode masuk dua langkah: '.($user->dua_langkah_sejak ? 'menyala' : 'mati')],
+                    App\Support\Google::aktif() || $user->google_id ? [route('google'), 'Masuk dengan Google: '.($user->google_id ? 'tertaut' : 'belum')] : null,
                     [route('kumpulan'), 'Kumpulan dana'],
                     $user->bolehLihatLaporan() ? [route('laporan'), 'Laporan kas perguruan'] : null,
                     [route('struktur'), 'Struktur dan daftar anggota'],

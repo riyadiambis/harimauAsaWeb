@@ -35,6 +35,12 @@ return [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
     ],
 
+    // Masuk dengan Google. Mati selama kosong.
+    'google' => [
+        'id' => env('GOOGLE_ID'),
+        'rahasia' => env('GOOGLE_RAHASIA'),
+    ],
+
     // Kunci notifikasi perangkat, dibuat `php artisan pengingat:pasang-kunci`.
     'pengingat' => [
         'publik' => env('PENGINGAT_PUBLIK'),

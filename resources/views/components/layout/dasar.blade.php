@@ -27,7 +27,7 @@
 
     {{-- Halaman berikutnya diambil saat jari atau kursor mendekati tautannya. --}}
     <script type="speculationrules">
-        {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/admin*","/storage/*","/laporan-kas/unduh*","/kas/bukti/*","/kas/*/bayar","/buku-kas/*"]}},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}
+        {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/admin*","/storage/*","/laporan-kas/unduh*","/kas/bukti/*","/masuk/google*","/kas/*/bayar","/buku-kas/*"]}},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}
     </script>
 </body>
 </html>

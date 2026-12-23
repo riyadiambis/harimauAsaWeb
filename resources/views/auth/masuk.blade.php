@@ -49,6 +49,10 @@
         <x-tombol>Masuk</x-tombol>
     </form>
 
+    @if (App\Support\Google::aktif())
+        <a href="{{ route('google.masuk') }}" class="tekan inline-flex min-h-14 items-center justify-center rounded-full border-2 border-line-kontrol bg-surface px-7 text-isi font-bold text-malam hover:bg-surface-alt">Masuk dengan Google</a>
+    @endif
+
     <div class="flex flex-col gap-2 text-center">
         <p class="text-isi text-ink-muted">
             Belum punya akun?
