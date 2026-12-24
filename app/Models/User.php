@@ -190,7 +190,7 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     public function semuaHak(): array
     {
-        return array_values(array_diff(Hak::rapikan([...($this->hak ?? []), ...($this->hak_dari_jabatan ?? [])]), [Hak::ADMIN]));
+        return Hak::rapikan([...($this->hak ?? []), ...($this->hak_dari_jabatan ?? [])]);
     }
 
     /**
@@ -258,7 +258,7 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     public function daftarHakAkses(): string
     {
-        return collect($this->hak_dari_jabatan ? $this->jabatanBerlaku()->filter(fn (Jabatan $j): bool => filled($j->hak))->pluck('nama_jabatan') : [])
+        return collect($this->hak_dari_jabatan ? $this->jabatanBerlaku()->filter(fn (Jabatan $j): bool => filled($j->hak) || $j->pucuk !== null)->pluck('nama_jabatan') : [])
             ->when($this->is_guru_besar, fn (Collection $c) => $c->push('Guru Besar'))
             ->when($this->is_admin, fn (Collection $c) => $c->push('Admin'))
             ->push(...Hak::ringkas(array_values(array_diff($this->hak ?? [], $this->hak_dari_jabatan ?? []))))
@@ -366,6 +366,12 @@ class User extends Authenticatable implements FilamentUser, HasName
         return Attribute::make(
             set: fn (string $value) => Str::lower($value),
         );
+    }
+
+    /** BR-56. */
+    public function perluMelengkapi(): bool
+    {
+        return $this->member?->status === 'aktif' && (blank($this->no_hp) || $this->member->ranting_id === null);
     }
 
     /** Halaman pertama sesudah masuk. Pengurus langsung ke tempat kerjanya. */

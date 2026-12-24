@@ -15,6 +15,6 @@ class CreateJabatan extends CreateRecord
     /** @param  array<string, mixed>  $data */
     protected function handleRecordCreation(array $data): Model
     {
-        return JabatanForm::simpan(new Jabatan, $data);
+        return JabatanForm::simpanAtauGalat(new Jabatan, $data);
     }
 }

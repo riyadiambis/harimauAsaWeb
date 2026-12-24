@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 /**
  * BR-53: siapa boleh memberi hak apa, ke jabatan yang mana.
  *
- * Admin dan Guru Besar bebas, kecuali hak Admin yang hanya dititipkan Admin.
+ * Admin dan Guru Besar bebas. Pemegang jabatan pucuk diatur Pucuk (BR-55).
  * Selain itu, pemberi hak hanya mengurus kotak di bawah jabatannya sendiri,
  * hanya hak yang tercantum di "boleh diberikan", dan hanya di wilayahnya.
  */
@@ -23,8 +23,7 @@ class WewenangJabatan
     public static function bisaDiberi(User $aktor, ?Jabatan $jabatan, ?int $atasan = null): array
     {
         return match (true) {
-            $aktor->is_admin => [...array_keys(Hak::RINCI), Hak::ADMIN],
-            $aktor->is_guru_besar => array_keys(Hak::RINCI),
+            $aktor->is_admin, $aktor->is_guru_besar => array_keys(Hak::RINCI),
             default => Hak::rapikan(self::pemberi($aktor, $jabatan?->exists ? $jabatan : Jabatan::find($atasan), $jabatan?->exists !== true)->flatMap(fn (Jabatan $j): array => $j->boleh_beri ?? [])),
         };
     }
@@ -34,8 +33,13 @@ class WewenangJabatan
     {
         $membawa = [...($jabatan->hak ?? []), ...($jabatan->boleh_beri ?? [])];
 
-        if ($aktor->is_admin || ($aktor->is_guru_besar && ! in_array(Hak::ADMIN, $membawa, true))) {
+        if ($aktor->is_admin || $aktor->is_guru_besar) {
             return true;
+        }
+
+        // Ketua boleh membukanya untuk mengusulkan pergantian (BR-55).
+        if ($jabatan->pucuk !== null) {
+            return Pucuk::dipegang($aktor) !== null;
         }
 
         if ($membawa === [] && $aktor->punya('struktur')) {
@@ -61,8 +65,8 @@ class WewenangJabatan
             return 'Jabatan ini hanya bisa diubah oleh yang memberi haknya.';
         }
 
-        if (in_array(Hak::ADMIN, [...$hak, ...$beri], true)) {
-            return 'Hak Admin hanya bisa dititipkan oleh Admin.';
+        if ($jabatan->pucuk !== null && ! $aktor->is_guru_besar) {
+            return $jabatan->isDirty() ? 'Untuk jabatan pucuk, kamu hanya bisa mengusulkan pemegangnya.' : null;
         }
 
         $mengangkat = ($hak !== [] || $beri !== []) && (! $jabatan->exists || $jabatan->isDirty(['hak', 'boleh_beri', 'user_id', 'ranting_id', 'wilayah_id', 'parent_id']));

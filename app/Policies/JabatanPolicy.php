@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Jabatan;
 use App\Models\User;
+use App\Support\Pucuk;
 use App\Support\WewenangJabatan;
 
 /**
@@ -13,7 +14,7 @@ class JabatanPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $this->create($user);
+        return $this->create($user) || Pucuk::dipegang($user) !== null;
     }
 
     public function view(User $user, Jabatan $jabatan): bool
@@ -44,6 +45,6 @@ class JabatanPolicy
 
     public function delete(User $user, Jabatan $jabatan): bool
     {
-        return $this->update($user, $jabatan);
+        return $jabatan->pucuk === null && $this->update($user, $jabatan);
     }
 }

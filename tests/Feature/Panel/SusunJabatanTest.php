@@ -174,4 +174,20 @@ class SusunJabatanTest extends TestCase
         $this->assertGreaterThan($letak[$sekben->id]['y'], $letak[$cabang->id]['y']);
         $this->get('/struktur')->assertOk()->assertSee('Sekben');
     }
+
+    public function test_pendamping_dibagi_kiri_dan_kanan_tanpa_bertumpuk(): void
+    {
+        $atas = $this->jabatan('Ketua');
+        foreach (['S', 'B', 'A'] as $n => $nama) {
+            $this->jabatan($nama, $atas, $n + 1, ['pendamping' => true]);
+        }
+        $cabang = $this->jabatan('Cabang', $atas);
+        $this->jabatan('Ranting', $cabang);
+
+        $letak = TataBagan::letak(Jabatan::pohon($this->periode->id));
+        $kiri = collect($letak)->where('y', 0)->where('x', '<', $letak[$atas->id]['x'])->count();
+        $this->assertSame([1, 0], [$kiri, min(array_column($letak, 'x'))]);
+        $this->assertSame($letak[$atas->id]['x'], $letak[$cabang->id]['x']);
+        $this->assertCount(6, collect($letak)->unique(fn (array $k): string => $k['x'].','.$k['y']));
+    }
 }

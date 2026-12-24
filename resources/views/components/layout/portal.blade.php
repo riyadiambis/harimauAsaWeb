@@ -24,7 +24,7 @@
     <div class="md:grid md:min-h-screen md:grid-cols-[248px_minmax(0,1fr)]">
         <div class="hidden px-4 py-7 text-awan md:block">
             <div class="sticky top-7 flex flex-col gap-6">
-                <x-logo class="px-3" />
+                <x-logo class="gap-2.5 px-2 text-[21px]" />
 
                 <nav aria-label="Portal" class="flex flex-col gap-1">
                     @foreach ($menu as [$ikon, $label, , $alamat])

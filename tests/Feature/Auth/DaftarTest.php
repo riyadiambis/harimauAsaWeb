@@ -119,15 +119,11 @@ class DaftarTest extends TestCase
     }
 
     /** A-3. */
-    public function test_kata_sandi_minimal_delapan_karakter_dan_harus_cocok(): void
+    public function test_kata_sandi_minimal_delapan_karakter(): void
     {
         $this->post('/daftar', $this->isian([
             'password' => 'pendek',
             'password_confirmation' => 'pendek',
-        ]))->assertSessionHasErrors('password');
-
-        $this->post('/daftar', $this->isian([
-            'password_confirmation' => 'bedasendiri',
         ]))->assertSessionHasErrors('password');
 
         $this->assertSame(0, User::count());

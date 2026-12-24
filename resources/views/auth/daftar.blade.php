@@ -1,23 +1,49 @@
+{{-- Dua langkah pendek. Tanpa JavaScript keduanya tampil sekaligus. Ranting
+     ditanyakan sesudah akunnya disetujui, di halaman Lengkapi datamu. --}}
 <x-layout.auth judul="Daftar">
-    <form method="POST" action="{{ route('daftar') }}" class="flex flex-col gap-6">
+    <form method="POST" action="{{ route('daftar') }}" class="flex flex-col gap-6"
+        x-data="{
+            langkah: @js($errors->hasAny(['username', 'password']) && ! $errors->hasAny(['nama', 'no_hp', 'persetujuan']) ? 2 : 1),
+            lanjut() {
+                const salah = [...this.$refs.satu.querySelectorAll('input')].find((i) => ! i.checkValidity());
+                if (salah) return salah.reportValidity();
+                this.langkah = 2;
+                this.$nextTick(() => document.getElementById('username').focus());
+            },
+        }"
+        x-on:keydown.enter="if (langkah === 1 && $event.target.tagName === 'INPUT') { $event.preventDefault(); lanjut() }">
         @csrf
 
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-3">
             <h1 class="font-judul text-judul-halaman text-ink">Daftar jadi anggota</h1>
-            <p class="text-isi text-ink-muted">
-                Pengurus akan meninjau pendaftaranmu sebelum akun bisa dipakai.
-            </p>
+            <div x-cloak class="flex items-center gap-3">
+                <p class="text-label font-semibold" aria-live="polite" x-text="`Langkah ${langkah} dari 2`"></p>
+                <span aria-hidden="true" class="flex flex-1 gap-1.5"><span class="h-1.5 flex-1 rounded-full bg-action"></span><span class="h-1.5 flex-1 rounded-full transition-colors" :class="langkah === 2 ? 'bg-action' : 'bg-line'"></span></span>
+            </div>
         </div>
 
-        <div class="flex flex-col gap-5">
-            <x-kolom
-                nama="nama"
-                label="Nama lengkap"
-                :nilai="old('nama')"
-                autocomplete="name"
-                autofocus
-            />
+        <div x-ref="satu" x-show="langkah === 1" class="flex flex-col gap-5">
+            <x-kolom nama="nama" label="Nama lengkap" :nilai="old('nama')" autocomplete="name" required autofocus />
+            <x-kolom nama="no_hp" label="Nomor WhatsApp" tipe="tel" :nilai="old('no_hp')" keterangan="Hanya dilihat pengurus, untuk mengabari hasil pendaftaranmu." autocomplete="tel" inputmode="tel" required pattern="(\+?62|0)8[0-9]{7,12}" title="Contoh 081234567890, tanpa spasi" />
 
+            <fieldset @error('persetujuan') aria-describedby="persetujuan-galat" @enderror>
+                <legend class="text-label font-semibold">Umurmu</legend>
+                @foreach ([
+                    'sendiri' => '18 tahun ke atas',
+                    'wali' => 'Belum 18 tahun, dan orang tua atau wali mengizinkan',
+                ] as $nilai => $tulisan)
+                    <label class="flex min-h-12 items-center gap-3 py-2">
+                        <input type="radio" name="persetujuan" value="{{ $nilai }}" required class="size-6 flex-none accent-brand" @checked(old('persetujuan') === $nilai)>
+                        {{ $tulisan }}
+                    </label>
+                @endforeach
+                @error('persetujuan')<p id="persetujuan-galat" class="text-label font-semibold text-state-late">{{ $message }}</p>@enderror
+            </fieldset>
+
+            <button type="button" x-cloak x-on:click="lanjut()" class="tekan min-h-14 cursor-pointer rounded-full bg-action px-7 font-bold text-malam">Lanjut</button>
+        </div>
+
+        <div x-show="langkah === 2" class="flex flex-col gap-5">
             {{-- A-1: ketersediaan dicek sambil mengetik, tidak menunggu submit. --}}
             <div
                 x-data="{
@@ -62,6 +88,7 @@
                     label="Username"
                     autocomplete="username"
                     autocapitalize="none"
+                    required
                     x-model="nilai"
                     x-on:input.debounce.500ms="periksa()"
                 >
@@ -80,61 +107,18 @@
                 </x-kolom>
             </div>
 
-            <x-kolom nama="no_hp" label="Nomor WhatsApp" tipe="tel" :nilai="old('no_hp')" keterangan="Hanya dilihat pengurus, untuk menghubungimu." autocomplete="tel" inputmode="tel" />
+            <x-kolom-sandi keterangan="Minimal 8 karakter, jangan hanya angka." autocomplete="new-password" required />
 
-            <div class="flex flex-col gap-1.5">
-                <label for="ranting_id" class="text-label font-semibold">Ranting</label>
-                <select id="ranting_id" name="ranting_id" class="h-14 w-full rounded-kontrol border-2 border-line-kontrol bg-surface px-4 text-isi">
-                    <option value="">Belum tahu</option>
-                    @foreach ($ranting as $r)
-                        <option value="{{ $r->id }}" @selected((int) old('ranting_id') === $r->id)>{{ $r->nama }}, {{ $r->wilayah->nama }}</option>
-                    @endforeach
-                </select>
-                @error('ranting_id')<p class="text-label font-semibold text-state-late">{{ $message }}</p>@enderror
-            </div>
+            <p class="text-label text-ink-muted">Pengurus meninjau dulu sebelum akunmu bisa dipakai.@if (App\Models\Setting::nilai('daftar_anggota_publik')) Setelah itu nama dan sabukmu tampil di halaman Struktur.@endif <x-tautan :href="route('privasi')">Kebijakan privasi</x-tautan></p>
 
-            <x-kolom
-                nama="password"
-                label="Kata sandi"
-                tipe="password"
-                autocomplete="new-password"
-                keterangan="Minimal 8 karakter, jangan hanya angka."
-            />
-
-            <x-kolom
-                nama="password_confirmation"
-                label="Ulangi kata sandi"
-                tipe="password"
-                autocomplete="new-password"
-            />
-
-            <fieldset @error('persetujuan') aria-describedby="persetujuan-galat" @enderror>
-                <legend class="text-label font-semibold">Umurmu</legend>
-                @foreach ([
-                    'sendiri' => 'Aku sudah 18 tahun ke atas',
-                    'wali' => 'Aku belum 18 tahun, dan orang tua atau waliku mengizinkan aku mendaftar',
-                ] as $nilai => $tulisan)
-                    <label class="flex min-h-12 items-center gap-3 py-2">
-                        <input type="radio" name="persetujuan" value="{{ $nilai }}" required class="size-6 flex-none accent-brand" @checked(old('persetujuan') === $nilai)>
-                        {{ $tulisan }}
-                    </label>
-                @endforeach
-                @error('persetujuan')<p id="persetujuan-galat" class="text-label font-semibold text-state-late">{{ $message }}</p>@enderror
-            </fieldset>
+            <x-tombol>Daftar</x-tombol>
+            <button type="button" x-cloak x-on:click="langkah = 1" class="min-h-12 cursor-pointer font-bold underline underline-offset-4">Kembali</button>
         </div>
-
-        @if (App\Models\Setting::nilai('daftar_anggota_publik'))
-            <p class="text-label text-ink-muted">Setelah disetujui, nama dan sabukmu tampil di halaman Struktur yang bisa dibuka semua orang.</p>
-        @endif
-
-        <p class="text-label text-ink-muted">Datamu dipakai untuk urusan perguruan saja. <x-tautan :href="route('privasi')">Baca kebijakan privasi</x-tautan>.</p>
 
         <div aria-hidden="true" class="absolute -left-[9999px]">
             <label for="situs">Jangan diisi</label>
             <input id="situs" name="situs" tabindex="-1" autocomplete="off">
         </div>
-
-        <x-tombol>Daftar</x-tombol>
     </form>
 
     <p class="text-center text-isi text-ink-muted">

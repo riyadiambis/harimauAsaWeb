@@ -2,14 +2,14 @@
 
 namespace App\Filament\Resources\Jabatan\Pages;
 
-use App\Exceptions\HakAdminException;
-use App\Exceptions\SiklusAtasanException;
 use App\Filament\Resources\Jabatan\JabatanResource;
 use App\Filament\Resources\Jabatan\Schemas\JabatanForm;
 use App\Models\Jabatan;
 use App\Models\PeriodeKepengurusan;
 use App\Models\Ranting;
 use App\Models\User;
+use App\Models\UsulanJabatan;
+use App\Support\Pucuk;
 use App\Support\TataBagan;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -86,6 +86,7 @@ class SusunJabatan extends Page
                 Action::make('hapus')
                     ->label('Hapus jabatan')
                     ->color('danger')
+                    ->visible(fn (): bool => $action->getRecord()?->pucuk === null)
                     ->requiresConfirmation()
                     ->modalHeading(fn (): string => 'Hapus '.$action->getRecord()?->nama_jabatan.'?')
                     ->modalDescription('Orangnya tetap menjadi anggota. Kalau ada bawahannya, mereka naik ke atasan di atasnya.')
@@ -206,12 +207,13 @@ class SusunJabatan extends Page
                     ->label('Dipegang oleh')
                     ->options(fn (): array => User::whereRelation('member', 'status', 'aktif')->orderBy('nama')->pluck('nama', 'id')->all())
                     ->placeholder('Belum ada, atau belum punya akun')
+                    ->helperText(fn (?Jabatan $record): ?string => $record?->pucuk === null ? null : 'Pergantiannya perlu disetujui '.Pucuk::penyetuju($record)->pluck('nama')->join(', ', ' dan ').'.')
                     ->searchable()
                     ->live(),
 
                 TextInput::make('nama_pemegang')
                     ->label('Nama, kalau belum punya akun')
-                    ->visible(fn (callable $get): bool => blank($get('user_id')))
+                    ->visible(fn (callable $get, ?Jabatan $record): bool => blank($get('user_id')) && $record?->pucuk === null)
                     ->maxLength(150),
 
                 TextInput::make('nama_jabatan')
@@ -244,14 +246,10 @@ class SusunJabatan extends Page
      */
     private function simpan(Jabatan $jabatan, array $data, string $hasil): void
     {
-        try {
-            $alasan = JabatanForm::isi($jabatan, $data);
+        [$alasan, $kabar] = JabatanForm::simpan($jabatan, $data);
 
-            if ($alasan === null) {
-                $jabatan->save();
-            }
-        } catch (SiklusAtasanException|HakAdminException $e) {
-            $alasan = $e->getMessage();
+        if ($kabar !== null) {
+            Notification::make()->info()->title($kabar)->persistent()->send();
         }
 
         if ($alasan !== null) {
@@ -298,6 +296,7 @@ class SusunJabatan extends Page
             'semuaPeriode' => PeriodeKepengurusan::orderByDesc('aktif')->orderByDesc('tahun_mulai')->get(),
             'bagan' => $bagan = $this->periode === null ? collect() : Jabatan::pohon((int) $this->periode),
             'letak' => TataBagan::letak($bagan),
+            'usulan' => UsulanJabatan::menunggu()->with('calon')->get()->keyBy('jabatan_id'),
         ];
     }
 }

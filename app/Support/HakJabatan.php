@@ -23,18 +23,19 @@ class HakJabatan
         DB::transaction(function (): void {
             $seharusnya = [];
 
-            foreach (Jabatan::whereRelation('periode', 'aktif', true)->whereNotNull('hak')->get() as $j) {
+            foreach (Jabatan::whereRelation('periode', 'aktif', true)->where(fn ($q) => $q->whereNotNull('hak')->orWhereNotNull('pucuk'))->get() as $j) {
                 foreach ($j->idPemegangBerlaku() as $id) {
-                    $seharusnya[$id] = [...($seharusnya[$id] ?? []), ...$j->hak];
+                    $seharusnya[$id] = [...($seharusnya[$id] ?? []), ...($j->hak ?? []), ...(isset(Pucuk::KOLOM[$j->pucuk]) ? [$j->pucuk] : [])];
                 }
             }
 
             User::whereNotNull('hak_dari_jabatan')->orWhereIn('id', array_keys($seharusnya))->lockForUpdate()->get()
                 // Admin baru dinyalakan dulu, supaya yang lama bisa dilepas.
-                ->sortBy(fn (User $user): int => in_array(Hak::ADMIN, $seharusnya[$user->id] ?? [], true) ? 0 : 1)
+                ->sortBy(fn (User $user): int => in_array('admin', $seharusnya[$user->id] ?? [], true) ? 0 : 1)
                 ->each(function (User $user) use ($seharusnya): void {
                     $lama = $user->hak_dari_jabatan ?? [];
-                    $baru = Hak::rapikan($seharusnya[$user->id] ?? []);
+                    $isi = $seharusnya[$user->id] ?? [];
+                    $baru = [...Hak::rapikan($isi), ...array_values(array_intersect(array_keys(Pucuk::KOLOM), $isi))];
 
                     if ($lama === $baru) {
                         return;
@@ -42,9 +43,13 @@ class HakJabatan
 
                     $user->hak_dari_jabatan = $baru ?: null;
 
-                    if (in_array(Hak::ADMIN, $baru, true)) {
+                    if (in_array('guru_besar', [...$lama, ...$baru], true)) {
+                        $user->is_guru_besar = in_array('guru_besar', $baru, true);
+                    }
+
+                    if (in_array('admin', $baru, true)) {
                         $user->is_admin = true;
-                    } elseif (in_array(Hak::ADMIN, $lama, true) && ! $user->adminTerakhir()) {
+                    } elseif (in_array('admin', $lama, true) && ! $user->adminTerakhir()) {
                         // B-14: kalau tidak ada penggantinya, haknya tetap.
                         $user->lepasAdminLewatJabatan();
                     }

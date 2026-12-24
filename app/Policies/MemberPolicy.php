@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Member;
 use App\Models\User;
+use App\Support\Pucuk;
 
 class MemberPolicy
 {
@@ -80,7 +81,7 @@ class MemberPolicy
      */
     public function ubahStatus(User $user, ?Member $member = null): bool
     {
-        if ($member?->user?->is_admin) {
+        if ($member?->user !== null && ($member->user->is_admin || in_array($member->user_id, once(fn (): array => Pucuk::kotak()->pluck('user_id')->all()), true))) {
             return false;
         }
 

@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Filament\Resources\Anggota\Pages\ListAnggota;
 use App\Models\AuditLog;
 use App\Models\Member;
+use App\Models\Ranting;
 use App\Models\User;
 use App\Support\DuaLangkah;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,12 +25,12 @@ class DuaLangkahTest extends TestCase
 
     private function admin(bool $menyala = true): User
     {
-        $user = User::factory()->create(['password' => 'rahasia123']);
+        $user = User::factory()->create(['password' => 'rahasia123', 'no_hp' => '081234567890']);
         $user->forceFill([
             'is_admin' => true,
             ...($menyala ? ['dua_langkah_kunci' => self::KUNCI, 'dua_langkah_sejak' => now(), 'dua_langkah_terakhir' => 0] : []),
         ])->save();
-        Member::factory()->create(['user_id' => $user->id, 'status' => 'aktif']);
+        Member::factory()->create(['user_id' => $user->id, 'status' => 'aktif', 'ranting_id' => Ranting::factory()->create()->id]);
 
         return $user->fresh();
     }

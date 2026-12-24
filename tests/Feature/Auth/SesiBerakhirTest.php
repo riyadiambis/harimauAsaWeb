@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Member;
+use App\Models\Ranting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,9 +18,9 @@ class SesiBerakhirTest extends TestCase
 
     private function masuk(array $hak = []): User
     {
-        $user = User::factory()->create(['password' => 'rahasia123']);
+        $user = User::factory()->create(['password' => 'rahasia123', 'no_hp' => '081234567890']);
         $user->forceFill($hak)->save();
-        Member::factory()->warga()->create(['user_id' => $user->id, 'status' => 'aktif']);
+        Member::factory()->warga()->create(['user_id' => $user->id, 'status' => 'aktif', 'ranting_id' => Ranting::factory()->create()->id]);
         $this->post(route('masuk'), ['username' => $user->username, 'password' => 'rahasia123'])->assertSessionHasNoErrors();
         $this->get('/dashboard')->assertOk();
 

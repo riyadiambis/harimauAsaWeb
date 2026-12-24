@@ -50,7 +50,7 @@
             </section>
         @endif
 
-        <div class="grid items-start gap-5 md:grid-cols-2">
+        <div class="grid gap-5 md:grid-cols-2">
             <section aria-labelledby="judul-pengumuman" class="rounded-[48px_20px_20px_20px] bg-surface-alt p-7">
                 <h2 id="judul-pengumuman" class="font-judul text-[24px] font-bold">Pengumuman</h2>
                 @if ($pengumuman->isEmpty())

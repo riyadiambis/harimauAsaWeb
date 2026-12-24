@@ -3,8 +3,9 @@
 <x-layout.portal judul="Latihan saya" aktif="saya">
     <x-kepala-portal judul="Latihan saya" pengantar="Catatan hadir enam bulan terakhir, diisi pelatih." :kembali="route('profil-saya')" />
 
-    <x-lembar class="grid items-start gap-5 md:grid-cols-[2fr_3fr]">
-        <div class="flex flex-col gap-5">
+    <x-lembar class="flex flex-col gap-5">
+        {{-- Ringkasannya berdampingan di atas, bulannya mengisi dua kolom. --}}
+        <div class="grid gap-5 {{ $jumlah > 0 ? 'md:grid-cols-2' : '' }}">
             @if ($jumlah > 0)
                 <section aria-labelledby="judul-hitung" class="rounded-kartu bg-persik p-6 text-malam">
                     <h2 id="judul-hitung" class="font-judul text-[26px] leading-tight font-bold">Hadir {{ $hitung->get('hadir', 0) }} dari {{ $jumlah }} latihan</h2>
@@ -25,11 +26,12 @@
 
         <section aria-labelledby="judul-catatan" class="rounded-kartu bg-surface p-6">
             <h2 id="judul-catatan" class="font-judul text-[24px] font-bold">Catatan hadir</h2>
+            <div class="gap-10 lg:columns-2">
             @forelse ($perBulan as $bulan => $baris)
-                <h3 class="mt-5 font-bold">{{ $bulan }}</h3>
+                <h3 class="break-after-avoid pt-5 font-bold">{{ $bulan }}</h3>
                 <ul>
                     @foreach ($baris as $k)
-                        <li class="flex items-center justify-between gap-4 border-line py-3 not-last:border-b">
+                        <li class="flex break-inside-avoid items-center justify-between gap-4 border-line py-3 not-last:border-b">
                             <span class="min-w-0"><span class="block font-semibold">{{ $k->latihan->tanggal->translatedFormat('l, j F') }}</span><span class="block text-label text-ink-muted">{{ $k->latihan->catatan ?? $k->latihan->ranting?->nama }}</span></span>
                             <span class="flex-none rounded-full px-4 py-1.5 text-label font-bold {{ $warna[$k->status] }}">{{ App\Models\Kehadiran::LABEL[$k->status] }}</span>
                         </li>
@@ -38,6 +40,7 @@
             @empty
                 <p class="mt-2 text-ink-muted">Belum ada catatan. Muncul di sini begitu pelatih mengisi absensi.</p>
             @endforelse
+            </div>
         </section>
     </x-lembar>
 </x-layout.portal>

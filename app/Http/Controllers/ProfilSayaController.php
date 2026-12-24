@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Member;
 use App\Models\Ranting;
+use App\Models\User;
+use App\Support\Sabuk;
+use chillerlan\QRCode\QRCode;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,10 +27,28 @@ class ProfilSayaController extends Controller
         return view('portal.profil-saya', [
             'user' => $user,
             'member' => $user->member,
-            'ranting' => $user->member !== null && $user->member->ranting_id === null
-                ? Ranting::with('wilayah')->orderBy('nama')->get()
-                : null,
+            'ranting' => $this->pilihanRanting($user),
+            'sabuk' => $user->member?->berhakKartu() ? Sabuk::ke($user->member->tingkatan_urutan) : null,
+            'qr' => $user->member?->berhakKartu() ? (new QRCode)->render(route('kartu.periksa', $user->member->kodeKartu())) : null,
         ]);
+    }
+
+    /** BR-56: ditawarkan sekali tiap masuk selama nomor WhatsApp atau rantingnya kosong. */
+    public function lengkapi(Request $request): View|RedirectResponse
+    {
+        $user = $request->user();
+
+        return $user->perluMelengkapi()
+            ? view('portal.lengkapi-data', ['user' => $user, 'ranting' => $this->pilihanRanting($user)])
+            : redirect()->route('dasbor');
+    }
+
+    /** @return Collection<int, Ranting>|null */
+    private function pilihanRanting(User $user): ?Collection
+    {
+        return $user->member !== null && $user->member->ranting_id === null
+            ? Ranting::with('wilayah')->orderBy('nama')->get()
+            : null;
     }
 
     public function update(Request $request): RedirectResponse
@@ -34,7 +56,9 @@ class ProfilSayaController extends Controller
         $user = $request->user();
         $member = $user->member;
 
-        $isiWarga = $member?->tingkat_keanggotaan === 'warga';
+        // Formulir Lengkapi datamu tidak memuat nomor warga. Yang tidak dikirim
+        // jangan sampai terhapus.
+        $isiWarga = $member?->tingkat_keanggotaan === 'warga' && $request->has('no_warga');
         $isiRanting = $member !== null && $member->ranting_id === null;
 
         $data = $request->validate([
@@ -61,6 +85,10 @@ class ProfilSayaController extends Controller
 
             $member?->save();
         });
+
+        if ($request->input('dari') === 'lengkapi') {
+            return redirect()->route('dasbor')->with('status', 'Datamu sudah disimpan. Terima kasih.');
+        }
 
         return redirect()->route('profil-saya')->with('status', 'Data dirimu sudah disimpan.');
     }

@@ -30,9 +30,6 @@ class Hak
     /** Hak yang bisa dibatasi ke satu cabang atau ranting. */
     public const BERWILAYAH = ['anggota', 'tingkat', 'absensi'];
 
-    /** Dibawa jabatan Admin. Hanya Admin yang bisa menitipkannya. */
-    public const ADMIN = 'admin';
-
     /** @var array<string, list<string>> kumpulan hak yang dulu satu kolom */
     public const PAKET = [
         'is_sekben' => ['anggota', 'tingkat', 'absensi', 'materi', 'tagihan', 'kas', 'struktur'],
@@ -56,12 +53,12 @@ class Hak
     /** @return array<string, string> */
     public static function keterangan(): array
     {
-        return [...array_map(fn (array $h): string => $h[1], self::RINCI), self::ADMIN => 'Akun, pengaturan web, dan riwayat perubahan. Harus selalu ada orangnya'];
+        return array_map(fn (array $h): string => $h[1], self::RINCI);
     }
 
     public static function label(string $hak): string
     {
-        return $hak === self::ADMIN ? 'Admin' : (self::RINCI[$hak][0] ?? $hak);
+        return self::RINCI[$hak][0] ?? Pucuk::NAMA[$hak] ?? $hak;
     }
 
     /**
@@ -72,7 +69,7 @@ class Hak
      */
     public static function rapikan(?iterable $hak): array
     {
-        return array_values(array_intersect([...array_keys(self::RINCI), self::ADMIN], collect($hak)->all()));
+        return array_values(array_intersect(array_keys(self::RINCI), collect($hak)->all()));
     }
 
     /**

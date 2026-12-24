@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use App\Exceptions\HakAdminException;
+use App\Exceptions\PucukException;
 use App\Exceptions\SiklusAtasanException;
 use App\Models\Concerns\MencatatAudit;
-use App\Support\Hak;
 use App\Support\HakJabatan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -19,10 +18,13 @@ use Illuminate\Support\Facades\DB;
 // B-3: nama_jabatan teks bebas — tidak ada enum, tidak ada daftar tetap, dan
 // tidak divalidasi terhadap apa pun.
 #[Table('jabatan')]
-#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'wilayah_id', 'urutan', 'hak', 'boleh_beri', 'pendamping', 'serah_user_id', 'serah_sampai'])]
+#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'wilayah_id', 'urutan', 'hak', 'boleh_beri', 'pendamping', 'serah_user_id', 'serah_sampai', 'pucuk'])]
 class Jabatan extends Model
 {
     use HasFactory, MencatatAudit;
+
+    /** Dinyalakan App\Support\Pucuk sesudah semua pihak setuju. */
+    public bool $lewatPersetujuan = false;
 
     /**
      * @return array<string, string>
@@ -40,7 +42,7 @@ class Jabatan extends Model
      */
     public function kolomDiaudit(): array
     {
-        return ['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'wilayah_id', 'urutan', 'hak', 'boleh_beri', 'pendamping', 'serah_user_id', 'serah_sampai'];
+        return ['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'wilayah_id', 'urutan', 'hak', 'boleh_beri', 'pendamping', 'serah_user_id', 'serah_sampai', 'pucuk'];
     }
 
     /**
@@ -64,16 +66,16 @@ class Jabatan extends Model
         static::saved(fn () => HakJabatan::sinkronkan());
         static::deleted(fn () => HakJabatan::sinkronkan());
 
-        // Admin tidak boleh diserahkan ke orang yang belum bisa masuk.
+        // BR-55: apa pun jalurnya, pemegang pucuk hanya berganti lewat Pucuk.
         static::saving(function (self $jabatan): void {
-            if (! in_array(Hak::ADMIN, $jabatan->hak ?? [], true) || ! $jabatan->isDirty(['hak', 'user_id'])) {
-                return;
+            if ($jabatan->exists && ! $jabatan->lewatPersetujuan && $jabatan->getOriginal('pucuk') !== null && $jabatan->isDirty(['user_id', 'nama_pemegang', 'pucuk', 'periode_id'])) {
+                throw PucukException::harusDisetujui($jabatan->nama_jabatan);
             }
+        });
 
-            $calon = $jabatan->user_id === null ? null : User::with('member')->find($jabatan->user_id);
-
-            if ($calon === null || $calon->harus_ganti_sandi || $calon->member?->status !== 'aktif') {
-                throw HakAdminException::penggantiBelumSiap();
+        static::deleting(function (self $jabatan): void {
+            if ($jabatan->pucuk !== null) {
+                throw PucukException::tidakBisaDihapus($jabatan->nama_jabatan);
             }
         });
 

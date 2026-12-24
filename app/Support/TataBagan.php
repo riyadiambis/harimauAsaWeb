@@ -149,16 +149,44 @@ class TataBagan
             : intdiv($hasil[$bawahan->first()->id]['x'] + $hasil[$bawahan->last()->id]['x'], 2);
         $hasil[$j->id] = ['x' => $x, 'y' => $tingkat * (self::TINGGI + self::SELA_Y)];
         $tepi = max($kiri + self::LEBAR, $kanan - self::SELA_X);
-        $sebelah = $x + self::LEBAR + self::SELA_X;
+        $jarak = self::LEBAR + self::SELA_X;
 
-        // Pendamping di kanan atasannya, setinggi atasannya.
-        foreach ($samping as $satu) {
-            // Yang punya bawahan sendiri digeser ke luar supaya tidak bertumpuk.
-            $sebelah = self::susun($satu, $satu->children->isEmpty() ? $sebelah : max($sebelah, $tepi + self::SELA_X), $tingkat, $hasil) + self::SELA_X;
-            $tepi = max($tepi, $sebelah - self::SELA_X);
+        // Pendamping setinggi atasannya, dibagi ke kiri dan kanan supaya
+        // seimbang. Yang punya bawahan sendiri selalu di luar sebelah kanan.
+        [$berbawahan, $lepas] = $samping->partition(fn (Jabatan $s): bool => $s->children->isNotEmpty());
+        $diKiri = intdiv($lepas->count(), 2);
+
+        // Sisi kirinya melewati batas: semua yang sudah tersusun digeser.
+        if (($kurang = $kiri - ($x - $diKiri * $jarak)) > 0) {
+            foreach (self::idBawahan($j) as $id) {
+                $hasil[$id]['x'] += $kurang;
+            }
+
+            $x += $kurang;
+            $tepi += $kurang;
+        }
+
+        foreach ($lepas->values() as $n => $satu) {
+            $hasil[$satu->id] = ['x' => $x + ($n < $diKiri ? $n - $diKiri : $n - $diKiri + 1) * $jarak, 'y' => $hasil[$j->id]['y']];
+        }
+
+        $tepi = max($tepi, $x + ($lepas->count() - $diKiri) * $jarak + self::LEBAR);
+
+        foreach ($berbawahan as $satu) {
+            $tepi = self::susun($satu, $tepi + self::SELA_X, $tingkat, $hasil);
         }
 
         return $tepi;
+    }
+
+    /**
+     * Kotak ini dan bawahannya yang sudah tersusun, tanpa pendampingnya sendiri.
+     *
+     * @return list<int>
+     */
+    private static function idBawahan(Jabatan $j): array
+    {
+        return [$j->id, ...$j->children->where('pendamping', false)->flatMap(fn (Jabatan $anak): array => self::ratakan(collect([$anak]))->pluck('id')->all())];
     }
 
     /**

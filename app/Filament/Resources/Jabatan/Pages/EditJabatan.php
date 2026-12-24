@@ -17,7 +17,7 @@ class EditJabatan extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         /** @var Jabatan $record */
-        return JabatanForm::simpan($record, $data);
+        return JabatanForm::simpanAtauGalat($record, $data);
     }
 
     /**

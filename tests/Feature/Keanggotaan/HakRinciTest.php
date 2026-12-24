@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Keanggotaan;
 
-use App\Exceptions\HakAdminException;
 use App\Filament\Resources\Jabatan\Pages\SusunJabatan;
 use App\Filament\Resources\Tulisan\TulisanResource;
 use App\Models\Invoice;
@@ -15,7 +14,6 @@ use App\Models\Post;
 use App\Models\Ranting;
 use App\Models\User;
 use App\Models\Wilayah;
-use App\Support\Hak;
 use App\Support\HakJabatan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -76,7 +74,7 @@ class HakRinciTest extends TestCase
         [$aku, $baru] = [$this->orang(['is_admin' => true]), $this->orang()];
         $this->jabatan('Sekretaris Umum', $aku, isi: ['hak' => ['anggota', 'kabar']]);
         $bendahara = $this->jabatan('Bendahara Umum', $aku, isi: ['hak' => ['tagihan', 'kas']]);
-        $this->jabatan('Admin', $aku, isi: ['hak' => [Hak::ADMIN]]);
+        $this->jabatan('Admin', $aku, isi: ['pucuk' => 'admin']);
         $this->assertSame(['anggota', 'kabar', 'tagihan', 'kas'], $aku->fresh()->semuaHak());
         $this->assertSame('Sekretaris Umum, Bendahara Umum, Admin', $aku->fresh()->daftarHakAkses());
 
@@ -102,44 +100,6 @@ class HakRinciTest extends TestCase
         Livewire::test(SusunJabatan::class)->callAction('ubah', ['user_id' => $baru->id], ['id' => $j->id])->assertHasNoActionErrors();
         $this->assertFalse($aku->fresh()->punya('kas'));
         $this->assertTrue($baru->fresh()->punya('kas'));
-    }
-
-    public function test_admin_diserahkan_hanya_ke_yang_sudah_bisa_masuk(): void
-    {
-        $aku = $this->orang(['is_admin' => true]);
-        $belum = $this->orang(['harus_ganti_sandi' => true]);
-        $siap = $this->orang();
-        $j = $this->jabatan('Admin', $aku, isi: ['hak' => [Hak::ADMIN]]);
-        $this->actingAs($aku->fresh());
-
-        Livewire::test(SusunJabatan::class)->callAction('ubah', ['user_id' => $belum->id], ['id' => $j->id])->assertNotified('Tidak jadi disimpan');
-        $this->assertSame([$aku->id, true, false], [$j->fresh()->user_id, $aku->fresh()->is_admin, $belum->fresh()->is_admin]);
-
-        Livewire::test(SusunJabatan::class)->callAction('ubah', ['user_id' => $siap->id], ['id' => $j->id])->assertNotNotified('Tidak jadi disimpan');
-        $this->assertSame([$siap->id, false, true], [$j->fresh()->user_id, $aku->fresh()->is_admin, $siap->fresh()->is_admin]);
-
-        // Kotaknya dihapus: Admin terakhir tetap Admin.
-        $j->fresh()->delete();
-        $this->assertTrue($siap->fresh()->is_admin);
-    }
-
-    public function test_jabatan_admin_tidak_bisa_dikosongkan(): void
-    {
-        $j = $this->jabatan('Admin', $this->orang(['is_admin' => true]), isi: ['hak' => [Hak::ADMIN]]);
-        $this->expectException(HakAdminException::class);
-        $j->update(['user_id' => null]);
-    }
-
-    public function test_hanya_admin_yang_menitipkan_hak_admin(): void
-    {
-        [$guru, $orang] = [$this->orang(['is_guru_besar' => true]), $this->orang()];
-        $j = $this->jabatan('Humas', $orang);
-        $admin = $this->jabatan('Admin', $this->orang(['is_admin' => true]), isi: ['hak' => [Hak::ADMIN]]);
-        $this->actingAs($guru);
-
-        Livewire::test(SusunJabatan::class)->callAction('ubah', ['hak' => [Hak::ADMIN]], ['id' => $j->id])->assertHasActionErrors();
-        $this->assertFalse($orang->fresh()->is_admin);
-        $this->assertFalse($guru->can('update', $admin));
     }
 
     /** @return array{0: User, 1: Jabatan, 2: Jabatan, 3: Ranting, 4: Ranting} */

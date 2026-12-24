@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\DaftarRequest;
-use App\Models\Ranting;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +14,7 @@ class DaftarController extends Controller
 {
     public function create(): View
     {
-        return view('auth.daftar', ['ranting' => Ranting::with('wilayah')->orderBy('nama')->get()]);
+        return view('auth.daftar');
     }
 
     public function store(DaftarRequest $request): RedirectResponse

@@ -5,8 +5,10 @@ namespace App\Filament\Resources\Anggota\Tables;
 use App\Exceptions\HakAdminException;
 use App\Models\Member;
 use App\Models\Ranting;
+use App\Models\User;
 use App\Support\DuaLangkah;
 use App\Support\Hak;
+use App\Support\Pucuk;
 use App\Support\SandiSementara;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -53,6 +55,17 @@ class AnggotaTable
     private static function boleh(string $aturan, ?Member $record = null): bool
     {
         return auth()->user()?->can($aturan, $record ?? Member::class) ?? false;
+    }
+
+    private static function pucukBisaDiubah(string $pucuk, User $target): bool
+    {
+        if (! auth()->user()?->is_admin) {
+            return false;
+        }
+
+        $kotak = Pucuk::kotak()->get($pucuk);
+
+        return $kotak === null || ($target->{Pucuk::KOLOM[$pucuk]} && $kotak->user_id !== $target->id);
     }
 
     /** BR-41: yang berhak mengubah memilih langsung di barisnya, yang lain hanya membaca. */
@@ -527,11 +540,13 @@ class AnggotaTable
                                 ->options(Hak::pilihan())
                                 ->descriptions(Hak::keterangan())
                                 ->columns(['sm' => 2]),
+                            // Sesudah jabatannya ada, pucuk hanya berganti lewat persetujuan
+                            // (BR-55). Di sini tinggal melepas yang menyala tanpa jabatan.
                             Toggle::make('is_guru_besar')->label('Guru Besar')->helperText('Mengurus anggota, jabatan, dan mengangkat pengurus.')
-                                ->visible(fn (): bool => (bool) auth()->user()?->is_admin),
+                                ->visible(fn (Member $record): bool => self::pucukBisaDiubah('guru_besar', $record->user)),
                             Toggle::make('is_admin')
                                 ->label('Admin')
-                                ->visible(fn (): bool => (bool) auth()->user()?->is_admin)
+                                ->visible(fn (Member $record): bool => self::pucukBisaDiubah('admin', $record->user))
                                 ->helperText('Hak admin tidak bisa dicabut sendiri, dan admin terakhir tidak bisa dicabut.'),
                         ])
                         ->action(function (Member $record, array $data): void {
@@ -539,9 +554,10 @@ class AnggotaTable
                             $user->hak = Hak::rapikan(array_intersect($data['hak'] ?? [], auth()->user()->hakYangBolehDiberi())) ?: null;
 
                             // Dua ini hanya milik Admin, apa pun yang dikirim browser.
-                            if (auth()->user()->is_admin) {
-                                $user->is_guru_besar = (bool) ($data['is_guru_besar'] ?? $user->is_guru_besar);
-                                $user->is_admin = (bool) ($data['is_admin'] ?? $user->is_admin);
+                            foreach (Pucuk::KOLOM as $pucuk => $kolom) {
+                                if (self::pucukBisaDiubah($pucuk, $user)) {
+                                    $user->{$kolom} = (bool) ($data[$kolom] ?? $user->{$kolom});
+                                }
                             }
 
                             try {

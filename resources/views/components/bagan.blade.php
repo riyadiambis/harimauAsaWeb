@@ -16,8 +16,9 @@
     $kumpul($bagan, 0);
 @endphp
 
-<div class="hidden overflow-x-auto pb-4 lg:block" tabindex="0" role="region" aria-label="Bagan pengurus">
-    <div class="relative mx-auto" style="width: {{ $lebar }}px; height: {{ $tinggi }}px">
+{{-- Bagan yang lebih lebar dari layarnya mengecil sampai muat, tidak digulir. --}}
+<div class="hidden overflow-hidden pb-4 lg:block" x-data="{ skala: 1, ukur() { this.skala = Math.min(1, this.$el.clientWidth / {{ $lebar }}) } }" x-init="ukur()" x-on:resize.window="ukur()" :style="{ height: `${ {{ $tinggi }} * skala + 16 }px` }">
+    <div class="relative mx-auto origin-top-left" style="width: {{ $lebar }}px; height: {{ $tinggi }}px" :style="skala < 1 ? { transform: `scale(${skala})`, margin: '0' } : {}">
         <svg aria-hidden="true" width="{{ $lebar }}" height="{{ $tinggi }}" class="absolute inset-0 fill-none stroke-line-kontrol stroke-2"><path d="{{ TataBagan::garis($letak) }}" /></svg>
         <ul>
             @foreach ($semua as [$j, $tingkat])

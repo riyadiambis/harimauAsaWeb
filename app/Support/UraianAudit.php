@@ -17,6 +17,7 @@ use App\Models\Ranting;
 use App\Models\RiwayatGuruBesar;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\UsulanJabatan;
 use App\Models\Wilayah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -38,6 +39,7 @@ class UraianAudit
         Kumpulan::class => 'Kumpulan',
         Setting::class => 'Pengaturan',
         Jabatan::class => 'Jabatan',
+        UsulanJabatan::class => 'Usulan jabatan',
         PeriodeKepengurusan::class => 'Periode kepengurusan',
         Ranting::class => 'Ranting',
         Latihan::class => 'Absensi latihan',
@@ -63,6 +65,7 @@ class UraianAudit
         'serah_user_id' => 'Serah terima dari nomor akun',
         'serah_sampai' => 'Serah terima sampai',
         'wilayah_id' => 'Nomor cabang',
+        'jabatan_id' => 'Nomor jabatan',
         'pendamping' => 'Pendamping atasan',
         'is_editor' => 'Hak Editor',
         'is_guru_besar' => 'Hak Guru Besar',
@@ -104,6 +107,7 @@ class UraianAudit
             $subjek instanceof MutasiKas => $subjek->keterangan,
             $subjek instanceof Latihan => $subjek->tanggal->translatedFormat('j F Y'),
             $subjek instanceof Jabatan => $subjek->nama_jabatan,
+            $subjek instanceof UsulanJabatan => $subjek->jabatan?->nama_jabatan,
             $subjek !== null => $subjek->getAttribute('nama'),
             default => null,
         };

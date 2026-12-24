@@ -109,6 +109,7 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
 
     Route::get('/profil-saya', [ProfilSayaController::class, 'edit'])->name('profil-saya');
     Route::put('/profil-saya', [ProfilSayaController::class, 'update'])->name('profil-saya.simpan');
+    Route::get('/lengkapi-data', [ProfilSayaController::class, 'lengkapi'])->name('lengkapi-data');
 
     // BR-20: Warga dan pengelolanya. Anggota mendapat 403.
     Route::middleware('can:tonton,'.Materi::class)->group(function () {

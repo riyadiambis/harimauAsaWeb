@@ -29,6 +29,7 @@ use App\Models\Ranting;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Kas\BukuKas;
+use App\Support\Pucuk;
 use Filament\Pages\Dashboard;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
@@ -88,6 +89,10 @@ class Dasbor extends Dashboard
                 $tugas[] = compact('jumlah', 'judul', 'tombol', 'alamat');
             }
         };
+
+        if (Persetujuan::canAccess()) {
+            $tambah(Pucuk::menungguSuara($user)->count(), 'usulan jabatan menunggu persetujuanmu', 'Putuskan', Persetujuan::getUrl());
+        }
 
         if ($user->can('viewAny', Payment::class)) {
             $tambah(Payment::where('status', 'menunggu')->count(), 'bukti transfer belum diperiksa', 'Periksa', VerifikasiResource::getUrl());
@@ -181,6 +186,7 @@ class Dasbor extends Dashboard
             ] : [],
             'Struktur' => [
                 [JabatanResource::class, 'Susunan pengurus', 'Ganti jabatan dan orangnya'],
+                [Persetujuan::class, 'Persetujuan jabatan', 'Setujui pergantian Guru Besar, Ketua, dan Admin'],
                 [PeriodeResource::class, 'Masa jabatan', 'Mulai masa kepengurusan baru'],
                 [RantingResource::class, 'Ranting', 'Ubah nama, jadwal, dan tempat latihan'],
                 [WilayahResource::class, 'Cabang', 'Tambah atau ubah cabang'],

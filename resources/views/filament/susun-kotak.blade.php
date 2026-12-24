@@ -7,6 +7,7 @@
         <button type="button" class="susun-isi" @if ($boleh) wire:click="mountAction('ubah', { id: {{ $j->id }} })" aria-label="Ubah {{ $j->nama_jabatan }}, {{ $orang ?? 'belum diisi' }}" @else disabled @endif>
             <span>{{ $j->nama_jabatan }}</span>
             <strong @class(['susun-hampa' => $orang === null])>{{ $orang ?? 'Pilih orangnya' }}</strong>
+            @if ($usulan->has($j->id))<span class="susun-hak">Diusulkan: {{ $usulan[$j->id]->calon->nama }}</span>@endif
             @if ($j->hak)<span class="susun-hak">Hak: {{ implode(', ', App\Support\Hak::ringkas($j->hak)) }}</span>@endif
         </button>
         <div class="susun-alat">

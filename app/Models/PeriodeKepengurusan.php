@@ -62,6 +62,8 @@ class PeriodeKepengurusan extends Model
     {
         static::saved(function (self $periode): void {
             if ($periode->aktif) {
+                $periode->bawaPucuk();
+
                 static::query()
                     ->whereKeyNot($periode->getKey())
                     ->where('aktif', true)
@@ -97,5 +99,20 @@ class PeriodeKepengurusan extends Model
     public function jabatan(): HasMany
     {
         return $this->hasMany(Jabatan::class, 'periode_id');
+    }
+
+    /**
+     * BR-55: mengganti masa jabatan tidak mengganti pucuk. Pemegangnya ikut ke
+     * masa yang baru, lalu pergantiannya lewat persetujuan seperti biasa.
+     */
+    private function bawaPucuk(): void
+    {
+        $lama = Jabatan::whereRelation('periode', 'aktif', true)->where('periode_id', '!=', $this->id)->whereNotNull('pucuk')->orderBy('id')->get();
+
+        foreach ($lama as $j) {
+            $baru = Jabatan::firstOrNew(['periode_id' => $this->id, 'pucuk' => $j->pucuk], $j->only(['nama_jabatan', 'hak', 'boleh_beri', 'pendamping', 'urutan']));
+            $baru->lewatPersetujuan = true;
+            $baru->fill($j->only(['user_id', 'nama_pemegang']))->fill(['serah_user_id' => null, 'serah_sampai' => null])->save();
+        }
     }
 }

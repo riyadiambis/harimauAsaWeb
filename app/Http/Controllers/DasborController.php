@@ -6,6 +6,7 @@ use App\Models\Invoice;
 use App\Models\Post;
 use App\Support\Kas\RumahKas;
 use App\Support\Sabuk;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -15,9 +16,13 @@ use Illuminate\View\View;
  */
 class DasborController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): View|RedirectResponse
     {
         $user = $request->user()->load('member.ranting');
+
+        if ($request->session()->pull('tawari_lengkapi') && $user->perluMelengkapi()) {
+            return redirect()->route('lengkapi-data');
+        }
 
         $tagihan = Invoice::query()
             ->where('user_id', $user->id)
