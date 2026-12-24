@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Exceptions\SiklusAtasanException;
 use App\Models\Concerns\MencatatAudit;
+use App\Support\HakJabatan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,10 +15,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // B-3: nama_jabatan teks bebas — tidak ada enum, tidak ada daftar tetap, dan
 // tidak divalidasi terhadap apa pun.
 #[Table('jabatan')]
-#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan'])]
+#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan', 'hak'])]
 class Jabatan extends Model
 {
     use HasFactory, MencatatAudit;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['hak' => 'array'];
+    }
 
     /**
      * B-4 mencakup "mengisi/mengubah", jadi pembuatan dan penghapusan baris
@@ -27,7 +36,7 @@ class Jabatan extends Model
      */
     public function kolomDiaudit(): array
     {
-        return ['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan'];
+        return ['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan', 'hak'];
     }
 
     /**
@@ -48,6 +57,9 @@ class Jabatan extends Model
      */
     protected static function booted(): void
     {
+        static::saved(fn () => HakJabatan::sinkronkan());
+        static::deleted(fn () => HakJabatan::sinkronkan());
+
         static::saving(function (self $jabatan): void {
             if ($jabatan->parent_id === null || ! $jabatan->isDirty('parent_id')) {
                 return;

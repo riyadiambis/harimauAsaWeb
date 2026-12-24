@@ -99,15 +99,20 @@ class HakAksesTest extends TestCase
 
     // --- B-6: hak akses ------------------------------------------------------
 
-    /** Skenario 4: Guru Besar tidak boleh mengubah is_admin orang lain. */
-    public function test_guru_besar_tidak_boleh_ubah_hak_akses(): void
+    /** BR-49. */
+    public function test_guru_besar_mengangkat_pengurus_tapi_tidak_menyentuh_admin(): void
     {
-        $this->assertFalse(
-            $this->pengguna('is_guru_besar')->can('ubahHakAkses', User::factory()->create())
-        );
+        $guruBesar = $this->pengguna('is_guru_besar');
+
+        $this->assertTrue($guruBesar->can('ubahHakAkses', User::factory()->create()));
+        $this->assertFalse($guruBesar->can('ubahHakAkses', $guruBesar));
+        $this->assertFalse($guruBesar->can('ubahHakAkses', $this->pengguna('is_admin')));
+        $this->assertFalse($guruBesar->can('ubahHakAkses', $this->pengguna('is_guru_besar')));
+        $this->assertFalse($guruBesar->can('cabutHakAdmin', $this->pengguna('is_admin')));
+        $this->assertSame(['is_pelatih', 'is_editor', 'is_sekben'], $guruBesar->hakYangBolehDiberi());
     }
 
-    public function test_hanya_admin_boleh_ubah_hak_akses(): void
+    public function test_sekben_dan_editor_tidak_boleh_ubah_hak_akses(): void
     {
         $target = User::factory()->create();
 

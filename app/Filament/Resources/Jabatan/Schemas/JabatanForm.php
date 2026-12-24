@@ -3,6 +3,9 @@
 namespace App\Filament\Resources\Jabatan\Schemas;
 
 use App\Models\Jabatan;
+use App\Support\HakJabatan;
+use Closure;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -71,6 +74,21 @@ class JabatanForm
                 ->placeholder('Tidak terikat ranting')
                 ->searchable()
                 ->preload(),
+
+            CheckboxList::make('hak')
+                ->label('Hak akses yang ikut jabatan ini')
+                ->options(HakJabatan::PILIHAN)
+                ->visible(fn (): bool => auth()->user()?->can('aturHak', Jabatan::class) ?? false)
+                ->helperText('Menyala otomatis untuk pemegangnya selama masa jabatannya aktif, dan dicabut begitu diganti. Kosongkan kalau hanya untuk ditampilkan di bagan.')
+                ->rules([fn (callable $get): Closure => function (string $kolom, mixed $isi, Closure $gagal) use ($get): void {
+                    $aku = auth()->user();
+
+                    if (filled($isi) && ! $aku->is_admin && (int) $get('user_id') === $aku->id) {
+                        $gagal('Hak akses untuk dirimu sendiri hanya bisa diberikan Admin.');
+                    }
+                }])
+                ->dehydrateStateUsing(fn (?array $state): ?array => $state ?: null)
+                ->columnSpanFull(),
 
             TextInput::make('urutan')
                 ->label('Urutan tampil')

@@ -505,8 +505,7 @@ class AnggotaTable
 
                     // --- B-6: hak akses ------------------------------------------
                     //
-                    // Admin SAJA. Guru Besar dan Sekben yang berkuasa di B-2, B-4,
-                    // dan B-5 justru tidak bisa menyentuh ini.
+                    // Admin semuanya, Guru Besar sebagian (BR-49). Sekben tidak.
                     Action::make('ubahHakAkses')
                         ->label('Hak akses')
                         ->icon(Heroicon::OutlinedShieldCheck)
@@ -514,21 +513,24 @@ class AnggotaTable
                         ->modalHeading(fn (Member $record): string => 'Hak akses '.$record->user->nama)
                         ->modalSubmitActionLabel('Simpan')
                         ->fillForm(fn (Member $record): array => $record->user->only(
-                            'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin',
+                            'is_pelatih', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin',
                         ))
                         ->schema([
-                            Toggle::make('is_editor')->label('Editor'),
-                            Toggle::make('is_guru_besar')->label('Guru Besar'),
-                            Toggle::make('is_sekben')->label('Sekben Umum'),
+                            Toggle::make('is_pelatih')->label('Pelatih')->helperText('Mengisi absensi latihan di rantingnya.'),
+                            Toggle::make('is_editor')->label('Editor')->helperText('Mengurus kabar dan galeri.'),
+                            Toggle::make('is_sekben')->label('Sekben Umum')->helperText('Mengurus anggota, susunan pengurus, dan semua urusan kas.'),
+                            Toggle::make('is_guru_besar')->label('Guru Besar')->helperText('Mengurus anggota, jabatan, dan mengangkat pengurus.')
+                                ->visible(fn (): bool => (bool) auth()->user()?->is_admin),
                             Toggle::make('is_admin')
                                 ->label('Admin')
-                                ->helperText('B-14: hak admin tidak bisa dicabut sendiri, dan admin terakhir tidak bisa dicabut.'),
+                                ->visible(fn (): bool => (bool) auth()->user()?->is_admin)
+                                ->helperText('Hak admin tidak bisa dicabut sendiri, dan admin terakhir tidak bisa dicabut.'),
                         ])
                         ->action(function (Member $record, array $data): void {
                             $user = $record->user;
 
-                            foreach (['is_editor', 'is_guru_besar', 'is_sekben', 'is_admin'] as $kolom) {
-                                $user->{$kolom} = (bool) $data[$kolom];
+                            foreach (auth()->user()->hakYangBolehDiberi() as $kolom) {
+                                $user->{$kolom} = (bool) ($data[$kolom] ?? $user->{$kolom});
                             }
 
                             try {

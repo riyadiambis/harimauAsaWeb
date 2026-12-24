@@ -8,14 +8,16 @@ class UserPolicy
 {
     /**
      * B-6: memberi dan mencabut hak akses (is_editor, is_guru_besar, is_sekben,
-     * is_admin) hanya boleh Admin.
+     * is_admin, is_pelatih).
      *
-     * Guru Besar pun tidak bisa — dia berkuasa atas keanggotaan (B-2, B-5),
-     * bukan atas hak akses aplikasi.
+     * BR-49: Guru Besar boleh mengangkat Pelatih, Editor, dan Sekben, tetapi
+     * bukan untuk dirinya sendiri dan tidak menyentuh Admin atau Guru Besar.
+     * Yang boleh diubahnya dibatasi User::hakYangBolehDiberi().
      */
     public function ubahHakAkses(User $user, User $target): bool
     {
-        return $user->is_admin;
+        return $user->is_admin
+            || ($user->is_guru_besar && ! $user->is($target) && ! $target->is_admin && ! $target->is_guru_besar);
     }
 
     /**
@@ -24,7 +26,7 @@ class UserPolicy
      */
     public function cabutHakAdmin(User $user, User $target): bool
     {
-        if (! $this->ubahHakAkses($user, $target)) {
+        if (! $user->is_admin) {
             return false;
         }
 

@@ -68,12 +68,12 @@ Nilai: `anggota` atau `warga`. Satu orang punya tepat satu.
 Menentukan **kewajiban kas**: hanya `warga` yang kena tagihan bulanan.
 
 **Sumbu 2 — Hak akses** (kolom boolean di `users`)
-`is_editor`, `is_guru_besar`, `is_sekben`, `is_admin`. Bisa lebih dari satu, bisa dicabut.
+`is_pelatih`, `is_editor`, `is_guru_besar`, `is_sekben`, `is_admin`. Bisa lebih dari satu, bisa dicabut.
 Menentukan **apa yang boleh dilakukan** di aplikasi.
 
 **Sumbu 3 — Jabatan struktural** (tabel `jabatan`)
 Label posisi di bagan kepengurusan, terikat periode, teks bebas.
-Murni **penampilan di bagan** — tidak memengaruhi kas maupun hak akses.
+Tidak memengaruhi kas. Bawaannya hanya tampil di bagan, dan bisa dititipi hak akses kalau Guru Besar mencentangnya (BR-50).
 
 Konsekuensinya, dan ini disengaja: seorang Warga yang diangkat jadi Guru Besar **tetap Warga dan tetap bayar kas**. Jabatan di bagan boleh apa saja tanpa mengubah kewajiban atau izin sistemnya.
 
@@ -82,10 +82,11 @@ Konsekuensinya, dan ini disengaja: seorang Warga yang diangkat jadi Guru Besar *
 | Hak | Yang bisa dilakukan |
 |---|---|
 | *(tanpa hak khusus)* | Dashboard pribadi, tagihan sendiri, pengumuman internal, profil sendiri |
+| `is_pelatih` | + isi absensi latihan di rantingnya sendiri |
 | `is_editor` | + kelola artikel, pengumuman, galeri, gambar hero beranda |
-| `is_guru_besar` | + ubah tingkat keanggotaan, sabuk, no warga, jabatan, status anggota; setujui pendaftar; kelola LMS |
+| `is_guru_besar` | + ubah tingkat keanggotaan, sabuk, no warga, jabatan, status anggota; setujui pendaftar; kelola LMS; angkat Pelatih, Editor, dan Sekben |
 | `is_sekben` | Sama seperti Guru Besar, **plus** seluruh urusan kas: periode, verifikasi, pemutihan denda, kumpulan, laporan, rekonsiliasi |
-| `is_admin` | + pengaturan sistem, kelola pengguna, dan **satu-satunya** yang bisa memberi/mencabut keempat hak ini |
+| `is_admin` | + pengaturan sistem, kelola pengguna, dan **satu-satunya** yang bisa memberi/mencabut hak Admin dan Guru Besar |
 
 Admin **tidak** otomatis bisa mengubah sabuk atau jabatan — itu wewenang keilmuan, bukan wewenang teknis. Kalau Admin perlu melakukannya, dia harus juga diberi `is_guru_besar` atau `is_sekben`.
 
@@ -341,6 +342,8 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-46** Warga yang sudah disahkan sebelum web ada dimasukkan sekaligus lewat `anggota:impor`, dengan sandi sementara yang wajib diganti saat pertama masuk. Berkas datanya tidak pernah ditaruh di repo
 - **BR-47** Bulan mulai kas ditagih diatur Admin di Pengaturan. Diputuskan Riyadi 23 Desember 2026: mulai Januari 2027, sebelum itu gratis
 - **BR-48** Anggota yang belum mengganti sandi sementaranya ditandai di tabel Anggota dan dihitung di dasbor Admin dan Sekben. Sandinya sendiri tidak pernah bisa dilihat siapa pun
+- **BR-49** Admin memberi dan mencabut semua hak akses. Guru Besar memberi dan mencabut hak Pelatih, Editor, dan Sekben, bukan untuk dirinya sendiri, dan tidak bisa menyentuh akun Admin atau Guru Besar
+- **BR-50** Jabatan bisa membawa hak Pelatih, Editor, atau Sekben. Haknya menyala untuk pemegangnya selama masa kepengurusannya aktif dan dicabut begitu ia diganti. Hak yang diberikan langsung ke orangnya tidak ikut hilang. Jabatan yang membawa hak hanya bisa diubah Guru Besar
 
 ### Jadwal latihan
 
@@ -357,7 +360,7 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-12** `nama_jabatan` teks bebas. Sistem TIDAK memvalidasinya terhadap daftar apa pun. Yang di-enum hanya `tingkatan` sabuk.
 - **BR-13** Hanya boleh ada satu `periode_kepengurusan` dengan `aktif = true`. Menandai periode baru aktif otomatis menonaktifkan yang lama. Periode lama tidak dihapus.
 - **BR-14** `riwayat_guru_besar` diisi manual dan sengaja terpisah dari tabel `jabatan`, karena Guru Besar dari masa sebelum sistem ini ada tidak punya akun.
-- **BR-15** Wewenang mengubah tingkat, sabuk, no warga, jabatan, dan status anggota ada pada `is_guru_besar` dan `is_sekben` saja. Memberi/mencabut hak akses ada pada `is_admin` saja.
+- **BR-15** Wewenang mengubah tingkat, sabuk, no warga, jabatan, dan status anggota ada pada `is_guru_besar` dan `is_sekben` saja. Memberi/mencabut hak akses diatur BR-49.
 
 ### Umum
 

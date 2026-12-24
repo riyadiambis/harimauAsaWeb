@@ -84,11 +84,10 @@ class AksiHakAksesTest extends TestCase
             ->assertActionVisible($this->aksi($anggota));
     }
 
-    /** B-6 menyebut Admin saja. Pemegang B-2/B-4/B-5 pun tidak. */
-    #[TestWith(['is_guru_besar'])]
+    /** BR-49: hanya Admin dan Guru Besar. */
     #[TestWith(['is_sekben'])]
     #[TestWith(['is_editor'])]
-    public function test_selain_admin_tidak_melihat_aksi_hak_akses(string $bendera): void
+    public function test_sekben_dan_editor_tidak_melihat_aksi_hak_akses(string $bendera): void
     {
         $this->actingAs($this->penggunaDengan([$bendera]));
         $anggota = Member::factory()->create();
@@ -103,12 +102,12 @@ class AksiHakAksesTest extends TestCase
      * TestAction menempelkan record secara eksplisit, jadi ia bisa lolos
      * walaupun tampilannya salah. Ini memeriksa HTML halaman sungguhan.
      */
-    public function test_halaman_guru_besar_tidak_memuat_tombol_hak_akses(): void
+    public function test_halaman_sekben_tidak_memuat_tombol_hak_akses(): void
     {
-        $guruBesar = $this->penggunaDengan(['is_guru_besar']);
+        $sekben = $this->penggunaDengan(['is_sekben']);
         Member::factory()->count(2)->aktif()->create();
 
-        $html = $this->actingAs($guruBesar)
+        $html = $this->actingAs($sekben)
             ->get(AnggotaResource::getUrl('index'))
             ->getContent();
 

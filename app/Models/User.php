@@ -41,6 +41,7 @@ class User extends Authenticatable implements FilamentUser, HasName
         'is_guru_besar' => false,
         'is_sekben' => false,
         'is_admin' => false,
+        'is_pelatih' => false,
         'harus_ganti_sandi' => false,
     ];
 
@@ -56,7 +57,7 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     public function kolomDiaudit(): array
     {
-        return ['nama', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin', 'harus_ganti_sandi', 'dua_langkah_sejak', 'google_sejak'];
+        return ['nama', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin', 'is_pelatih', 'harus_ganti_sandi', 'dua_langkah_sejak', 'google_sejak'];
     }
 
     /**
@@ -75,6 +76,8 @@ class User extends Authenticatable implements FilamentUser, HasName
             'is_guru_besar' => 'boolean',
             'is_sekben' => 'boolean',
             'is_admin' => 'boolean',
+            'is_pelatih' => 'boolean',
+            'hak_dari_jabatan' => 'array',
             'harus_ganti_sandi' => 'boolean',
         ];
     }
@@ -177,6 +180,7 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function daftarHakAkses(): string
     {
         return collect([
+            'is_pelatih' => 'Pelatih',
             'is_editor' => 'Editor',
             'is_guru_besar' => 'Guru Besar',
             'is_sekben' => 'Sekben Umum',
@@ -184,6 +188,40 @@ class User extends Authenticatable implements FilamentUser, HasName
         ])->filter(fn (string $label, string $kolom): bool => (bool) $this->{$kolom})
             ->values()
             ->implode(', ');
+    }
+
+    /**
+     * BR-49: hak yang boleh diberikan orang ini. Admin semuanya. Guru Besar
+     * tidak bisa mengangkat Admin atau Guru Besar lain.
+     *
+     * @return array<int, string>
+     */
+    public function hakYangBolehDiberi(): array
+    {
+        return match (true) {
+            (bool) $this->is_admin => ['is_pelatih', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin'],
+            (bool) $this->is_guru_besar => ['is_pelatih', 'is_editor', 'is_sekben'],
+            default => [],
+        };
+    }
+
+    /**
+     * Ranting yang absensinya boleh diisi. Null berarti semuanya.
+     *
+     * @return array<int, int>|null
+     */
+    public function rantingAbsensi(): ?array
+    {
+        if ($this->is_guru_besar || $this->is_sekben) {
+            return null;
+        }
+
+        if (! $this->is_pelatih) {
+            return [];
+        }
+
+        return $this->jabatan()->whereRelation('periode', 'aktif', true)->whereNotNull('ranting_id')->pluck('ranting_id')
+            ->push($this->member?->ranting_id)->filter()->unique()->values()->all();
     }
 
     /**
@@ -197,6 +235,7 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function punyaHakAkses(): bool
     {
         return $this->is_editor
+            || $this->is_pelatih
             || $this->is_guru_besar
             || $this->is_sekben
             || $this->is_admin;

@@ -374,7 +374,7 @@ class StrukturPanelTest extends TestCase
 
         $this->assertStringContainsString('Ketua Wilayah Kutai Barat', $html);
         // Baris akar menampilkan penanda puncak, bukan sel kosong.
-        $this->assertStringContainsString('puncak bagan', $html);
+        $this->assertStringContainsString('Paling atas', $html);
     }
 
     /** Admin tidak boleh menemukan satu pun kontrol pengubah struktur. */

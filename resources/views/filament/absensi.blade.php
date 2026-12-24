@@ -45,7 +45,7 @@
                         </div>
                     </fieldset>
                 @empty
-                    <p>Belum ada anggota aktif di ranting ini.</p>
+                    <p>{{ $daftarRanting === [] ? 'Kamu belum terikat ranting mana pun. Minta pengurus mengisi rantingmu.' : 'Belum ada anggota aktif di ranting ini.' }}</p>
                 @endforelse
 
                 @if ($anggota->isNotEmpty())

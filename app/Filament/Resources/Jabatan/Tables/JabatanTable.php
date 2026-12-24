@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Jabatan\Tables;
 
 use App\Models\Jabatan;
+use App\Support\HakJabatan;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
@@ -36,7 +37,7 @@ class JabatanTable
                 TextColumn::make('parent.nama_jabatan')
                     ->label('Atasan')
                     // Akar bagan memang tidak punya atasan; ini bukan data hilang.
-                    ->placeholder('— puncak bagan'),
+                    ->placeholder('Paling atas'),
 
                 TextColumn::make('periode.nama')
                     ->label('Periode')
@@ -46,12 +47,19 @@ class JabatanTable
 
                 TextColumn::make('ranting.nama')
                     ->label('Ranting')
-                    // Dipendekkan dari kalimat penuh: kolomnya memakan 156px dan
-                    // mendorong tombol aksi keluar tepi tabel di 1440px.
-                    ->placeholder('—'),
+                    // Biasanya sudah tertulis di nama jabatannya.
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->placeholder('Tidak terikat'),
+
+                TextColumn::make('hak')
+                    ->label('Hak akses')
+                    ->formatStateUsing(fn (string $state): string => strtok(HakJabatan::PILIHAN[$state] ?? $state, ','))
+                    ->badge()
+                    ->placeholder('Tidak ada'),
 
                 TextColumn::make('urutan')
                     ->label('Urutan')
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->numeric()
                     ->sortable(),
             ])

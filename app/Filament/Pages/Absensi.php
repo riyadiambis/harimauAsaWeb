@@ -57,12 +57,13 @@ class Absensi extends Page
     {
         $user = auth()->user();
 
-        return (bool) ($user?->is_guru_besar || $user?->is_sekben);
+        // Pelatih tanpa ranting tetap boleh membuka, supaya tahu apa yang kurang.
+        return (bool) ($user?->is_guru_besar || $user?->is_sekben || $user?->is_pelatih);
     }
 
     public function mount(): void
     {
-        $this->ranting = $this->ranting ?: (auth()->user()->member?->ranting_id ?? Ranting::orderBy('nama')->value('id') ?? 0);
+        $this->ranting = $this->ranting ?: (auth()->user()->member?->ranting_id ?? array_key_first($this->daftarRanting()) ?? 0);
         $this->muat();
     }
 
@@ -78,7 +79,7 @@ class Absensi extends Page
 
     public function buka(int $id): void
     {
-        $latihan = Latihan::findOrFail($id);
+        $latihan = $this->latihan($id);
         $this->ranting = $latihan->ranting_id;
         $this->tanggal = $latihan->tanggal->toDateString();
         $this->muat();
@@ -125,15 +126,35 @@ class Absensi extends Page
     public function hapus(int $id): void
     {
         abort_unless(static::canAccess(), 403);
-        Latihan::findOrFail($id)->delete();
+        $this->latihan($id)->delete();
         $this->muat();
         Notification::make()->success()->title('Absensi dihapus')->send();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function daftarRanting(): array
+    {
+        $boleh = auth()->user()->rantingAbsensi();
+
+        return Ranting::when($boleh !== null, fn ($q) => $q->whereIn('id', $boleh))->orderBy('nama')->pluck('nama', 'id')->all();
+    }
+
+    private function latihan(int $id): Latihan
+    {
+        return Latihan::whereIn('ranting_id', array_keys($this->daftarRanting()))->findOrFail($id);
     }
 
     /** Nilainya bisa diketik di alamat, jadi dipaksa ke yang masuk akal. */
     private function rapikan(): void
     {
         $this->ranting = (int) $this->ranting;
+
+        // Pelatih hanya sampai rantingnya sendiri, apa pun yang diketik di alamat.
+        if (! array_key_exists($this->ranting, $this->daftarRanting())) {
+            $this->ranting = array_key_first($this->daftarRanting()) ?? 0;
+        }
 
         try {
             $hari = CarbonImmutable::createFromFormat('!Y-m-d', $this->tanggal);
@@ -178,7 +199,7 @@ class Absensi extends Page
     protected function getViewData(): array
     {
         return [
-            'daftarRanting' => Ranting::orderBy('nama')->pluck('nama', 'id'),
+            'daftarRanting' => $this->daftarRanting(),
             'anggota' => $this->anggota(),
             'terakhir' => Latihan::where('ranting_id', $this->ranting)->latest('tanggal')->limit(8)
                 ->withCount(['kehadiran', 'kehadiran as hadir_count' => fn ($q) => $q->where('status', 'hadir')])->get(),

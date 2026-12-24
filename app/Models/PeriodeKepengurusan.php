@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Exceptions\HapusIndukException;
 use App\Models\Concerns\MencatatAudit;
+use App\Support\HakJabatan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -60,14 +61,15 @@ class PeriodeKepengurusan extends Model
     protected static function booted(): void
     {
         static::saved(function (self $periode): void {
-            if (! $periode->aktif) {
-                return;
+            if ($periode->aktif) {
+                static::query()
+                    ->whereKeyNot($periode->getKey())
+                    ->where('aktif', true)
+                    ->update(['aktif' => false]);
             }
 
-            static::query()
-                ->whereKeyNot($periode->getKey())
-                ->where('aktif', true)
-                ->update(['aktif' => false]);
+            // BR-50: hak dari jabatan ikut masa kepengurusannya.
+            HakJabatan::sinkronkan();
         });
 
         // Foreign key sudah menolak, tapi galatnya SQLSTATE[23000] yang tidak
