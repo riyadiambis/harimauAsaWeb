@@ -1,23 +1,24 @@
 @props(['member', 'qr' => null, 'foto' => null])
 
 {{-- BR-57: Kartu Siswa dan Kartu Tanda Warga. Satu SVG 1000 x 625, jadi yang
-     tampil sama persis dengan gambar yang diunduh. Warna dan capnya mengikuti
-     sabuk: cakaran, mandau, pesilat, lalu kepala harimau untuk Warga. --}}
+     tampil sama persis dengan gambar yang diunduh. Warna dan cap Kartu
+     Siswa mengikuti sabuk. Kartu Warga seragam, yang beda hanya sabuknya. --}}
 @php
     $warga = $member->berkartuWarga();
     $emas = '#f7c566';
+    // Semua Warga berkartu sama. Tingkatnya hanya terbaca dari sabuk dan garis di ujungnya.
     $rupa = $warga
         ? [
-            4 => ['latar' => ['#d8161f', '#a50d18', '#55060f'], 'loreng' => '#3d030a', 'sabuk' => '#d8161f', 'garis' => $emas, 'cap' => ['harimau-emas', 208, 208]],
-            5 => ['latar' => ['#8f0f1d', '#5f0813', '#250207'], 'loreng' => '#160104', 'sabuk' => '#8f0f1d', 'garis' => $emas, 'cap' => ['harimau-emas', 208, 208]],
-            6 => ['latar' => ['#363944', '#191a20', '#050506'], 'loreng' => '#000000', 'sabuk' => '#f5f4ef', 'garis' => '#b8780f', 'cap' => ['harimau-putih', 208, 208]],
-        ][max(4, $member->tingkatan_urutan)] + ['tinta' => '#ffffff', 'label' => '#ffe0a6', 'judul' => $emas, 'tepi' => $emas, 'bingkai' => $emas, 'foto' => ['#ef2a31', '#8d0c16'], 'orang' => '#5e0710']
+            'latar' => ['#d8161f', '#a50d18', '#55060f'], 'loreng' => '#3d030a',
+            'sabuk' => [5 => '#7a0a16', 6 => '#f5f4ef'][$member->tingkatan_urutan] ?? '#d8161f',
+            'garis' => $member->tingkatan_urutan === 6 ? '#b8780f' : $emas,
+            'tinta' => '#ffffff', 'label' => '#ffe0a6', 'judul' => $emas, 'tepi' => $emas, 'bingkai' => $emas, 'foto' => ['#ef2a31', '#8d0c16'], 'orang' => '#5e0710',
+        ]
         : [
             1 => ['latar' => ['#44507c', '#2a3357', '#0e1226'], 'loreng' => '#0a0d1c', 'sabuk' => '#14161f', 'cap' => ['cakaran', 186, 214], 'tinta' => '#ffffff', 'label' => '#ccd7fb', 'judul' => '#ffffff', 'tepi' => '#aebce8', 'bingkai' => '#dfe6ff', 'foto' => ['#7c8abd', '#39446f'], 'orang' => '#232b47'],
             2 => ['latar' => ['#ffe385', '#ffcb3b', '#eba117'], 'loreng' => '#c98200', 'sabuk' => '#ffd23f', 'cap' => ['mandau', 200, 198], 'tinta' => '#1d1405', 'label' => '#573a00', 'judul' => '#ffd23f', 'tepi' => '#3a2800', 'bingkai' => '#2a1c00', 'foto' => ['#fff3c9', '#f3c14a'], 'orang' => '#9a6b08'],
             3 => ['latar' => ['#ffb872', '#fa9040', '#e56a19'], 'loreng' => '#bb4a08', 'sabuk' => '#ff8a2b', 'cap' => ['pesilat', 206, 161], 'tinta' => '#1f0d02', 'label' => '#481d00', 'judul' => '#ff9b45', 'tepi' => '#3a1500', 'bingkai' => '#2c1000', 'foto' => ['#ffe3c8', '#f29a55'], 'orang' => '#9c4510'],
         ][max(1, min(3, $member->tingkatan_urutan))];
-    [$cap, $capLebar, $capTinggi] = $rupa['cap'];
 
     $judul = $warga ? 'Kartu Tanda Warga' : 'Kartu Siswa';
     $kolom = $warga
@@ -25,15 +26,16 @@
         : ['Nomor induk' => $member->nia, 'Sabuk' => [1 => 'Hitam polos', 2 => 'Kuning', 3 => 'Oren'][$member->tingkatan_urutan] ?? $member->labelTingkatan(), 'Ranting' => $member->ranting?->nama ?? 'Belum dipilih'];
     [$atas, $tengah, $bawah] = array_keys($kolom);
 
-    // Ruang nama berhenti sebelum capnya, jadi yang panjang dibagi dua.
+    // Ruang nama siswa berhenti sebelum capnya. Yang panjang dibagi dua baris.
+    [$muat, $huruf, $lebarNama] = $warga ? [20, 54, 1060] : [14, 46, 620];
     $nama = $member->user->nama;
     $baris = [$nama];
-    if (mb_strlen($nama) > 14 && str_contains($nama, ' ')) {
+    if (mb_strlen($nama) > $muat && str_contains($nama, ' ')) {
         $kata = explode(' ', $nama);
         $bagi = fn (int $i): array => [implode(' ', array_slice($kata, 0, $i)), implode(' ', array_slice($kata, $i))];
         $baris = $bagi(collect(range(1, count($kata) - 1))->sortBy(fn (int $i): int => max(array_map(mb_strlen(...), $bagi($i))))->first());
     }
-    $besar = min(46, (int) floor(620 / max(array_map(mb_strlen(...), $baris))));
+    $besar = min(count($baris) > 1 ? 46 : $huruf, (int) floor($lebarNama / max(array_map(mb_strlen(...), $baris))));
     $dibaca = "{$judul}. Nama: {$nama}. ".collect($kolom)->map(fn (string $isi, string $n): string => "{$n}: {$isi}")->implode('. ').'.';
 
     // Loreng: goresan meruncing dari kedua sisi kartu.
@@ -60,7 +62,11 @@
 
     <rect width="1000" height="625" fill="url(#{{ $id }}-latar)" />
     <path d="{{ $loreng }}" fill="{{ $rupa['loreng'] }}" opacity="{{ $warga || $member->tingkatan_urutan === 1 ? '.5' : '.24' }}" />
-    <image href="{{ asset("gambar/cap-{$cap}.webp") }}" x="{{ 568 - $capLebar / 2 }}" y="{{ 281 - $capTinggi / 2 }}" width="{{ $capLebar }}" height="{{ $capTinggi }}" />
+    {{-- Kartu Warga tanpa cap: harimaunya sudah ada di lambang. --}}
+    @isset ($rupa['cap'])
+        @php([$cap, $capLebar, $capTinggi] = $rupa['cap'])
+        <image href="{{ asset("gambar/cap-{$cap}.webp") }}" x="{{ 568 - $capLebar / 2 }}" y="{{ 281 - $capTinggi / 2 }}" width="{{ $capLebar }}" height="{{ $capTinggi }}" />
+    @endisset
 
     <path d="M0 0H1000V104L0 134Z" fill="#12060a" />
     <image href="{{ asset('gambar/logo.webp') }}" x="40" y="13" width="118" height="104" />
@@ -85,7 +91,7 @@
     <g font-weight="700">
         <text x="48" y="242" font-size="54" style="font-variant-numeric: tabular-nums">{{ $kolom[$atas] }}</text>
         @foreach ($baris as $i => $isi)
-            <text x="48" y="{{ 336 + $i * 46 }}" font-size="{{ $besar }}">{{ $isi }}</text>
+            <text x="48" y="{{ ($warga && count($baris) === 1 ? 342 : 336) + $i * 46 }}" font-size="{{ $besar }}">{{ $isi }}</text>
         @endforeach
         <text x="48" y="475" font-size="40">{{ $kolom[$tengah] }}</text>
         <text x="48" y="568" font-size="40">{{ $kolom[$bawah] }}</text>
