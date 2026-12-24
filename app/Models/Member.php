@@ -305,6 +305,18 @@ class Member extends Model
         return $this->status === 'aktif' && $this->nia !== null && $this->user !== null;
     }
 
+    /** BR-57: Warga memegang Kartu Tanda Warga, yang lain Kartu Siswa. */
+    public function berkartuWarga(): bool
+    {
+        return $this->tingkat_keanggotaan === 'warga';
+    }
+
+    /** Tulisan di baris Kedudukan pada Kartu Tanda Warga. */
+    public function kedudukan(): string
+    {
+        return [4 => 'Warga Tingkat I', 5 => 'Warga Tingkat II', 6 => 'Warga Tingkat III'][$this->tingkatan_urutan] ?? 'Warga';
+    }
+
     /** Kode acak di QR kartunya, dibuat saat pertama dibutuhkan. */
     public function kodeKartu(bool $baru = false): string
     {

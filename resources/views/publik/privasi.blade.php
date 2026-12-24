@@ -3,7 +3,7 @@
     $bagian = [
         'Data yang disimpan' => [
             'Saat mendaftar: nama, username, nomor WhatsApp, ranting, dan keterangan kamu sudah 18 tahun atau diizinkan orang tua atau wali. Umur dan tanggal lahir tidak disimpan.',
-            'Selama menjadi anggota: nomor induk, tingkat, sabuk, jabatan, catatan hadir latihan, tagihan, pembayaran, dan foto bukti transfer.',
+            'Selama menjadi anggota: nomor induk, tingkat, sabuk, jabatan, catatan hadir latihan, tagihan, pembayaran, foto bukti transfer, dan foto kartu kalau kamu memasangnya. Foto kartu hanya dilihat kamu dan pengurus.',
             'Untuk keamanan: kata sandi yang sudah diacak sehingga tidak bisa dibaca siapa pun, alamat jaringan, dan jenis perangkat yang sedang masuk.',
         ],
         'Dipakai untuk apa' => [

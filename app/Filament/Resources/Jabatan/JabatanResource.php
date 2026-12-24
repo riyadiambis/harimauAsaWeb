@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Jabatan;
 
+use App\Filament\Concerns\SatuMenu;
+use App\Filament\Pages\Persetujuan;
 use App\Filament\Resources\Jabatan\Pages\CreateJabatan;
 use App\Filament\Resources\Jabatan\Pages\EditJabatan;
 use App\Filament\Resources\Jabatan\Pages\ListJabatan;
@@ -19,6 +21,8 @@ use UnitEnum;
 /** Hak kelolanya B-4, ditegakkan JabatanPolicy. */
 class JabatanResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Jabatan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
@@ -29,13 +33,19 @@ class JabatanResource extends Resource
 
     protected static ?string $slug = 'jabatan';
 
-    protected static ?string $navigationLabel = 'Susunan pengurus';
+    protected static ?string $navigationLabel = 'Pengurus';
 
     protected static ?string $modelLabel = 'jabatan';
 
     protected static ?string $pluralModelLabel = 'jabatan';
 
     protected static ?string $recordTitleAttribute = 'nama_jabatan';
+
+    /** Usulan jabatan pusat yang menunggu suaranya, karena tabnya ada di menu ini. */
+    public static function getNavigationBadge(): ?string
+    {
+        return Persetujuan::canAccess() ? Persetujuan::getNavigationBadge() : null;
+    }
 
     public static function form(Schema $schema): Schema
     {

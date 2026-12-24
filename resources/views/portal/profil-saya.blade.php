@@ -12,10 +12,14 @@
 
         <div class="flex flex-col gap-5">
             <section aria-label="Data keanggotaan">
-                @if ($qr)<x-kartu-anggota :$member :$sabuk :$qr class="max-w-none" />@endif
+                @if ($qr)
+                    <x-kartu-silat :$member :$sabuk :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" />
+                    <a href="{{ route('kartu') }}" class="tekan mt-3 flex min-h-14 items-center justify-between gap-2 rounded-kontrol bg-surface px-5 font-bold">{{ $member->foto_kartu ? 'Unduh kartu atau ganti foto' : 'Pasang foto di kartumu' }}<x-ikon nama="lanjut" class="size-5 flex-none" /></a>
+                @endif
                 <dl class="rounded-kartu bg-surface-alt px-6 py-2 {{ $qr ? 'mt-3' : '' }}">
                     @foreach (array_filter([
                         ...($qr ? [] : ['Nama' => $user->nama, 'Nomor induk' => $member?->nia ?? 'Belum terbit', 'Tingkat' => $member?->labelTingkatKeanggotaan(), 'Sabuk' => $member?->labelTingkatan(), 'Ranting' => $member?->ranting?->nama ?? 'Belum diisi']),
+                        ...($qr ? ['Nomor induk' => $member->nia, 'Ranting' => $member->ranting?->nama ?? 'Belum diisi'] : []),
                         'Username' => $user->username,
                         'Bergabung' => $member?->tanggal_gabung?->translatedFormat('j F Y'),
                         'Hak akses' => $user->daftarHakAkses(),
@@ -66,7 +70,6 @@
 
             @foreach ([
                 'Keanggotaan' => array_filter([
-                    $member?->berhakKartu() ? [route('kartu'), 'Buka kartu'] : null,
                     $member ? [route('latihan'), 'Latihan saya'] : null,
                     [route('kumpulan'), 'Kumpulan dana'],
                     $user->bolehLihatLaporan() ? [route('laporan'), 'Laporan kas perguruan'] : null,

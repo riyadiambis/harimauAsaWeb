@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Periode;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Periode\Pages\CreatePeriode;
 use App\Filament\Resources\Periode\Pages\EditPeriode;
 use App\Filament\Resources\Periode\Pages\ListPeriode;
@@ -18,6 +19,8 @@ use UnitEnum;
 /** Hak kelolanya B-4, ditegakkan PeriodeKepengurusanPolicy. */
 class PeriodeResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = PeriodeKepengurusan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;

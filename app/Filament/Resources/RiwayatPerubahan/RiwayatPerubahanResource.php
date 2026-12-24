@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\RiwayatPerubahan;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\RiwayatPerubahan\Pages\ListRiwayatPerubahan;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -24,6 +25,8 @@ use UnitEnum;
  */
 class RiwayatPerubahanResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = AuditLog::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;

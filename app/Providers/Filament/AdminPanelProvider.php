@@ -87,6 +87,7 @@ class AdminPanelProvider extends PanelProvider
                 ."<script data-navigate-once>navigator.serviceWorker?.register('/sw.js').catch(() => {})</script>")
             // Satu-satunya jalan ke halaman umum. Isinya tidak dicampur ke dasbor.
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => view('filament.lihat-web')->render())
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn (): string => view('filament.tab-menu')->render())
             ->userMenuItems([
                 Action::make('portal')->label('Halaman anggota saya')->icon(Heroicon::OutlinedHome)->url(fn (): string => route('dasbor')),
                 Action::make('akun')->label('Profil dan kata sandi')->icon(Heroicon::OutlinedKey)->url(fn (): string => route('profil-saya')),

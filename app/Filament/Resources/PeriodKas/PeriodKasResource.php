@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PeriodKas;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\PeriodKas\Pages\ListPeriodeKas;
 use App\Filament\Resources\PeriodKas\Tables\PeriodTable;
 use App\Models\Period;
@@ -20,6 +21,8 @@ use UnitEnum;
  */
 class PeriodKasResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Period::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;

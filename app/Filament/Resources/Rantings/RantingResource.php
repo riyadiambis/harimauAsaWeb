@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Rantings;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Rantings\Pages\CreateRanting;
 use App\Filament\Resources\Rantings\Pages\EditRanting;
 use App\Filament\Resources\Rantings\Pages\ListRantings;
@@ -20,6 +21,8 @@ use UnitEnum;
  */
 class RantingResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Ranting::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;

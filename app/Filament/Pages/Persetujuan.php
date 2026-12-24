@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Exceptions\PucukException;
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Jabatan\Schemas\JabatanForm;
 use App\Models\Jabatan;
 use App\Models\User;
@@ -21,6 +22,8 @@ use UnitEnum;
 /** BR-55: usulan pergantian Guru Besar, Ketua Perguruan, dan Admin. */
 class Persetujuan extends Page
 {
+    use SatuMenu;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
     protected static string|UnitEnum|null $navigationGroup = 'Struktur';

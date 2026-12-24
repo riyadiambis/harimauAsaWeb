@@ -65,10 +65,11 @@ class RiwayatGuruBesarPanelTest extends TestCase
             ->assertForbidden();
     }
 
+    /** BR-58: tampil sebagai tab di halaman Susunan pengurus. */
     public function test_menunya_muncul_untuk_sekben(): void
     {
         $html = $this->actingAs($this->penggunaDengan(['is_sekben']))
-            ->get('/admin')
+            ->get('/admin/jabatan')
             ->getContent();
 
         $this->assertStringContainsString('/admin/riwayat-guru-besar', $html);

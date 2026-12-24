@@ -107,8 +107,15 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
     Route::view('/menjadi-warga', 'portal.menjadi-warga')->name('menjadi-warga');
     Route::get('/kumpulan', KumpulanController::class)->name('kumpulan');
     Route::get('/latihan', LatihanSayaController::class)->name('latihan');
+    Route::get('/pedoman', [MateriController::class, 'pedoman'])->name('pedoman');
     Route::get('/kartu', [KartuController::class, 'punyaku'])->name('kartu');
     Route::post('/kartu', [KartuController::class, 'ganti'])->middleware('throttle:6,1')->name('kartu.ganti');
+
+    // BR-57: Kartu Tanda Warga. Fotonya di disk privat.
+    Route::get('/kartu-warga/{member}', [KartuController::class, 'lihat'])->whereNumber('member')->can('kelolaKartu', 'member')->name('kartu.lihat');
+    Route::get('/kartu-warga/{member}/foto', [KartuController::class, 'foto'])->whereNumber('member')->can('kelolaKartu', 'member')->name('kartu.foto');
+    Route::post('/kartu-warga/{member}/foto', [KartuController::class, 'pasangFoto'])->whereNumber('member')->can('kelolaKartu', 'member')->middleware('throttle:12,1')->name('kartu.foto.pasang');
+    Route::delete('/kartu-warga/{member}/foto', [KartuController::class, 'hapusFoto'])->whereNumber('member')->can('kelolaKartu', 'member')->name('kartu.foto.hapus');
 
     Route::get('/profil-saya', [ProfilSayaController::class, 'edit'])->name('profil-saya');
     Route::put('/profil-saya', [ProfilSayaController::class, 'update'])->name('profil-saya.simpan');

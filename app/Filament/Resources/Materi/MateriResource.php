@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Materi;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Materi\Pages\ListMateri;
 use App\Models\Materi;
 use BackedEnum;
@@ -28,6 +29,8 @@ use UnitEnum;
  */
 class MateriResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Materi::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPlayCircle;

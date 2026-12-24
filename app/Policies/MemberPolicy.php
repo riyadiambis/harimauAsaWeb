@@ -113,4 +113,10 @@ class MemberPolicy
     {
         return $this->setujui($user, $member);
     }
+
+    /** BR-57: melihat, mengunduh, dan mengganti foto kartu. Pemiliknya, ditambah yang mengurus anggota. */
+    public function kelolaKartu(User $user, Member $member): bool
+    {
+        return $user->getKey() === $member->user_id || $this->ubahData($user, $member);
+    }
 }

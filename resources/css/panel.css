@@ -762,3 +762,97 @@
     border: 2px solid var(--color-malam);
     background: var(--color-surface);
 }
+
+/* BR-58: tab antarhalaman sejenis. Di HP digulir ke samping, tidak bertumpuk. */
+.tab-menu {
+    display: flex;
+    gap: 0.25rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 1.5rem;
+    padding: 0.3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: 999px;
+    background: var(--color-surface);
+}
+
+.tab-menu a {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1.15rem;
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+.tab-menu a:hover {
+    background: var(--color-surface-alt);
+}
+
+.tab-menu a[aria-current] {
+    background: var(--color-nila);
+    color: var(--color-surface);
+}
+
+.tab-jumlah {
+    display: grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--color-action);
+    color: var(--color-malam);
+    font-size: 0.875rem;
+}
+
+/* Tabel di HP: nama di atas, lalu tulisan dan isinya sebaris. Dulu bertumpuk
+   semua, sehingga satu orang memenuhi satu layar. */
+@media (max-width: 39.99rem) {
+    .fi-ta-table-stacked-on-mobile > tbody > tr:not(.fi-ta-group-header-row) {
+        padding-block: 1rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:not(.fi-ta-selection-cell):has(> .fi-ta-cell-label) {
+        display: grid;
+        grid-template-columns: 6.75rem minmax(0, 1fr);
+        align-items: center;
+        gap: 0.75rem;
+        padding-block: 0.2rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell > .fi-ta-cell-label {
+        padding-top: 0;
+        font-weight: 500;
+        color: var(--color-ink-muted);
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:not(.fi-ta-selection-cell):has(> .fi-ta-cell-label):nth-child(1 of .fi-ta-cell:not(.fi-ta-selection-cell)) {
+        display: block;
+        padding-right: 3rem;
+        padding-bottom: 0.4rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:nth-child(1 of .fi-ta-cell:not(.fi-ta-selection-cell)) > .fi-ta-cell-label {
+        display: none;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:nth-child(1 of .fi-ta-cell:not(.fi-ta-selection-cell)) .fi-ta-text-item {
+        font-size: 1.125rem;
+        font-weight: 700;
+    }
+
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell-content > :is(.fi-ta-text, .fi-ta-toggle, .fi-ta-select, .fi-ta-icon) {
+        padding: 0;
+    }
+
+    .fi-ta-header-toolbar {
+        row-gap: 0.25rem;
+    }
+
+    .fi-ta-header-toolbar > :first-child {
+        min-height: 0;
+    }
+}

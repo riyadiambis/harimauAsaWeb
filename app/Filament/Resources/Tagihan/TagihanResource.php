@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Tagihan;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Tagihan\Pages\ListTagihan;
 use App\Filament\Resources\Tagihan\Tables\TagihanTable;
 use App\Models\Invoice;
@@ -20,6 +21,8 @@ use UnitEnum;
  */
 class TagihanResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Invoice::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;

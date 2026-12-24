@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\KategoriMateri;
 use App\Models\Materi;
+use App\Support\Pedoman;
 use Illuminate\View\View;
 
 /**
@@ -19,6 +20,15 @@ class MateriController extends Controller
                 ->with(['materi' => fn ($q) => $q->where('terbit', true)->orderBy('urutan')->orderBy('id')])
                 ->orderBy('urutan')->orderBy('id')
                 ->get(),
+        ]);
+    }
+
+    /** BR-59: materi tiap kenaikan sabuk, untuk semua anggota yang masuk. */
+    public function pedoman(): View
+    {
+        return view('portal.pedoman', [
+            'jenjang' => Pedoman::ada() ? Pedoman::semua() : [],
+            'kini' => auth()->user()->member?->tingkatan_urutan,
         ]);
     }
 

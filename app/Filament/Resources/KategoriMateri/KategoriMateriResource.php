@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\KategoriMateri;
 
 use App\Exceptions\HapusIndukException;
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\KategoriMateri\Pages\ListKategoriMateri;
 use App\Models\KategoriMateri;
 use BackedEnum;
@@ -22,6 +23,8 @@ use UnitEnum;
  */
 class KategoriMateriResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = KategoriMateri::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolder;

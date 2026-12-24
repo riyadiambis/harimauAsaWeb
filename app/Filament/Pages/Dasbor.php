@@ -6,18 +6,13 @@ use App\Filament\Resources\Anggota\AnggotaResource;
 use App\Filament\Resources\BukuKas\BukuKasResource;
 use App\Filament\Resources\Galeri\GaleriResource;
 use App\Filament\Resources\Jabatan\JabatanResource;
-use App\Filament\Resources\KategoriMateri\KategoriMateriResource;
 use App\Filament\Resources\Kumpulan\KumpulanResource;
 use App\Filament\Resources\Materi\MateriResource;
-use App\Filament\Resources\Periode\PeriodeResource;
-use App\Filament\Resources\PeriodKas\PeriodKasResource;
 use App\Filament\Resources\Rantings\RantingResource;
-use App\Filament\Resources\RiwayatGuruBesar\RiwayatGuruBesarResource;
 use App\Filament\Resources\RiwayatPerubahan\RiwayatPerubahanResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
 use App\Filament\Resources\Tulisan\TulisanResource;
 use App\Filament\Resources\Verifikasi\VerifikasiResource;
-use App\Filament\Resources\Wilayahs\WilayahResource;
 use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Models\Jabatan;
@@ -179,23 +174,17 @@ class Dasbor extends Dashboard
             // Guru Besar hanya membaca kas, jadi bagiannya cukup ringkasan di atas.
             'Kas' => $user->punya('tagihan') || $user->punya('kas') ? [
                 [VerifikasiResource::class, 'Periksa pembayaran', 'Setujui atau tolak bukti transfer'],
-                [TagihanResource::class, 'Tagihan', 'Catat bayar tunai dan hapus denda'],
+                [TagihanResource::class, 'Tagihan', 'Catat bayar tunai, terbitkan, dan tutup bulan iuran'],
                 [BukuKasResource::class, 'Buku kas', 'Catat uang masuk dan keluar'],
                 [KumpulanResource::class, 'Kumpulan dana', 'Buat dan tagihkan dana kegiatan'],
-                [PeriodKasResource::class, 'Bulan iuran', 'Terbitkan atau tutup iuran satu bulan'],
             ] : [],
             'Struktur' => [
-                [JabatanResource::class, 'Susunan pengurus', 'Ganti jabatan dan orangnya'],
-                [Persetujuan::class, 'Jabatan pusat', 'Guru Besar, Ketua Perguruan, Wakil Ketua, dan pergantiannya'],
-                [PeriodeResource::class, 'Masa jabatan', 'Mulai masa kepengurusan baru'],
-                [RantingResource::class, 'Ranting', 'Ubah nama, jadwal, dan tempat latihan'],
-                [WilayahResource::class, 'Cabang', 'Tambah atau ubah cabang'],
-                [RiwayatGuruBesarResource::class, 'Riwayat Guru Besar', 'Ubah nama, masa, dan fotonya'],
+                [JabatanResource::class, 'Susunan pengurus', 'Jabatan, orangnya, dan masa jabatannya'],
+                [RantingResource::class, 'Ranting', 'Jadwal dan tempat latihan, serta cabangnya'],
             ],
             'Latihan' => [
                 [Absensi::class, 'Absensi latihan', 'Tandai siapa yang hadir hari ini'],
-                [MateriResource::class, 'Materi jurus', 'Tambah, ubah, atau hapus video'],
-                [KategoriMateriResource::class, 'Kategori materi', 'Atur kelompok videonya'],
+                [MateriResource::class, 'Materi jurus', 'Video jurus dan pedoman tiap kenaikan sabuk'],
             ],
             'Konten' => [
                 [TulisanResource::class, 'Kabar', 'Tulis artikel dan pengumuman'],

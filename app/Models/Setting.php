@@ -85,6 +85,7 @@ class Setting extends Model
         'daftar_anggota_publik' => 'Nama anggota tampil untuk umum',
         'laporan_untuk_anggota' => 'Laporan kas terbuka untuk anggota',
         'biaya_publik' => 'Iuran dan biaya tampil untuk umum',
+        'pedoman_latihan' => 'Pedoman latihan',
     ];
 
     /** BR-47: sudah masuk bulan kas mulai ditagih? */

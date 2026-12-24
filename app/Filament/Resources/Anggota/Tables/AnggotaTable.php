@@ -305,6 +305,13 @@ class AnggotaTable
 
                     ViewAction::make()->label('Lihat rincian'),
 
+                    // BR-57: kartunya bisa dilihat, dipasangi foto, dan diunduh.
+                    Action::make('kartu')
+                        ->label('Kartu')
+                        ->icon(Heroicon::OutlinedIdentification)
+                        ->visible(fn (Member $record): bool => $record->berhakKartu() && (auth()->user()?->can('kelolaKartu', $record) ?? false))
+                        ->url(fn (Member $record): string => route('kartu.lihat', $record)),
+
                     // --- B-18: menolak pendaftar -----------------------------
                     Action::make('tolak')
                         ->label('Tolak pendaftar')

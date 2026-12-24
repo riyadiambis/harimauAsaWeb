@@ -7,13 +7,15 @@
     $user = auth()->user();
     $warga = $user->can('tonton', App\Models\Materi::class);
     $kas = $user->wajibIuran();
+    $pedoman = ! $warga && App\Support\Pedoman::ada();
 
     // [kunci, tulisan, tulisan pendek untuk HP, alamat, tampil di HP]
     $menu = array_filter([
         ['rumah', 'Beranda saya', 'Beranda', route('dasbor'), true],
         $kas ? ['kas', 'Kas', 'Kas', route('kas'), true] : null,
-        ['kumpulan', 'Kumpulan', 'Kumpulan', route('kumpulan'), ! ($kas && $warga)],
+        ['kumpulan', 'Kumpulan', 'Kumpulan', route('kumpulan'), ! ($kas && ($warga || $pedoman))],
         $warga ? ['materi', 'Materi jurus', 'Materi', route('materi'), true] : null,
+        $pedoman ? ['materi', 'Pedoman latihan', 'Latihan', route('pedoman'), true] : null,
         ['kabar', 'Kabar', 'Kabar', route('kabar-anggota'), true],
         ['saya', 'Profil saya', 'Saya', route('profil-saya'), true],
         $user->punyaHakAkses() ? ['panel', 'Panel pengelola', 'Panel', url('/admin'), false] : null,

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Wilayahs;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Wilayahs\Pages\CreateWilayah;
 use App\Filament\Resources\Wilayahs\Pages\EditWilayah;
 use App\Filament\Resources\Wilayahs\Pages\ListWilayahs;
@@ -22,6 +23,8 @@ use UnitEnum;
  */
 class WilayahResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Wilayah::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;

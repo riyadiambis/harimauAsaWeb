@@ -2,6 +2,12 @@
     <x-kepala-portal judul="Materi jurus" pengantar="Khusus Warga, untuk mengulang latihan. Jangan dibagikan ke luar perguruan." />
 
     <x-lembar class="flex flex-col gap-8">
+        @if (App\Support\Pedoman::ada())
+            <a href="{{ route('pedoman') }}" class="tekan flex min-h-20 items-center gap-4 rounded-[40px_16px_40px_16px] bg-persik px-6 py-5 text-malam">
+                <span class="min-w-0 flex-1"><span class="block font-judul text-[24px] leading-tight font-bold">Pedoman latihan</span><span class="mt-1 block">Yang harus dikuasai di tiap kenaikan sabuk.</span></span>
+                <x-ikon nama="lanjut" />
+            </a>
+        @endif
         @forelse ($kategori as $k)
             <section aria-labelledby="kategori-{{ $k->id }}">
                 <h2 id="kategori-{{ $k->id }}" class="mb-3 font-judul text-[28px] font-bold">{{ $k->nama }}</h2>

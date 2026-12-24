@@ -431,7 +431,7 @@ class PanelPengurusTest extends TestCase
 
         // Guru Besar membaca kas, tetapi tidak ditawari mengubahnya.
         $this->actingAs($this->pengurus('is_guru_besar'))->get('/admin')->assertOk()
-            ->assertSee('Dana kas sekarang')->assertSee('Ganti jabatan dan orangnya')->assertDontSee('Catat uang masuk dan keluar');
+            ->assertSee('Dana kas sekarang')->assertSee('Jabatan, orangnya, dan masa jabatannya')->assertDontSee('Catat uang masuk dan keluar');
 
         $this->actingAs($this->pengurus('is_admin'))->get('/admin')->assertOk()
             ->assertSee('Perubahan terakhir')->assertSee('atur hak akses')->assertSee('Nomor WhatsApp pengurus belum diisi')

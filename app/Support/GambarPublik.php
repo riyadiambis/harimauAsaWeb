@@ -23,15 +23,16 @@ class GambarPublik
      * Jatahnya dinaikkan sebentar, dan hanya satu foto yang diolah pada satu
      * waktu, supaya server 1 GB tidak kehabisan memori.
      *
-     * @return string path di disk `public`
+     * @param  float|null  $rasio  lebar dibagi tinggi. Sisanya dipotong, bagian atas diutamakan
+     * @return string path di disk yang diminta
      */
-    public static function simpan(UploadedFile $berkas, string $folder, int $lebarMaks): string
+    public static function simpan(UploadedFile $berkas, string $folder, int $lebarMaks, string $disk = 'public', ?float $rasio = null): string
     {
-        return Cache::lock('olah-foto', 60)->block(45, function () use ($berkas, $folder, $lebarMaks): string {
+        return Cache::lock('olah-foto', 60)->block(45, function () use ($berkas, $folder, $lebarMaks, $disk, $rasio): string {
             $jatah = ini_set('memory_limit', '320M');
 
             try {
-                return self::olah($berkas, $folder, $lebarMaks);
+                return self::olah($berkas, $folder, $lebarMaks, $disk, $rasio);
             } finally {
                 gc_collect_cycles();
 
@@ -42,7 +43,7 @@ class GambarPublik
         });
     }
 
-    private static function olah(UploadedFile $berkas, string $folder, int $lebarMaks): string
+    private static function olah(UploadedFile $berkas, string $folder, int $lebarMaks, string $disk, ?float $rasio): string
     {
         $gambar = self::buka($berkas);
         $putar = self::putaran($berkas);
@@ -57,6 +58,12 @@ class GambarPublik
 
         $kecil = $putar === 0 ? $gambar : (imagerotate($gambar, $putar, 0) ?: $gambar);
 
+        if ($rasio !== null) {
+            $l = min(imagesx($kecil), (int) round(imagesy($kecil) * $rasio));
+            $t = min(imagesy($kecil), (int) round($l / $rasio));
+            $kecil = imagecrop($kecil, ['x' => intdiv(imagesx($kecil) - $l, 2), 'y' => intdiv(imagesy($kecil) - $t, 5), 'width' => max(1, $l), 'height' => max(1, $t)]) ?: $kecil;
+        }
+
         imagepalettetotruecolor($kecil);
         imagesavealpha($kecil, true);
 
@@ -66,7 +73,7 @@ class GambarPublik
 
         $path = $folder.'/'.Str::ulid()->toBase32().'.webp';
 
-        if ($isi === '' || ! Storage::disk('public')->put($path, $isi)) {
+        if ($isi === '' || ! Storage::disk($disk)->put($path, $isi)) {
             throw new RuntimeException('Gambar gagal disimpan.');
         }
 

@@ -380,3 +380,8 @@ button[aria-busy='true']::after {
         transform: translateX(4%) scaleX(1.1);
     }
 }
+
+/* Segi enam dari lambang perguruan. */
+.segi-enam {
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}

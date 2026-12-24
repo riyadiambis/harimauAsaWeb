@@ -54,6 +54,6 @@ class LengkapiDataTest extends TestCase
 
     public function test_kartu_tampil_di_profil(): void
     {
-        $this->actingAs($this->orang())->get('/profil-saya')->assertOk()->assertSee('Kode QR untuk memeriksa kartu ini');
+        $this->actingAs($this->orang())->get('/profil-saya')->assertOk()->assertSee('Kartu Siswa')->assertSee('Pasang foto di kartumu');
     }
 }

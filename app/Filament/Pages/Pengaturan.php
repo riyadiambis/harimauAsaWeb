@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Models\Setting;
 use App\Rules\GambarAsli;
 use BackedEnum;
@@ -30,6 +31,8 @@ use UnitEnum;
  */
 class Pengaturan extends Page
 {
+    use SatuMenu;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistem';

@@ -23,8 +23,17 @@
             @if ($bagan->isEmpty())
                 <p class="rounded-kartu bg-surface p-6">Susunan pengurus belum diisi.</p>
             @else
-                <x-bagan :$bagan />
-                <ul class="flex flex-col gap-2 lg:hidden">@foreach ($bagan as $j)<x-bagan-hp :jabatan="$j" />@endforeach</ul>
+                {{-- HP selalu daftar orang. Di komputer bisa berpindah ke bagan. --}}
+                <div class="group">
+                    <fieldset class="mb-6 hidden w-fit gap-1 rounded-full bg-surface p-1.5 lg:flex">
+                        <legend class="sr-only">Cara menampilkan pengurus</legend>
+                        @foreach (['orang' => 'Orangnya', 'bagan' => 'Bagan'] as $nilai => $tulisan)
+                            <label class="flex min-h-12 cursor-pointer items-center rounded-full px-6 font-bold has-checked:bg-nila has-checked:text-surface has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-action"><input type="radio" name="tampilan" value="{{ $nilai }}" @checked($loop->first) class="sr-only">{{ $tulisan }}</label>
+                        @endforeach
+                    </fieldset>
+                    <x-pemegang-jabatan :$bagan class="lg:group-has-[[value=bagan]:checked]:hidden" />
+                    <div class="hidden lg:group-has-[[value=bagan]:checked]:block"><x-bagan :$bagan /></div>
+                </div>
             @endif
         </section>
 

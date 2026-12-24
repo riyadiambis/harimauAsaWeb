@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\RiwayatGuruBesar;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\RiwayatGuruBesar\Pages\CreateRiwayatGuruBesar;
 use App\Filament\Resources\RiwayatGuruBesar\Pages\EditRiwayatGuruBesar;
 use App\Filament\Resources\RiwayatGuruBesar\Pages\ListRiwayatGuruBesar;
@@ -25,6 +26,8 @@ use UnitEnum;
  */
 class RiwayatGuruBesarResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = ModelRiwayatGuruBesar::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
