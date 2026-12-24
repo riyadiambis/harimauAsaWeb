@@ -112,7 +112,14 @@ class PintuPanelTest extends TestCase
         $item = collect(Filament::getPanel('admin')->getUserMenuItems())
             ->first(fn ($item): bool => $item->getName() === 'logout');
 
-        $this->assertNotNull($item, 'item logout tidak ditemukan di menu pengguna');
+        // BR-62: disembunyikan, karena Keluar hanya ada di Beranda saya.
+        if ($item === null) {
+            $this->assertStringNotContainsString('logout', $this->get('/admin')->assertOk()->getContent());
+
+            return;
+        }
+
+        $this->assertTrue($item->isHidden());
         $this->assertSame(route('keluar'), $item->getUrl());
         $this->assertNotSame(route('filament.admin.auth.logout'), $item->getUrl());
         $this->assertTrue($item->shouldPostToUrl(), 'keluar harus lewat POST, bukan GET');
@@ -156,7 +163,8 @@ class PintuPanelTest extends TestCase
 
         $html = $this->actingAs($admin)->get('/admin')->getContent();
 
-        $this->assertStringContainsString(route('keluar'), $html);
+        // BR-62: Keluar hanya ada di Beranda saya.
+        $this->assertStringNotContainsString('action="'.route('keluar').'"', $html);
         $this->assertStringNotContainsString('admin/logout', $html);
     }
 

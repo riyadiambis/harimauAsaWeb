@@ -90,9 +90,10 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => view('filament.lihat-web')->render())
             ->renderHook(PanelsRenderHook::CONTENT_START, fn (): string => view('filament.tab-menu')->render())
             ->userMenuItems([
-                Action::make('portal')->label('Halaman anggota saya')->icon(Heroicon::OutlinedHome)->url(fn (): string => route('dasbor')),
+                Action::make('portal')->label('Beranda saya')->icon(Heroicon::OutlinedHome)->url(fn (): string => route('dasbor')),
                 Action::make('akun')->label('Profil dan kata sandi')->icon(Heroicon::OutlinedKey)->url(fn (): string => route('profil-saya')),
-                'logout' => fn (Action $action): Action => $action->url(route('keluar')),
+                // BR-62: Keluar hanya ada di Beranda saya, dengan konfirmasi.
+                'logout' => fn (Action $action): Action => $action->url(route('keluar'))->hidden(),
             ])
             ->middleware([
                 EncryptCookies::class,

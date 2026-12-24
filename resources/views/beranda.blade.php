@@ -30,37 +30,7 @@
         >
         <x-enggang class="max-md:left-[8%] max-md:top-[68%] md:top-[40%]" />
 
-        <div class="relative mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-7 gap-y-3 px-5 pt-7 md:px-10">
-            <x-logo class="mr-auto" />
-
-            <nav aria-label="Bagian halaman" class="hidden h-12 items-center gap-7 rounded-full bg-malam/75 px-7 md:flex">
-                <a href="{{ route('profil') }}" class="py-3 hover:text-lampu">Profil</a>
-                <a href="{{ route('struktur') }}" class="py-3 hover:text-lampu">Struktur</a>
-                <a href="#tingkat" class="py-3 hover:text-lampu">Tingkat sabuk</a>
-                <a href="{{ route('kabar') }}" class="py-3 hover:text-lampu">Kabar</a>
-                @if ($galeri->isNotEmpty())
-                    <a href="{{ route('galeri') }}" class="py-3 hover:text-lampu">Galeri</a>
-                @endif
-            </nav>
-
-            @guest
-                <x-tombol :href="route('masuk')" jenis="terang" class="min-h-12 px-6">Masuk</x-tombol>
-            @else
-                <div class="flex flex-wrap items-center gap-2">
-                    <x-tombol :href="route('dasbor')" class="min-h-12 px-5">Beranda saya</x-tombol>
-                    {{-- B-15 lewat User::punyaHakAkses() - pemeriksaan yang sama
-                         dengan gerbang panelnya sendiri, bukan pemeriksaan kedua. --}}
-                    @if (auth()->user()->punyaHakAkses())
-                        <x-tombol :href="url('/admin')" jenis="terang" class="min-h-12 px-5">Panel pengelola</x-tombol>
-                    @endif
-
-                    <form method="POST" action="{{ route('keluar') }}">
-                        @csrf
-                        <x-tombol jenis="malam" class="min-h-12 px-5">Keluar</x-tombol>
-                    </form>
-                </div>
-            @endguest
-        </div>
+        <x-kepala-publik class="relative" />
 
         <div class="relative mx-auto w-full max-w-[1320px] px-5 pt-9 md:px-10 md:pt-16">
             @if (session('status'))

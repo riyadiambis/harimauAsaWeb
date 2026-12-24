@@ -105,15 +105,17 @@ const jadiData = async (alamat) => {
     });
 };
 
+const polos = (t) => t.trim().replace(/^["']|["']$/g, '');
+
 // Gambar SVG tidak bisa memakai huruf halaman, jadi hurufnya ikut ditanam.
-const hurufTertanam = async () => {
+const hurufTertanam = async (nama) => {
     const aturan = [...document.styleSheets].flatMap((s) => {
         try {
             return [...s.cssRules];
         } catch {
             return [];
         }
-    }).filter((a) => a instanceof CSSFontFaceRule && /^["']?Inter["']?$/.test(a.style.getPropertyValue('font-family')) && !/^U\+(?!0{1,4}(-|$))/i.test(a.style.getPropertyValue('unicode-range') || 'U+0000'));
+    }).filter((a) => a instanceof CSSFontFaceRule && polos(a.style.getPropertyValue('font-family')) === nama && !/^U\+(?!0{1,4}(-|$))/i.test(a.style.getPropertyValue('unicode-range') || 'U+0000'));
 
     return (await Promise.all(aturan.map(async (a) => {
         const alamat = a.style.getPropertyValue('src').match(/url\(["']?([^"')]+)/)?.[1];
@@ -124,7 +126,7 @@ const hurufTertanam = async () => {
 
         const data = await jadiData(new URL(alamat, a.parentStyleSheet.href ?? location.href));
 
-        return `@font-face{font-family:Inter;font-weight:${a.style.getPropertyValue('font-weight') || 400};src:url(${data})}`;
+        return `@font-face{font-family:${JSON.stringify(nama)};font-weight:${a.style.getPropertyValue('font-weight') || 400};src:url(${data})}`;
     }))).join('');
 };
 
@@ -138,14 +140,17 @@ export function unduhKartu(nama) {
             this.galat = '';
 
             try {
-                const svg = document.querySelector('[data-kartu]').cloneNode(true);
+                const asli = document.querySelector('[data-kartu]');
+                const huruf = polos(getComputedStyle(asli).fontFamily.split(',')[0]);
+                const svg = asli.cloneNode(true);
                 svg.removeAttribute('class');
                 svg.setAttribute('width', 1600);
                 svg.setAttribute('height', 1000);
                 await Promise.all([...svg.querySelectorAll('image')].map(async (g) => g.setAttribute('href', await jadiData(g.getAttribute('href')))));
                 const gaya = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-                gaya.textContent = await hurufTertanam();
+                gaya.textContent = await hurufTertanam(huruf);
                 svg.prepend(gaya);
+                svg.style.fontFamily = `${JSON.stringify(huruf)}, sans-serif`;
 
                 const gambar = new Image();
                 gambar.src = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));

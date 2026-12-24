@@ -4,8 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Models\Post;
-use App\Support\Kas\RumahKas;
-use App\Support\Sabuk;
+use chillerlan\QRCode\QRCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,17 +30,13 @@ class DasborController extends Controller
             ->oldest('id')
             ->get();
 
-        $kas = $tagihan->where('tipe', 'kas');
-
         return view('portal.dasbor', [
             'user' => $user,
             'member' => $user->member,
-            'sabuk' => Sabuk::ke($user->member?->tingkatan_urutan ?? 1),
+            'qr' => $user->member?->berhakKartu() ? (new QRCode)->render(route('kartu.periksa', $user->member->kodeKartu())) : null,
             'belum' => $tagihan->where('status', 'pending')->values(),
             'diperiksa' => $tagihan->where('status', 'menunggu_verifikasi')->values(),
             'adaTagihan' => $tagihan->isNotEmpty(),
-            // Yang pernah ditagih tetap melihat riwayatnya walau aturannya berubah.
-            'jendela' => $user->wajibIuran() || $kas->isNotEmpty() ? RumahKas::jendela($kas, now()->year) : null,
             'pengumuman' => Post::tampil(true)->where('tipe', 'pengumuman')->reorder()
                 ->orderByDesc('penting')->orderByDesc('published_at')->limit(3)->get(),
         ]);

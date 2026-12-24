@@ -37,11 +37,11 @@ class KeterbukaanKasTest extends TestCase
         $anggota = $this->orang('Anggota Biasa');
         $this->get('/laporan-kas')->assertRedirect(route('masuk'));
         $this->actingAs($anggota)->get('/laporan-kas')->assertForbidden();
-        $this->get('/profil-saya')->assertDontSee('Laporan kas perguruan');
+        $this->get('/kumpulan')->assertDontSee('Laporan kas perguruan');
 
         Setting::simpan(['laporan_untuk_anggota' => true]);
         $this->get('/laporan-kas')->assertOk();
-        $this->get('/profil-saya')->assertSee('Laporan kas perguruan');
+        $this->get('/kumpulan')->assertSee('Laporan kas perguruan');
         $this->get('/laporan-kas?tahun=1&triwulan=99')->assertOk();
     }
 

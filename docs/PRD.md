@@ -355,6 +355,7 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-59** Pedoman latihan berisi materi fisik, teknik, jurus, dan ke-ASA-an untuk tiap kenaikan sabuk sampai merah. Dibaca semua anggota yang masuk, diubah pemegang hak materi. Isinya di database, tidak di repo
 - **BR-60** Tiap Warga disahkan Guru Besar di panel, satu per satu atau beberapa sekaligus. Hanya Guru Besar yang bisa, Admin tidak. Parafnya digital dan tidak dicetak di kartu: saat QR dipindai tampil nama Guru Besar, tanggal, dan kode parafnya. Kalau nama, NIW, tingkat, atau tanggal pengesahannya berubah, parafnya gugur dan harus disahkan lagi. Kartu Tanda Warga baru bisa diunduh sesudah disahkan
 - **BR-61** Tingkat keanggotaan mengikuti sabuk: hitam, kuning, dan oren berarti Siswa, merah ke atas berarti Warga. Pengurus cukup memilih sabuknya. Nama, nomor HP, sabuk, NIW, dan tanggal pengesahan diubah di satu formulir, status dan ranting langsung di barisnya
+- **BR-62** Kepala halaman umum sama di semua halaman, dengan tombol Beranda saya dan, untuk pengurus, Pengelola. Panel pengelola hanya dibuka dari sana. Keluar hanya ada di Beranda saya dan selalu ditanya dulu. Beranda saya menampilkan kartunya, tagihan yang belum dibayar, dan pengumuman. Nomor warga dan nomor induk tidak bisa diubah pemiliknya
 
 ### Jadwal latihan
 

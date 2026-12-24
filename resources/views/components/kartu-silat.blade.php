@@ -51,7 +51,7 @@
     $id = 'kartu'.$member->id.$member->tingkatan_urutan;
 @endphp
 
-<svg {{ $attributes->merge(['class' => 'block h-auto w-full rounded-[4.4%/7%]']) }} viewBox="0 0 1000 625" role="img" aria-label="{{ $dibaca }}" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Inter Fallback', sans-serif" fill="{{ $rupa['tinta'] }}">
+<svg {{ $attributes->merge(['class' => 'block h-auto w-full rounded-[4.4%/7%]']) }} viewBox="0 0 1000 625" role="img" aria-label="{{ $dibaca }}" xmlns="http://www.w3.org/2000/svg" style="font-family: var(--font-sans)" fill="{{ $rupa['tinta'] }}">
     <defs>
         <linearGradient id="{{ $id }}-latar" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="{{ $rupa['latar'][0] }}" /><stop offset=".5" stop-color="{{ $rupa['latar'][1] }}" /><stop offset="1" stop-color="{{ $rupa['latar'][2] }}" />

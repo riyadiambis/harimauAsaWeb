@@ -39,21 +39,12 @@ class MemberPolicy
     }
 
     /**
-     * B-13: `no_warga` disalin sendiri oleh anggota dari kartu tanda warga
-     * fisiknya, lewat halaman profil. Guru Besar dan Sekben tetap bisa
-     * mengisinya juga — B-2 tidak dicabut, ini menambah pemiliknya sendiri.
-     *
-     * Hanya relevan untuk tingkat `warga`; sebelum naik, nomornya belum ada
-     * (B-1).
+     * B-13 dan BR-62: nomor warga hanya diisi pengurus, tidak oleh pemiliknya.
+     * Hanya relevan untuk tingkat `warga`.
      */
     public function isiNoWarga(User $user, Member $member): bool
     {
-        if ($member->tingkat_keanggotaan !== 'warga') {
-            return false;
-        }
-
-        return $user->getKey() === $member->user_id
-            || $this->ubahTingkatDanSabuk($user, $member);
+        return $member->tingkat_keanggotaan === 'warga' && $this->ubahTingkatDanSabuk($user, $member);
     }
 
     /**

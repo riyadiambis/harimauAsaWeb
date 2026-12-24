@@ -77,11 +77,11 @@ class NoWargaTest extends TestCase
 
     // --- Siapa yang boleh mengisi -------------------------------------------
 
-    public function test_anggota_boleh_mengisi_no_warga_miliknya_sendiri(): void
+    public function test_pemiliknya_tidak_boleh_mengubah_no_warga_sendiri(): void
     {
         $member = Member::factory()->warga()->create();
 
-        $this->assertTrue($member->user->can('isiNoWarga', $member));
+        $this->assertFalse($member->user->can('isiNoWarga', $member));
     }
 
     public function test_anggota_tidak_boleh_mengisi_milik_orang_lain(): void

@@ -52,8 +52,8 @@ class LengkapiDataTest extends TestCase
         $this->get('/dashboard')->assertOk();
     }
 
-    public function test_kartu_tampil_di_profil(): void
+    public function test_kartu_tampil_di_beranda_saya(): void
     {
-        $this->actingAs($this->orang())->get('/profil-saya')->assertOk()->assertSee('Kartu Siswa')->assertSee('Pasang foto di kartumu');
+        $this->actingAs($this->orang())->get('/dashboard')->assertOk()->assertSee('Kartu Siswa')->assertSee('Pasang foto di kartumu');
     }
 }

@@ -47,10 +47,10 @@ class PortalAnggotaTest extends TestCase
     public function test_warga_dan_anggota_melihat_dasbor_yang_berbeda(): void
     {
         $this->actingAs($this->orang('warga'))->get('/dashboard')->assertOk()
-            ->assertSee('Rumah kas')->assertSee(route('materi'), false)->assertDontSee('Cara menjadi Warga');
+            ->assertSee('Kartu Tanda Warga')->assertSee(route('materi'), false)->assertDontSee('Cara menjadi Warga');
 
         $this->actingAs($this->orang('anggota'))->get('/dashboard')->assertOk()
-            ->assertSee('Cara menjadi Warga')->assertDontSee('Rumah kas')->assertDontSee(route('materi'), false);
+            ->assertSee('Cara menjadi Warga')->assertSee('Kartu Siswa')->assertDontSee(route('materi'), false);
     }
 
     public function test_pengumuman_khusus_anggota_tampil_di_dasbor(): void
@@ -91,20 +91,21 @@ class PortalAnggotaTest extends TestCase
 
     // --- Profil saya --------------------------------------------------------------------
 
-    public function test_warga_mengisi_nomor_warga_dan_ranting_sekali(): void
+    public function test_mengisi_ranting_sekali_dan_nomor_warga_tidak_bisa_diubah_sendiri(): void
     {
         [$satu, $dua] = Ranting::factory()->count(2)->create();
-        $warga = $this->orang('warga');
+        $warga = $this->orang('warga', ['no_warga' => '00000348']);
+        $this->actingAs($warga)->get('/profil-saya')->assertSee('00000348')->assertDontSee('name="no_warga"', false);
 
-        $this->actingAs($warga)->put('/profil-saya', ['no_hp' => '081234567890', 'no_warga' => '00123456', 'ranting_id' => $satu->id])
+        $this->put('/profil-saya', ['no_hp' => '081234567890', 'no_warga' => '00123456', 'ranting_id' => $satu->id])
             ->assertRedirect(route('profil-saya'))->assertSessionHasNoErrors();
 
         $member = $warga->member->fresh();
-        $this->assertSame(['00123456', $satu->id], [$member->no_warga, $member->ranting_id]);
+        $this->assertSame(['00000348', $satu->id], [$member->no_warga, $member->ranting_id]);
         $this->assertSame('081234567890', $warga->fresh()->no_hp);
 
         // B-21: sesudah terisi, hanya pengurus yang bisa memindahkan.
-        $this->actingAs($warga->fresh())->put('/profil-saya', ['ranting_id' => $dua->id, 'no_warga' => '00123456']);
+        $this->actingAs($warga->fresh())->put('/profil-saya', ['ranting_id' => $dua->id]);
         $this->assertSame($satu->id, $member->fresh()->ranting_id);
     }
 
@@ -124,11 +125,9 @@ class PortalAnggotaTest extends TestCase
 
     public function test_nomor_yang_salah_ditolak_dengan_penjelasan(): void
     {
-        $this->orang('warga', ['no_warga' => '11112222']);
         $this->actingAs($this->orang('warga'));
 
-        $this->put('/profil-saya', ['no_hp' => '12', 'no_warga' => '123'])->assertSessionHasErrors(['no_hp', 'no_warga']);
-        $this->put('/profil-saya', ['no_warga' => '11112222'])->assertSessionHasErrors('no_warga');
+        $this->put('/profil-saya', ['no_hp' => '12'])->assertSessionHasErrors('no_hp');
     }
 
     // --- Halaman publik --------------------------------------------------------------------

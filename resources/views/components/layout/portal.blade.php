@@ -1,7 +1,7 @@
 @props(['judul', 'aktif', 'fokus' => false])
 
 {{-- Komputer: menu di kiri. HP: menu melayang di bawah, paling banyak lima, dan
-     hanya yang aktif yang bertulisan. Sisanya dicapai dari Profil saya.
+     hanya yang aktif yang bertulisan. Sisanya dicapai dari Beranda saya.
      `fokus` menghilangkan menu bawahnya, dipakai halaman bayar. --}}
 @php
     $user = auth()->user();
@@ -18,7 +18,6 @@
         $pedoman ? ['materi', 'Pedoman latihan', 'Latihan', route('pedoman'), true] : null,
         ['kabar', 'Kabar', 'Kabar', route('kabar-anggota'), true],
         ['saya', 'Profil saya', 'Saya', route('profil-saya'), true],
-        $user->punyaHakAkses() ? ['panel', 'Panel pengelola', 'Panel', url('/admin'), false] : null,
     ]);
 @endphp
 
@@ -37,10 +36,7 @@
                         ><x-ikon :nama="$ikon" />{{ $label }}</a>
                     @endforeach
 
-                    <form method="POST" action="{{ route('keluar') }}">
-                        @csrf
-                        <button class="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-kontrol px-4 font-semibold hover:bg-panel"><x-ikon nama="keluar" />Keluar</button>
-                    </form>
+                    <a href="{{ route('beranda') }}" class="mt-4 flex min-h-12 items-center gap-3 rounded-kontrol px-4 font-semibold hover:bg-panel"><x-ikon nama="kembali" />Ke web perguruan</a>
                 </nav>
             </div>
         </div>

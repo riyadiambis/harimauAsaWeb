@@ -44,5 +44,8 @@
                 </ul>
             </section>
         @endif
+        @if (auth()->user()->bolehLihatLaporan())
+            <a href="{{ route('laporan') }}" class="tekan flex min-h-14 items-center justify-between gap-2 rounded-kontrol bg-surface px-5 font-bold">Laporan kas perguruan<x-ikon nama="lanjut" class="size-5 flex-none" /></a>
+        @endif
     </x-lembar>
 </x-layout.portal>

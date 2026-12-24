@@ -381,11 +381,6 @@ button[aria-busy='true']::after {
     }
 }
 
-/* Segi enam dari lambang perguruan. */
-.segi-enam {
-    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-}
-
 /* Bingkai foto di Kartu Tanda Warga. */
 .segi-enam-tegak {
     clip-path: polygon(50% 0, 100% 17.5%, 100% 82.5%, 50% 100%, 0 82.5%, 0 17.5%);

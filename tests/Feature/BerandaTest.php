@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Member;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -154,7 +155,7 @@ class BerandaTest extends TestCase
     public function test_tamu_tidak_melihat_tautan_panel(): void
     {
         $this->get('/')
-            ->assertDontSee('Panel pengelola')
+            ->assertDontSee('Pengelola, buka panel')
             ->assertDontSee('href="'.url('/admin').'"', false);
     }
 
@@ -169,7 +170,7 @@ class BerandaTest extends TestCase
 
         $this->actingAs($user)->get('/')
             ->assertSuccessful()
-            ->assertSee('Panel pengelola')
+            ->assertSee('Pengelola, buka panel')
             ->assertSee('href="'.url('/admin').'"', false);
     }
 
@@ -179,7 +180,7 @@ class BerandaTest extends TestCase
 
         $this->actingAs($anggota)->get('/')
             ->assertSuccessful()
-            ->assertDontSee('Panel pengelola')
+            ->assertDontSee('Pengelola, buka panel')
             ->assertDontSee('href="'.url('/admin').'"', false);
     }
 
@@ -217,15 +218,29 @@ class BerandaTest extends TestCase
             ->assertDontSee('>Masuk<', false);
     }
 
-    /**
-     * Halaman tunggu sesi lalu dihapus, jadi beranda ini satu-satunya tempat
-     * anggota biasa mendarat — ia harus tetap punya jalan keluar.
-     */
-    public function test_yang_sudah_masuk_punya_jalan_keluar(): void
+    /** BR-62: Keluar hanya di Beranda saya, dengan pertanyaan dulu. */
+    public function test_keluar_hanya_ada_di_beranda_saya(): void
     {
-        $this->actingAs($this->penggunaDengan([]))->get('/')
-            ->assertSee('Keluar')
-            ->assertSee(route('keluar'), false);
+        $user = $this->penggunaDengan(['is_sekben']);
+        Member::factory()->aktif()->create(['user_id' => $user->id]);
+        $this->actingAs($user->fresh());
+
+        foreach (['/', '/struktur', '/profil', '/profil-saya', '/kas', '/admin'] as $alamat) {
+            $this->get($alamat)->assertOk()->assertDontSee('action="'.route('keluar').'"', false);
+        }
+
+        $this->get('/dashboard')->assertOk()->assertSee('Keluar dari akunmu?')->assertSee('action="'.route('keluar').'"', false)
+            ->assertDontSee('href="'.url('/admin').'"', false);
+    }
+
+    /** Kepala halaman umum sama persis, jadi tombolnya tidak bergeser. */
+    public function test_tombol_kepala_halaman_sama_di_semua_halaman_umum(): void
+    {
+        $this->actingAs($this->penggunaDengan(['is_sekben']));
+
+        foreach (['/', '/profil', '/struktur', '/artikel', '/galeri'] as $alamat) {
+            $this->get($alamat)->assertOk()->assertSeeInOrder(['Menu utama', 'Beranda saya', 'Pengelola, buka panel']);
+        }
     }
 
     // --- Tidak ada loop ------------------------------------------------------
