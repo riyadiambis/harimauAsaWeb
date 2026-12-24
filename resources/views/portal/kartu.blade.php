@@ -41,7 +41,7 @@
                             <canvas x-ref="bingkai" width="520" height="800" tabindex="0" role="img" aria-label="Foto di bingkai kartu. Geser dengan jari atau tombol panah."
                                 x-on:pointerdown="$el.setPointerCapture($event.pointerId)" x-on:pointermove="tarik($event)"
                                 x-on:keydown.left.prevent="geser(16, 0)" x-on:keydown.right.prevent="geser(-16, 0)" x-on:keydown.up.prevent="geser(0, 16)" x-on:keydown.down.prevent="geser(0, -16)"
-                                class="mx-auto w-52 cursor-grab touch-none rounded-[20px_20px_44px_20px] active:cursor-grabbing"></canvas>
+                                class="mx-auto w-52 cursor-grab touch-none {{ $member->berkartuWarga() ? 'segi-enam-tegak' : 'rounded-[20px_20px_44px_20px]' }} active:cursor-grabbing"></canvas>
                             <label class="flex flex-col gap-2 font-bold">Perbesar
                                 <input type="range" min="1" max="3" step="0.02" x-model.number="zum" x-on:input="gambarkan()" class="h-12 w-full accent-[var(--color-nila)]">
                             </label>
