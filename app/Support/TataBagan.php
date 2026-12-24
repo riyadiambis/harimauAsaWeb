@@ -1,0 +1,129 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Jabatan;
+use Illuminate\Support\Collection;
+
+/**
+ * BR-51: letak kotak di bagan pengurus, dalam piksel dari pojok kiri atas.
+ *
+ * Yang sudah digeser orang memakai letak tersimpannya. Sisanya dihitung.
+ */
+class TataBagan
+{
+    public const LEBAR = 230;
+
+    public const TINGGI = 130;
+
+    private const SELA_X = 30;
+
+    private const SELA_Y = 70;
+
+    /**
+     * @param  Collection<int, Jabatan>  $akar  hasil Jabatan::pohon()
+     * @return array<int, array{x: int, y: int, induk: ?int}>
+     */
+    public static function letak(Collection $akar): array
+    {
+        $semua = self::ratakan($akar);
+
+        if ($semua->every(fn (Jabatan $j): bool => $j->pos_x === null)) {
+            $hasil = [];
+            $kiri = 0;
+
+            foreach ($akar as $satu) {
+                $kiri = self::susun($satu, $kiri, 0, $hasil) + self::SELA_X;
+            }
+        } else {
+            $hasil = $semua->filter(fn (Jabatan $j): bool => $j->pos_x !== null)
+                ->mapWithKeys(fn (Jabatan $j): array => [$j->id => ['x' => $j->pos_x, 'y' => (int) $j->pos_y]])->all();
+
+            // Yang baru ditambah dicarikan tempat kosong di bawah atasannya.
+            // Urutannya dari atas, jadi letak atasannya selalu sudah ada.
+            foreach ($semua as $j) {
+                $hasil[$j->id] ??= self::tempatKosong($hasil, $hasil[$j->parent_id] ?? null);
+            }
+        }
+
+        // Pojok kirinya selalu nol, walau kotaknya digeser melewati tepi.
+        $x = min(array_column($hasil, 'x') ?: [0]);
+        $y = min(array_column($hasil, 'y') ?: [0]);
+
+        return $semua->mapWithKeys(fn (Jabatan $j): array => [$j->id => [
+            'x' => $hasil[$j->id]['x'] - $x,
+            'y' => $hasil[$j->id]['y'] - $y,
+            'induk' => $j->parent_id,
+        ]])->all();
+    }
+
+    /**
+     * Garis dari tiap atasan ke bawahannya, sebagai isi `d` pada SVG.
+     *
+     * @param  array<int, array{x: int, y: int, induk: ?int}>  $letak
+     */
+    public static function garis(array $letak): string
+    {
+        $d = '';
+
+        foreach ($letak as $k) {
+            $a = $letak[$k['induk']] ?? null;
+
+            if ($a !== null) {
+                $dari = $a['x'] + self::LEBAR / 2;
+                $bawah = $a['y'] + self::TINGGI;
+                $d .= "M{$dari} {$bawah}V".(($bawah + $k['y']) / 2).'H'.($k['x'] + self::LEBAR / 2)."V{$k['y']}";
+            }
+        }
+
+        return $d;
+    }
+
+    /**
+     * @param  Collection<int, Jabatan>  $akar
+     * @return Collection<int, Jabatan>
+     */
+    private static function ratakan(Collection $akar): Collection
+    {
+        return $akar->toBase()->flatMap(fn (Jabatan $j): array => [$j, ...self::ratakan($j->children)->all()])->values();
+    }
+
+    /**
+     * Bawahannya dijajarkan dulu, lalu atasannya di tengah-tengah mereka.
+     *
+     * @param  array<int, array{x: int, y: int}>  $hasil
+     * @return int tepi kanan yang sudah terpakai
+     */
+    private static function susun(Jabatan $j, int $kiri, int $tingkat, array &$hasil): int
+    {
+        $kanan = $kiri;
+
+        foreach ($j->children as $anak) {
+            $kanan = self::susun($anak, $kanan, $tingkat + 1, $hasil) + self::SELA_X;
+        }
+
+        $x = $j->children->isEmpty()
+            ? $kiri
+            : intdiv($hasil[$j->children->first()->id]['x'] + $hasil[$j->children->last()->id]['x'], 2);
+        $hasil[$j->id] = ['x' => $x, 'y' => $tingkat * (self::TINGGI + self::SELA_Y)];
+
+        return max($kiri + self::LEBAR, $kanan - self::SELA_X);
+    }
+
+    /**
+     * @param  array<int, array{x: int, y: int}>  $terpakai
+     * @param  array{x: int, y: int}|null  $atasan
+     * @return array{x: int, y: int}
+     */
+    private static function tempatKosong(array $terpakai, ?array $atasan): array
+    {
+        $x = $atasan['x'] ?? 0;
+        $y = $atasan === null ? 0 : $atasan['y'] + self::TINGGI + self::SELA_Y;
+
+        while (collect($terpakai)->contains(fn (array $k): bool => abs($k['x'] - $x) < self::LEBAR + 10 && abs($k['y'] - $y) < self::TINGGI + 10)) {
+            $x += self::LEBAR + self::SELA_X;
+        }
+
+        return ['x' => $x, 'y' => $y];
+    }
+}

@@ -1,16 +1,31 @@
-@props(['jabatan', 'tingkat' => 0])
+@props(['bagan'])
 
-{{-- Komputer. Garis penghubungnya ada di .bagan, resources/css/app.css. --}}
-<li>
-    <div class="w-[230px] rounded-kartu px-5 py-4 text-center {{ ['bg-action text-malam', 'bg-nila text-surface'][$tingkat] ?? ($tingkat === 2 ? 'bg-persik text-malam' : 'bg-surface-alt') }}">
-        <p class="text-label">{{ $jabatan->nama_jabatan }}</p>
-        <p class="text-[19px] leading-snug font-bold {{ $jabatan->pemegang() ? '' : 'opacity-90' }}">{{ $jabatan->pemegang() ?? 'Belum diisi' }}</p>
-    </div>
-    @if ($jabatan->children->isNotEmpty())
+{{-- Komputer. Letak kotaknya mengikuti kanvas Susunan pengurus di panel (BR-51). --}}
+@php
+    use App\Support\TataBagan;
+    $letak = TataBagan::letak($bagan);
+    $lebar = max(array_column($letak, 'x')) + TataBagan::LEBAR;
+    $tinggi = max(array_column($letak, 'y')) + TataBagan::TINGGI;
+    $semua = [];
+    $kumpul = function ($daftar, int $tingkat) use (&$kumpul, &$semua): void {
+        foreach ($daftar as $j) {
+            $semua[] = [$j, $tingkat];
+            $kumpul($j->children, $tingkat + 1);
+        }
+    };
+    $kumpul($bagan, 0);
+@endphp
+
+<div class="hidden overflow-x-auto pb-4 lg:block" tabindex="0" role="region" aria-label="Bagan pengurus">
+    <div class="relative mx-auto" style="width: {{ $lebar }}px; height: {{ $tinggi }}px">
+        <svg aria-hidden="true" width="{{ $lebar }}" height="{{ $tinggi }}" class="absolute inset-0 fill-none stroke-line-kontrol stroke-2"><path d="{{ TataBagan::garis($letak) }}" /></svg>
         <ul>
-            @foreach ($jabatan->children as $anak)
-                <x-bagan :jabatan="$anak" :tingkat="$tingkat + 1" />
+            @foreach ($semua as [$j, $tingkat])
+                <li style="left: {{ $letak[$j->id]['x'] }}px; top: {{ $letak[$j->id]['y'] }}px; width: {{ TataBagan::LEBAR }}px; height: {{ TataBagan::TINGGI }}px" class="absolute flex flex-col justify-center rounded-kartu px-4 text-center {{ ['bg-action text-malam', 'bg-nila text-surface', 'bg-persik text-malam'][$tingkat] ?? 'bg-surface-alt' }}">
+                    <span class="line-clamp-2 leading-snug">{{ $j->nama_jabatan }}</span>
+                    <span class="line-clamp-2 text-[19px] leading-snug font-bold">{{ $j->pemegang() ?? 'Belum diisi' }}</span>
+                </li>
             @endforeach
         </ul>
-    @endif
-</li>
+    </div>
+</div>

@@ -8,6 +8,7 @@ use App\Models\Jabatan;
 use App\Models\Member;
 use App\Models\PeriodeKepengurusan;
 use App\Models\User;
+use App\Support\TataBagan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -112,5 +113,46 @@ class SusunJabatanTest extends TestCase
         $this->assertNull($jauh->fresh()->parent_id);
 
         $this->actingAs($this->orang('is_admin'))->get('/admin/jabatan')->assertForbidden();
+    }
+
+    public function test_letak_kotak_tersimpan_dan_terpakai_di_halaman_umum(): void
+    {
+        $atas = $this->jabatan('Ketua');
+        $a = $this->jabatan('Cabang A', $atas, 1);
+        $b = $this->jabatan('Cabang B', $atas, 2);
+        $lain = Jabatan::factory()->create(['periode_id' => PeriodeKepengurusan::factory()->create(['aktif' => false])->id]);
+        $this->actingAs($this->orang('is_guru_besar'));
+        $riwayat = AuditLog::count();
+
+        // Semua letak otomatis: atasan tepat di tengah kedua bawahannya.
+        $letak = TataBagan::letak(Jabatan::pohon($this->periode->id));
+        $this->assertSame([$letak[$a->id]['x'] + $letak[$b->id]['x'], 0], [$letak[$atas->id]['x'] * 2, $letak[$atas->id]['y']]);
+
+        $halaman = Livewire::test(SusunJabatan::class)->call('simpanLetak', [
+            $atas->id => ['x' => 0, 'y' => 0], $a->id => ['x' => 777, 'y' => 300], $b->id => ['x' => 10, 'y' => 300],
+            $lain->id => ['x' => 5, 'y' => 5], 'ngawur' => ['x' => 1, 'y' => 1],
+        ]);
+        $this->assertSame([777, 300, 2, 1], [$a->fresh()->pos_x, $a->fresh()->pos_y, $a->fresh()->urutan, $b->fresh()->urutan]);
+        $this->assertNull($lain->fresh()->pos_x);
+        $this->assertSame($riwayat, AuditLog::count());
+        $this->get('/struktur')->assertOk()->assertSee('left: 777px; top: 300px', false);
+
+        // Kotak baru tidak menimpa yang sudah ada.
+        $this->jabatan('Cabang C', $atas, 3);
+        $semua = collect(TataBagan::letak(Jabatan::pohon($this->periode->id)));
+        $this->assertCount(4, $semua->unique(fn (array $k): string => $k['x'].','.$k['y']));
+
+        $halaman->call('rapikan')->assertDispatched('bagan-berubah');
+        $this->assertNull($a->fresh()->pos_x);
+    }
+
+    public function test_letak_tidak_bisa_diubah_orang_tanpa_hak(): void
+    {
+        $atas = $this->jabatan('Ketua');
+        $this->actingAs($this->orang('is_guru_besar'));
+        $halaman = Livewire::test(SusunJabatan::class);
+        $this->actingAs($this->orang());
+        $halaman->call('simpanLetak', [$atas->id => ['x' => 9, 'y' => 9]])->assertForbidden();
+        $this->assertNull($atas->fresh()->pos_x);
     }
 }

@@ -344,7 +344,7 @@ Bagian paling penting. Kalau ada pertentangan dengan bagian lain, bagian ini yan
 - **BR-48** Anggota yang belum mengganti sandi sementaranya ditandai di tabel Anggota dan dihitung di dasbor Admin dan Sekben. Sandinya sendiri tidak pernah bisa dilihat siapa pun
 - **BR-49** Admin memberi dan mencabut semua hak akses. Guru Besar memberi dan mencabut hak Pelatih, Editor, dan Sekben, bukan untuk dirinya sendiri, dan tidak bisa menyentuh akun Admin atau Guru Besar
 - **BR-50** Jabatan bisa membawa hak Pelatih, Editor, atau Sekben. Haknya menyala untuk pemegangnya selama masa kepengurusannya aktif dan dicabut begitu ia diganti. Hak yang diberikan langsung ke orangnya tidak ikut hilang. Jabatan yang membawa hak hanya bisa diubah Guru Besar
-- **BR-51** Susunan pengurus diubah langsung di bagannya: ketuk kotaknya untuk mengganti orang, tambah bawahan, geser urutan, atau tarik ke atasan lain. Tabelnya tetap ada di `/admin/jabatan/tabel`
+- **BR-51** Susunan pengurus diubah di kanvas: kotak digeser bebas, garisnya mengikuti, dan letaknya dipakai juga di halaman Struktur umum versi komputer. Menarik bulatan di bawah kotak ke kotak lain menyambungkan bawahan. Di HP bentuknya daftar menjorok. Tabelnya tetap ada di `/admin/jabatan/tabel`
 
 ### Jadwal latihan
 

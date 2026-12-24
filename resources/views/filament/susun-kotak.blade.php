@@ -2,11 +2,7 @@
 @php($orang = $j->pemegang())
 
 <li wire:key="jabatan-{{ $j->id }}">
-    <div @class(['susun-kotak', 'susun-t'.min($tingkat, 3)])
-        :class="{ 'susun-tuju': atas === {{ $j->id }} && bawa !== {{ $j->id }}, 'susun-bawa': bawa === {{ $j->id }} }"
-        @if ($boleh) draggable="true" x-on:dragstart="bawa = {{ $j->id }}; $event.dataTransfer.effectAllowed = 'move'; $event.dataTransfer.setData('text/plain', '{{ $j->id }}')" x-on:dragend="bawa = null; atas = null" @endif
-        x-on:dragover.prevent="atas = {{ $j->id }}" x-on:dragleave="if (atas === {{ $j->id }} && ! $el.contains($event.relatedTarget)) atas = null"
-        x-on:drop.prevent="if (bawa && bawa !== {{ $j->id }}) $wire.pindah(bawa, {{ $j->id }}); bawa = null; atas = null">
+    <div @class(['susun-kotak', 'susun-t'.min($tingkat, 3)])>
         <button type="button" class="susun-isi" @if ($boleh) wire:click="mountAction('ubah', { id: {{ $j->id }} })" aria-label="Ubah {{ $j->nama_jabatan }}, {{ $orang ?? 'belum diisi' }}" @else disabled @endif>
             <span>{{ $j->nama_jabatan }}</span>
             <strong @class(['susun-hampa' => $orang === null])>{{ $orang ?? 'Pilih orangnya' }}</strong>

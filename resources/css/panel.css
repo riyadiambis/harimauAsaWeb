@@ -327,7 +327,7 @@
     color: #b91c1c;
 }
 
-/* Bagan susunan pengurus yang bisa diubah langsung. HP: menjorok. Komputer: pohon. */
+/* Susunan pengurus. HP: daftar menjorok. Komputer: kanvas. */
 .susun-atas {
     display: flex;
     flex-wrap: wrap;
@@ -356,7 +356,7 @@
     gap: 1rem;
 }
 
-.susun-tarik {
+.susun-pc {
     display: none;
 }
 
@@ -375,19 +375,6 @@
     border-radius: 24px;
     background: var(--color-surface-alt);
     color: var(--color-malam);
-}
-
-.susun-t0 {
-    background: var(--color-action);
-}
-
-.susun-t1 {
-    background: var(--color-nila);
-    color: var(--color-surface);
-}
-
-.susun-t2 {
-    background: var(--color-persik);
 }
 
 .susun-isi {
@@ -457,113 +444,211 @@
     }
 }
 
-.susun-bawa {
-    opacity: 0.5;
-}
-
-.susun-tuju {
-    outline: 3px dashed var(--color-malam);
-    outline-offset: 3px;
-}
-
 @media (min-width: 1024px) {
-    .susun-tarik {
-        display: inline;
-    }
-
-    .susun-wadah {
-        overflow-x: auto;
-        padding: 0.5rem 0.5rem 1rem;
-    }
-
-    .susun-kotak {
-        width: 230px;
-        cursor: grab;
-    }
-
-    .susun-isi {
-        text-align: center;
-    }
-
-    .susun-alat {
-        justify-content: center;
-    }
-
-    .susun,
-    .susun ul {
-        display: flex;
-        justify-content: center;
-        margin: 0;
-        padding-left: 0;
-        border-left: 0;
-    }
-
-    .susun {
-        width: max-content;
-        min-width: 100%;
-        gap: 2rem;
-    }
-
-    .susun ul {
-        position: relative;
-        padding-top: 36px;
-    }
-
-    .susun ul::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 50%;
-        height: 18px;
-        border-left: 2px solid var(--color-line-kontrol);
-    }
-
-    .susun li,
-    .susun li + li {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin: 0;
-    }
-
-    .susun ul > li {
-        padding: 0 12px;
-    }
-
-    /* Jarak antarkotak tidak ikut melebarkan induknya, supaya garisnya segaris. */
-    .susun ul ul {
-        margin: 0 -12px;
-    }
-
-    .susun ul > li::before,
-    .susun ul > li::after {
-        content: '';
-        position: absolute;
-        top: -18px;
-    }
-
-    .susun ul > li::before {
-        left: 50%;
-        height: 18px;
-        border-left: 2px solid var(--color-line-kontrol);
-    }
-
-    .susun ul > li::after {
-        right: 0;
-        left: 0;
-        border-top: 2px solid var(--color-line-kontrol);
-    }
-
-    .susun ul > li:first-child::after {
-        left: 50%;
-    }
-
-    .susun ul > li:last-child::after {
-        right: 50%;
-    }
-
-    .susun ul > li:only-child::after {
+    .susun-hp {
         display: none;
     }
+
+    .susun-pc {
+        display: block;
+        max-width: 46rem;
+    }
+
+    .kanvas.susun-pc {
+        max-width: none;
+    }
+}
+
+.kanvas-alat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.kanvas-alat :is(button, label) {
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--color-line-kontrol);
+    border-radius: 9999px;
+    background: var(--color-surface);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kanvas-alat button:has(> svg) {
+    padding: 0;
+}
+
+.kanvas-alat button:hover {
+    background: var(--color-surface-alt);
+}
+
+.kanvas-alat button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.kanvas-alat output {
+    min-width: 3.25rem;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.kanvas-alat .kanvas-utama {
+    margin-left: auto;
+    border-color: var(--color-action);
+    background: var(--color-action);
+    font-weight: 700;
+}
+
+.kanvas-alat svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.kanvas-bidang {
+    position: relative;
+    height: clamp(30rem, 72vh, 60rem);
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--color-surface);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.kanvas-gulir {
+    cursor: grabbing;
+}
+
+.kanvas-hampa {
+    padding: 2rem;
+}
+
+.kanvas-isi {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+}
+
+.kanvas-isi > svg {
+    position: absolute;
+    overflow: visible;
+    fill: none;
+    stroke-width: 2;
+    pointer-events: none;
+}
+
+.kanvas-garis {
+    stroke: var(--color-line-kontrol);
+}
+
+.kanvas-bantu {
+    stroke: var(--color-action);
+    stroke-dasharray: 6 5;
+}
+
+.kanvas-sambung {
+    stroke: var(--color-malam);
+    stroke-width: 3;
+    stroke-dasharray: 8 6;
+}
+
+.kanvas-kotak {
+    position: absolute;
+    width: 230px;
+    height: 130px;
+    border-radius: 24px;
+    background: var(--color-surface-alt);
+    color: var(--color-malam);
+    cursor: move;
+}
+
+.kanvas-bawa {
+    z-index: 2;
+    box-shadow: 0 14px 30px rgb(13 24 64 / 0.28);
+}
+
+.kanvas-tuju {
+    outline: 3px solid var(--color-malam);
+    outline-offset: 4px;
+}
+
+.kanvas-teks {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    align-content: center;
+    padding: 0.5rem 0.875rem 0.75rem;
+    border-radius: inherit;
+    line-height: 1.3;
+    text-align: center;
+    cursor: inherit;
+}
+
+.kanvas-teks > * {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.kanvas-teks strong {
+    font-size: 1.1875rem;
+}
+
+.kanvas-teks .kanvas-hak {
+    -webkit-line-clamp: 1;
+}
+
+.kanvas-tambah {
+    position: absolute;
+    bottom: -18px;
+    left: calc(50% - 18px);
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 2px solid var(--color-malam);
+    border-radius: 9999px;
+    background: var(--color-surface);
+    color: var(--color-malam);
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.kanvas-tambah:hover {
+    background: var(--color-action);
+}
+
+.kanvas-tambah svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.kanvas-kotak,
+.kanvas-kotak * {
+    touch-action: none;
+}
+
+.susun-t0 {
+    background: var(--color-action);
+}
+
+.susun-t1 {
+    background: var(--color-nila);
+    color: var(--color-surface);
+}
+
+.susun-t2 {
+    background: var(--color-persik);
 }

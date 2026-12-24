@@ -9,6 +9,7 @@ use App\Models\Jabatan;
 use App\Models\PeriodeKepengurusan;
 use App\Models\Ranting;
 use App\Models\User;
+use App\Support\TataBagan;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -17,6 +18,7 @@ use Filament\Resources\Pages\Page;
 use Filament\Support\Enums\Width;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Url;
 
 /**
@@ -92,7 +94,53 @@ class SusunJabatan extends Page
             ]);
     }
 
-    /** Menarik satu kotak ke atasan lain. */
+    /**
+     * Letak semua kotak sesudah ada yang digeser. Hanya tampilan, jadi tidak
+     * masuk riwayat perubahan dan tidak menyentuh hak akses.
+     *
+     * @param  array<int|string, mixed>  $letak
+     */
+    #[Renderless]
+    public function simpanLetak(array $letak): void
+    {
+        abort_unless(Gate::allows('create', Jabatan::class), 403);
+        $semua = Jabatan::where('periode_id', $this->periode)->get(['id', 'parent_id'])->keyBy('id');
+        $sah = collect($letak)
+            ->filter(fn (mixed $k, int|string $id): bool => $semua->has($id) && is_array($k) && is_numeric($k['x'] ?? null) && is_numeric($k['y'] ?? null))
+            ->map(fn (array $k): array => ['x' => (int) max(-20000, min(20000, $k['x'])), 'y' => (int) max(-20000, min(20000, $k['y']))]);
+
+        DB::transaction(function () use ($sah, $semua): void {
+            // Urutan di HP dan di tabel mengikuti letaknya dari kiri ke kanan.
+            $sah->sortBy('x')->groupBy(fn (array $k, int $id): int => $semua[$id]->parent_id ?? 0, preserveKeys: true)
+                ->each(function ($sejajar): void {
+                    $urutan = 0;
+
+                    foreach ($sejajar as $id => $k) {
+                        Jabatan::whereKey($id)->toBase()->update(['pos_x' => $k['x'], 'pos_y' => $k['y'], 'urutan' => ++$urutan]);
+                    }
+                });
+        });
+    }
+
+    /** Letaknya kembali dihitung otomatis. */
+    public function rapikan(): void
+    {
+        abort_unless(Gate::allows('create', Jabatan::class), 403);
+        Jabatan::where('periode_id', $this->periode)->toBase()->update(['pos_x' => null, 'pos_y' => null]);
+        $this->kabariBagan();
+    }
+
+    public function updatedPeriode(): void
+    {
+        $this->kabariBagan();
+    }
+
+    private function kabariBagan(): void
+    {
+        $this->dispatch('bagan-berubah', letak: (object) TataBagan::letak(Jabatan::pohon((int) $this->periode)));
+    }
+
+    /** Menyambungkan satu kotak ke atasan lain. */
     public function pindah(int $id, int $atasan): void
     {
         $jabatan = $this->cari($id);
@@ -104,7 +152,7 @@ class SusunJabatan extends Page
 
         $this->pastikanBoleh($jabatan);
         $jabatan->urutan = (int) $tujuan->children()->max('urutan') + 1;
-        $this->simpan($jabatan, ['parent_id' => $tujuan->id], 'dipindah ke bawah '.$tujuan->nama_jabatan);
+        $this->simpan($jabatan, ['parent_id' => $tujuan->id], 'sekarang di bawah '.$tujuan->nama_jabatan);
     }
 
     /** Menukar tempat dengan kotak di sebelahnya. */
@@ -132,7 +180,11 @@ class SusunJabatan extends Page
             foreach ($sejajar as $i => $satu) {
                 Jabatan::whereKey($satu)->toBase()->update(['urutan' => $i + 1]);
             }
+
+            // Panah dipakai di HP. Letak di kanvas dihitung ulang supaya sama.
+            Jabatan::where('periode_id', $this->periode)->toBase()->update(['pos_x' => null, 'pos_y' => null]);
         });
+        $this->kabariBagan();
     }
 
     private function formulir(Action $aksi): Action
@@ -188,11 +240,13 @@ class SusunJabatan extends Page
         try {
             $jabatan->fill($data)->save();
         } catch (SiklusAtasanException $e) {
+            $this->kabariBagan();
             Notification::make()->danger()->title('Tidak bisa dipindah')->body($e->getMessage())->send();
 
             return;
         }
 
+        $this->kabariBagan();
         Notification::make()->success()->title("{$jabatan->nama_jabatan} {$hasil}")->send();
     }
 
@@ -205,6 +259,7 @@ class SusunJabatan extends Page
             $jabatan->delete();
         });
 
+        $this->kabariBagan();
         Notification::make()->success()->title("{$jabatan->nama_jabatan} dihapus")->send();
     }
 
@@ -226,7 +281,8 @@ class SusunJabatan extends Page
     {
         return [
             'semuaPeriode' => PeriodeKepengurusan::orderByDesc('aktif')->orderByDesc('tahun_mulai')->get(),
-            'bagan' => $this->periode === null ? collect() : Jabatan::pohon((int) $this->periode),
+            'bagan' => $bagan = $this->periode === null ? collect() : Jabatan::pohon((int) $this->periode),
+            'letak' => TataBagan::letak($bagan),
         ];
     }
 }
