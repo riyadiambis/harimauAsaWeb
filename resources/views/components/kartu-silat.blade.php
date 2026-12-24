@@ -2,7 +2,7 @@
 
 {{-- BR-57: Kartu Siswa dan Kartu Tanda Warga. Satu SVG 1000 x 625, jadi yang
      tampil sama persis dengan gambar yang diunduh. Warna dan capnya mengikuti
-     sabuk: cakaran, pesilat, mandau, lalu kepala harimau untuk Warga. --}}
+     sabuk: cakaran, mandau, pesilat, lalu kepala harimau untuk Warga. --}}
 @php
     $warga = $member->berkartuWarga();
     $emas = '#f7c566';
@@ -14,8 +14,8 @@
         ][max(4, $member->tingkatan_urutan)] + ['tinta' => '#ffffff', 'label' => '#ffe0a6', 'judul' => $emas, 'tepi' => $emas, 'bingkai' => $emas, 'foto' => ['#ef2a31', '#8d0c16'], 'orang' => '#5e0710']
         : [
             1 => ['latar' => ['#44507c', '#2a3357', '#0e1226'], 'loreng' => '#0a0d1c', 'sabuk' => '#14161f', 'cap' => ['cakaran', 186, 214], 'tinta' => '#ffffff', 'label' => '#ccd7fb', 'judul' => '#ffffff', 'tepi' => '#aebce8', 'bingkai' => '#dfe6ff', 'foto' => ['#7c8abd', '#39446f'], 'orang' => '#232b47'],
-            2 => ['latar' => ['#ffe385', '#ffcb3b', '#eba117'], 'loreng' => '#c98200', 'sabuk' => '#ffd23f', 'cap' => ['pesilat', 206, 161], 'tinta' => '#1d1405', 'label' => '#573a00', 'judul' => '#ffd23f', 'tepi' => '#3a2800', 'bingkai' => '#2a1c00', 'foto' => ['#fff3c9', '#f3c14a'], 'orang' => '#9a6b08'],
-            3 => ['latar' => ['#ffb872', '#fa9040', '#e56a19'], 'loreng' => '#bb4a08', 'sabuk' => '#ff8a2b', 'cap' => ['mandau', 200, 198], 'tinta' => '#1f0d02', 'label' => '#481d00', 'judul' => '#ff9b45', 'tepi' => '#3a1500', 'bingkai' => '#2c1000', 'foto' => ['#ffe3c8', '#f29a55'], 'orang' => '#9c4510'],
+            2 => ['latar' => ['#ffe385', '#ffcb3b', '#eba117'], 'loreng' => '#c98200', 'sabuk' => '#ffd23f', 'cap' => ['mandau', 200, 198], 'tinta' => '#1d1405', 'label' => '#573a00', 'judul' => '#ffd23f', 'tepi' => '#3a2800', 'bingkai' => '#2a1c00', 'foto' => ['#fff3c9', '#f3c14a'], 'orang' => '#9a6b08'],
+            3 => ['latar' => ['#ffb872', '#fa9040', '#e56a19'], 'loreng' => '#bb4a08', 'sabuk' => '#ff8a2b', 'cap' => ['pesilat', 206, 161], 'tinta' => '#1f0d02', 'label' => '#481d00', 'judul' => '#ff9b45', 'tepi' => '#3a1500', 'bingkai' => '#2c1000', 'foto' => ['#ffe3c8', '#f29a55'], 'orang' => '#9c4510'],
         ][max(1, min(3, $member->tingkatan_urutan))];
     [$cap, $capLebar, $capTinggi] = $rupa['cap'];
 
