@@ -37,7 +37,6 @@ class KartuController extends Controller
         return view('portal.kartu', [
             'member' => $member,
             'milikku' => $member->user_id === auth()->id(),
-            'sabuk' => Sabuk::ke($member->tingkatan_urutan),
             'qr' => (new QRCode)->render(route('kartu.periksa', $member->kodeKartu())),
         ]);
     }

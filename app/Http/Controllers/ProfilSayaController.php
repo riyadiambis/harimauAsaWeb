@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Member;
 use App\Models\Ranting;
 use App\Models\User;
-use App\Support\Sabuk;
 use chillerlan\QRCode\QRCode;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +27,6 @@ class ProfilSayaController extends Controller
             'user' => $user,
             'member' => $user->member,
             'ranting' => $this->pilihanRanting($user),
-            'sabuk' => $user->member?->berhakKartu() ? Sabuk::ke($user->member->tingkatan_urutan) : null,
             'qr' => $user->member?->berhakKartu() ? (new QRCode)->render(route('kartu.periksa', $user->member->kodeKartu())) : null,
         ]);
     }

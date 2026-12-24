@@ -11,7 +11,7 @@
         @endif
 
             <div class="flex flex-col gap-5">
-                <x-kartu-silat data-kartu :$member :$sabuk :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" />
+                <x-kartu-silat data-kartu :$member :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" />
 
                 @unless ($member->berkartuWarga())
                     <p>Warna kartunya mengikuti sabuk. Begitu disahkan, ia berganti menjadi Kartu Tanda Warga.</p>

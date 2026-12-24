@@ -13,7 +13,7 @@
         <div class="flex flex-col gap-5">
             <section aria-label="Data keanggotaan">
                 @if ($qr)
-                    <x-kartu-silat :$member :$sabuk :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" />
+                    <x-kartu-silat :$member :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" />
                     <a href="{{ route('kartu') }}" class="tekan mt-3 flex min-h-14 items-center justify-between gap-2 rounded-kontrol bg-surface px-5 font-bold">{{ $member->foto_kartu ? 'Unduh kartu atau ganti foto' : 'Pasang foto di kartumu' }}<x-ikon nama="lanjut" class="size-5 flex-none" /></a>
                 @endif
                 <dl class="rounded-kartu bg-surface-alt px-6 py-2 {{ $qr ? 'mt-3' : '' }}">
