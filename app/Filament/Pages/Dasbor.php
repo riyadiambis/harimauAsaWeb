@@ -101,6 +101,10 @@ class Dasbor extends Dashboard
             $tambah(Member::where('status', 'pending')->count(), 'pendaftar menunggu persetujuan', 'Tinjau', AnggotaResource::getUrl('index', ['filters' => ['status' => ['value' => 'pending']]]));
         }
 
+        if ($user->is_admin || $user->is_sekben) {
+            $tambah(Member::where('status', 'aktif')->whereRelation('user', 'harus_ganti_sandi', true)->count(), 'anggota belum mengganti sandi sementara', 'Lihat', AnggotaResource::getUrl('index', ['filters' => ['sandi_sementara' => ['isActive' => true]]]));
+        }
+
         if ($user->can('viewAny', Post::class)) {
             $tambah(Post::where('status', 'draft')->count(), 'tulisan belum diterbitkan', 'Lanjutkan', TulisanResource::getUrl());
         }

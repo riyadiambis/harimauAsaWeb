@@ -23,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -182,6 +183,8 @@ class AnggotaTable
             ->columns([
                 TextColumn::make('user.nama')
                     ->label('Nama')
+                    // BR-48: supaya kelihatan siapa yang sandinya masih dari pengurus.
+                    ->description(fn (Member $record): ?string => $record->user?->harus_ganti_sandi && (auth()->user()?->can('resetSandi', $record->user) ?? false) ? 'Sandi masih sementara' : null)
                     ->searchable()
                     ->sortable(),
 
@@ -234,6 +237,10 @@ class AnggotaTable
                 SelectFilter::make('status')
                     ->label('Status')
                     ->options(Member::LABEL_STATUS),
+
+                Filter::make('sandi_sementara')
+                    ->label('Sandi masih sementara')
+                    ->query(fn (Builder $query): Builder => $query->whereRelation('user', 'harus_ganti_sandi', true)),
 
                 SelectFilter::make('ranting_id')
                     ->label('Ranting')

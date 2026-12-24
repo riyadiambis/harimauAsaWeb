@@ -29,6 +29,6 @@ class GantiSandiController extends Controller
         // Perangkat lain keluar, termasuk yang memilih "Ingat saya".
         Perangkat::keluarkanYangLain($user, $request->session()->getId());
 
-        return redirect('/')->with('status', 'Kata sandi berhasil diganti.');
+        return redirect()->route('dasbor')->with('status', 'Kata sandi berhasil diganti.');
     }
 }

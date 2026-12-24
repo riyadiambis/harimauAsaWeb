@@ -7,7 +7,7 @@
             <h1 class="font-judul text-judul-halaman text-ink">Ganti kata sandi</h1>
             <p class="text-isi text-ink-muted">
                 {{ auth()->user()->harus_ganti_sandi
-                    ? 'Kata sandimu baru direset pengurus. Buat kata sandi sendiri dulu sebelum melanjutkan.'
+                    ? 'Kata sandi dari pengurus hanya sementara. Buat kata sandi sendiri, yang cuma kamu yang tahu.'
                     : 'Sesudah diganti, perangkat lain yang memakai akunmu langsung keluar.' }}
             </p>
         </div>

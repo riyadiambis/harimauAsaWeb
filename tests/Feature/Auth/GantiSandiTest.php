@@ -61,7 +61,7 @@ class GantiSandiTest extends TestCase
         $this->actingAs($this->akunDireset())->put('/ganti-sandi', [
             'password' => 'sandibaru123',
             'password_confirmation' => 'sandibaru123',
-        ])->assertRedirect('/');
+        ])->assertRedirect('/dashboard');
     }
 
     /** ...dan tidak bisa keluar. */
