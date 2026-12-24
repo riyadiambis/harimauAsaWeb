@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Member;
 use App\Models\Ranting;
 use App\Models\User;
+use App\Support\Pengesahan;
 use chillerlan\QRCode\QRCode;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -56,7 +57,7 @@ class ProfilSayaController extends Controller
 
         // Formulir Lengkapi datamu tidak memuat nomor warga. Yang tidak dikirim
         // jangan sampai terhapus.
-        $isiWarga = $member?->tingkat_keanggotaan === 'warga' && $request->has('no_warga');
+        $isiWarga = $member?->tingkat_keanggotaan === 'warga' && $request->has('no_warga') && ! Pengesahan::sah($member);
         $isiRanting = $member !== null && $member->ranting_id === null;
 
         $data = $request->validate([

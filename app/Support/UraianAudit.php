@@ -53,6 +53,7 @@ class UraianAudit
         'diubah' => 'Diubah',
         'dihapus' => 'Dihapus',
         'pengaturan' => 'Diubah',
+        'disahkan' => 'Kartu disahkan',
         'cocokkan_saldo' => 'Saldo dicocokkan',
     ];
 

@@ -3,13 +3,17 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Pedoman as HalamanPedoman;
+use App\Filament\Resources\Anggota\Pages\ListAnggota;
 use App\Filament\Resources\Jabatan\JabatanResource;
 use App\Filament\Resources\Periode\PeriodeResource;
 use App\Models\Member;
 use App\Models\User;
 use App\Support\Pedoman;
+use App\Support\Pengesahan;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -19,12 +23,12 @@ class KartuWargaTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function warga(string $tingkatan = 'merah_warga_1'): Member
+    private function warga(string $tingkatan = 'merah_warga_1', string $niw = '00000912'): Member
     {
         $member = Member::factory()->create();
         $member->tingkat_keanggotaan = 'warga';
         $member->tingkatan = $tingkatan;
-        $member->no_warga = '00000912';
+        $member->no_warga = $niw;
         $member->status = 'aktif';
         $member->save();
 
@@ -43,7 +47,7 @@ class KartuWargaTest extends TestCase
     public function test_warga_mendapat_kartu_tanda_warga_dan_anggota_mendapat_kartu_siswa(): void
     {
         $this->actingAs($this->warga('merah_warga_2')->user)->get(route('kartu'))->assertOk()
-            ->assertSee('Kartu Tanda Warga')->assertSee('00000912')->assertSee('Warga Tingkat II')->assertSee('Unduh kartu');
+            ->assertSee('Kartu Tanda Warga')->assertSee('00000912')->assertSee('Warga Tingkat II')->assertSee('Menunggu pengesahan Guru Besar')->assertDontSee('Unduh kartu');
 
         $this->actingAs($this->biasa()->user)->get(route('kartu'))->assertOk()
             ->assertSee('Kartu Siswa')->assertSee('Hitam polos')->assertSee('Pasang foto')->assertDontSee('Warga Tingkat');
@@ -138,5 +142,87 @@ class KartuWargaTest extends TestCase
         $this->assertTrue(JabatanResource::shouldRegisterNavigation());
         $this->assertFalse(PeriodeResource::shouldRegisterNavigation());
         $this->get(PeriodeResource::getUrl())->assertOk()->assertSee('Halaman sejenis')->assertSee('Riwayat Guru Besar');
+    }
+
+    private function guruBesar(): User
+    {
+        $user = $this->warga('putih_warga_3', '00000901')->user;
+        $user->forceFill(['is_guru_besar' => true, 'nama' => 'Suryadi Hasan', 'harus_ganti_sandi' => false])->save();
+
+        return $user->fresh();
+    }
+
+    public function test_guru_besar_mengesahkan_dan_parafnya_terbaca_di_qr(): void
+    {
+        $m = $this->warga();
+        $alamat = route('kartu.periksa', $m->kodeKartu());
+        $this->get($alamat)->assertOk()->assertSee('belum disahkan')->assertDontSee('Diparaf secara digital');
+
+        $gb = $this->guruBesar();
+        $this->actingAs($gb)->get('/admin')->assertSee('Warga menunggu pengesahanmu');
+        Livewire::test(ListAnggota::class)->callAction(TestAction::make('sahkan')->table($m))->assertHasNoActionErrors();
+
+        $m->refresh();
+        $this->assertTrue(Pengesahan::sah($m));
+        $this->assertDatabaseHas('audit_logs', ['aksi' => 'disahkan', 'subject_id' => $m->id, 'actor_id' => $gb->id]);
+
+        auth()->logout();
+        $this->get($alamat)->assertSee('Warga sah')->assertSee('Suryadi Hasan')->assertSee(Pengesahan::kode($m));
+        $this->actingAs($m->user)->get(route('kartu'))->assertSee('Unduh kartu')->assertSee('Disahkan Suryadi Hasan');
+
+        // NIW yang sudah diparaf tidak bisa diganti sendiri.
+        $this->get(route('profil-saya'))->assertDontSee('name="no_warga"', false);
+        $this->put(route('profil-saya.simpan'), ['no_warga' => '99999999']);
+        $this->assertSame('00000912', $m->fresh()->no_warga);
+    }
+
+    public function test_beberapa_warga_disahkan_sekaligus(): void
+    {
+        $gb = $this->guruBesar();
+        $semua = collect([$this->warga(), $this->warga('merah_warga_2', '00000913')]);
+        $this->actingAs($gb);
+        Livewire::test(ListAnggota::class)->selectTableRecords($semua->pluck('id')->all())->callAction(TestAction::make('sahkanTerpilih')->table()->bulk())->assertHasNoActionErrors();
+        $semua->each(fn (Member $m) => $this->assertTrue(Pengesahan::sah($m->fresh())));
+    }
+
+    public function test_paraf_gugur_kalau_isi_kartunya_berubah(): void
+    {
+        $m = $this->warga();
+        $gb = $this->guruBesar();
+        $this->assertTrue(Pengesahan::sahkan($m, $gb));
+        $this->assertTrue(Pengesahan::sah($m->fresh()));
+
+        foreach ([['no_warga' => '00000999'], ['tingkatan' => 'merah_warga_2', 'tingkatan_urutan' => 5], ['tanggal_naik_warga' => '2020-01-01'], ['disahkan_oleh' => 'Orang Lain']] as $ubah) {
+            $asli = (array) DB::table('members')->find($m->id);
+            DB::table('members')->where('id', $m->id)->update($ubah);
+            $this->assertFalse(Pengesahan::sah($m->fresh()), json_encode($ubah));
+            DB::table('members')->where('id', $m->id)->update(array_intersect_key($asli, $ubah));
+        }
+
+        $m->user->update(['nama' => 'Nama Baru']);
+        $this->assertFalse(Pengesahan::sah($m->fresh()));
+        $this->assertTrue(Pengesahan::menunggu()->contains('id', $m->id));
+    }
+
+    public function test_selain_guru_besar_tidak_bisa_mengesahkan(): void
+    {
+        $m = $this->warga();
+        $admin = $this->biasa()->user;
+        $admin->forceFill(['is_admin' => true, 'hak' => ['anggota', 'tingkat']])->save();
+        $this->assertFalse(Pengesahan::sahkan($m, $admin->fresh()));
+        $this->actingAs($admin->fresh());
+        Livewire::test(ListAnggota::class)->assertActionHidden(TestAction::make('sahkan')->table($m));
+
+        // Sandi Guru Besar baru direset orang lain: ditahan dulu.
+        $gb = $this->guruBesar();
+        $gb->forceFill(['sandi_direset_pada' => now()->subDay()])->save();
+        $this->assertFalse(Pengesahan::sahkan($m, $gb->fresh()));
+
+        // Data belum lengkap, atau belum Warga.
+        $gb->forceFill(['sandi_direset_pada' => null])->save();
+        $m->no_warga = null;
+        $m->save();
+        $this->assertFalse(Pengesahan::sahkan($m->fresh(), $gb->fresh()));
+        $this->assertFalse(Pengesahan::sahkan($this->biasa(), $gb->fresh()));
     }
 }

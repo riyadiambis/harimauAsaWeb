@@ -143,6 +143,7 @@ class Member extends Model
         return [
             'tanggal_gabung' => 'date',
             'tanggal_naik_warga' => 'date',
+            'disahkan_pada' => 'datetime',
             'tingkatan_urutan' => 'integer',
         ];
     }

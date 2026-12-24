@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Member;
 use App\Models\User;
+use App\Support\Pengesahan;
 use App\Support\Pucuk;
 
 class MemberPolicy
@@ -112,6 +113,15 @@ class MemberPolicy
     public function tolak(User $user, Member $member): bool
     {
         return $this->setujui($user, $member);
+    }
+
+    /**
+     * BR-60: mengesahkan Warga hanya Guru Besar. Admin pun tidak bisa. Sesudah
+     * sandinya direset orang lain, ia menunggu dulu seperti saat memberi suara.
+     */
+    public function sahkan(User $user, ?Member $member = null): bool
+    {
+        return $user->is_guru_besar && Pucuk::siap($user) && ($member === null || Pengesahan::siap($member));
     }
 
     /** BR-57: melihat, mengunduh, dan mengganti foto kartu. Pemiliknya, ditambah yang mengurus anggota. */

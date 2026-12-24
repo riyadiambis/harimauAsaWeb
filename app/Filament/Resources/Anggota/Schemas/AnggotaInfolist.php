@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Anggota\Schemas;
 
 use App\Models\Member;
+use App\Support\Pengesahan;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -108,6 +109,12 @@ class AnggotaInfolist
                         // B-7: terisi hanya setelah naik ke tingkat warga.
                         ->date('j F Y')
                         ->placeholder('Belum naik warga'),
+
+                    TextEntry::make('disahkan_oleh')
+                        ->label('Pengesahan kartu')
+                        ->getStateUsing(fn (Member $record): ?string => Pengesahan::sah($record) ? "{$record->disahkan_oleh}, {$record->disahkan_pada->translatedFormat('j F Y')}" : null)
+                        ->placeholder('Menunggu Guru Besar')
+                        ->visible(fn (Member $record): bool => $record->berkartuWarga()),
                 ]),
         ]);
     }

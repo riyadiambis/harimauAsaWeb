@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Member;
 use App\Rules\GambarAsli;
 use App\Support\GambarPublik;
-use App\Support\Sabuk;
+use App\Support\Pengesahan;
 use chillerlan\QRCode\QRCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +37,7 @@ class KartuController extends Controller
         return view('portal.kartu', [
             'member' => $member,
             'milikku' => $member->user_id === auth()->id(),
+            'sah' => Pengesahan::sah($member),
             'qr' => (new QRCode)->render(route('kartu.periksa', $member->kodeKartu())),
         ]);
     }
@@ -99,7 +100,7 @@ class KartuController extends Controller
         $sah = $member?->berhakKartu() ?? false;
 
         return response()
-            ->view('publik.kartu', ['member' => $sah ? $member : null, 'sabuk' => $sah ? Sabuk::ke($member->tingkatan_urutan) : null], $sah ? 200 : 404)
+            ->view('publik.kartu', ['member' => $sah ? $member : null, 'disahkan' => $sah && Pengesahan::sah($member)], $sah ? 200 : 404)
             ->withHeaders(['X-Robots-Tag' => 'noindex, nofollow', 'Referrer-Policy' => 'no-referrer', 'Cache-Control' => 'no-store, private']);
     }
 }

@@ -54,7 +54,7 @@
 
                 <x-kolom nama="no_hp" label="Nomor WhatsApp" tipe="tel" :nilai="old('no_hp', $user->no_hp)" keterangan="Hanya dilihat pengurus, untuk menghubungimu." autocomplete="tel" inputmode="tel" />
 
-                @if ($warga)
+                @if ($warga && ! App\Support\Pengesahan::sah($member))
                     <x-kolom nama="no_warga" label="Nomor warga" :nilai="old('no_warga', $member->no_warga)" keterangan="Delapan angka di kartu tanda warga. Kosongkan kalau kartunya belum ada." inputmode="numeric" maxlength="8" />
                 @endif
 

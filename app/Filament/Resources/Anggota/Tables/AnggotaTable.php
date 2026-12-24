@@ -8,6 +8,7 @@ use App\Models\Ranting;
 use App\Models\User;
 use App\Support\DuaLangkah;
 use App\Support\Hak;
+use App\Support\Pengesahan;
 use App\Support\Pucuk;
 use App\Support\SandiSementara;
 use Filament\Actions\Action;
@@ -30,6 +31,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -256,6 +258,10 @@ class AnggotaTable
                     ->label('Status')
                     ->options(Member::LABEL_STATUS),
 
+                Filter::make('belum_disahkan')
+                    ->label('Warga belum disahkan')
+                    ->query(fn (Builder $query): Builder => $query->whereKey(Pengesahan::menunggu()->pluck('id'))),
+
                 Filter::make('sandi_sementara')
                     ->label('Sandi masih sementara')
                     ->query(fn (Builder $query): Builder => $query->whereRelation('user', 'harus_ganti_sandi', true)),
@@ -304,6 +310,22 @@ class AnggotaTable
                         }),
 
                     ViewAction::make()->label('Lihat rincian'),
+
+                    // BR-60: parafnya terbaca saat QR kartunya dipindai.
+                    Action::make('sahkan')
+                        ->label('Sahkan Warga')
+                        ->icon(Heroicon::OutlinedCheckBadge)
+                        ->color('success')
+                        ->visible(fn (Member $record): bool => ! Pengesahan::sah($record) && (auth()->user()?->can('sahkan', $record) ?? false))
+                        ->requiresConfirmation()
+                        ->modalHeading(fn (Member $record): string => "Sahkan {$record->user->nama}?")
+                        ->modalDescription(fn (Member $record): string => "{$record->kedudukan()}, NIW {$record->no_warga}, disahkan {$record->tanggal_naik_warga->translatedFormat('j F Y')}. Namamu menjadi paraf di QR kartunya.")
+                        ->modalSubmitActionLabel('Sahkan')
+                        ->action(function (Member $record): void {
+                            Pengesahan::sahkan($record, auth()->user());
+
+                            Notification::make()->success()->title($record->user->nama.' disahkan')->send();
+                        }),
 
                     // BR-57: kartunya bisa dilihat, dipasangi foto, dan diunduh.
                     Action::make('kartu')
@@ -647,10 +669,28 @@ class AnggotaTable
                     ->dropdownPlacement('bottom-end'),
             ])
             // Sesudah pendaftaran dibuka, yang menunggu bisa puluhan sekaligus.
-            ->checkIfRecordIsSelectableUsing(fn (Member $record): bool => auth()->user()?->can('setujui', $record) ?? false)
+            ->checkIfRecordIsSelectableUsing(fn (Member $record): bool => (auth()->user()?->can('setujui', $record) ?? false)
+                || (! Pengesahan::sah($record) && (auth()->user()?->can('sahkan', $record) ?? false)))
             ->toolbarActions([
+                BulkAction::make('sahkanTerpilih')
+                    ->label('Sahkan Warga yang dipilih')
+                    ->icon(Heroicon::OutlinedCheckBadge)
+                    ->color('success')
+                    ->visible(fn (): bool => auth()->user()?->can('sahkan', Member::class) ?? false)
+                    ->requiresConfirmation()
+                    ->modalHeading('Sahkan semua yang dipilih?')
+                    ->modalDescription('Periksa dulu datanya. Namamu menjadi paraf di QR kartu mereka.')
+                    ->modalContent(fn (Collection $records): View => view('filament.daftar-pengesahan', ['warga' => $records->filter(fn (Member $m): bool => Pengesahan::siap($m) && ! Pengesahan::sah($m))]))
+                    ->modalSubmitActionLabel('Sahkan')
+                    ->deselectRecordsAfterCompletion()
+                    ->action(function (Collection $records): void {
+                        $jumlah = $records->filter(fn (Member $member): bool => Pengesahan::sahkan($member, auth()->user()))->count();
+
+                        Notification::make()->success()->title("{$jumlah} Warga disahkan")->send();
+                    }),
+
                 BulkAction::make('setujuiTerpilih')
-                    ->label('Setujui yang dipilih')
+                    ->label('Setujui pendaftar yang dipilih')
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->color('success')
                     ->visible(fn (): bool => auth()->user()?->can('ubahStatus', Member::class) ?? false)

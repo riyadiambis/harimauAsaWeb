@@ -17,10 +17,16 @@
                     <p>Warna kartunya mengikuti sabuk. Begitu disahkan, ia berganti menjadi Kartu Tanda Warga.</p>
                 @endunless
 
+                @if ($member->berkartuWarga())
+                    <p class="rounded-kontrol px-5 py-4 {{ $sah ? 'bg-state-paid-latar text-state-paid' : 'bg-state-due-latar text-state-due' }}">@if ($sah)<strong>Disahkan {{ $member->disahkan_oleh }}</strong>, Guru Besar, {{ $member->disahkan_pada->translatedFormat('j F Y') }}. Parafnya terbaca saat QR dipindai.@elseif (App\Support\Pengesahan::siap($member))<strong>Menunggu pengesahan Guru Besar.</strong> Kartunya bisa diunduh sesudah disahkan.@else<strong>Belum bisa disahkan.</strong> Nomor warga, sabuk, atau tanggal pengesahannya belum lengkap. Hubungi pengurus.@endif</p>
+                @endif
+
+                @if ($sah || ! $member->berkartuWarga())
                 <div x-data="unduhKartu('{{ Str::slug($judul.' '.($member->no_warga ?? $member->nia)) }}.png')" class="flex flex-col gap-3">
                     <x-tombol tipe="button" x-on:click="unduh()" x-bind:disabled="sibuk"><span x-text="sibuk ? 'Menyiapkan gambar' : 'Unduh kartu'">Unduh kartu</span></x-tombol>
                     <p x-show="galat" x-text="galat" x-cloak role="alert" class="font-semibold text-state-late"></p>
                 </div>
+                @endif
             </div>
 
             <div class="flex flex-col gap-5">
@@ -63,7 +69,7 @@
         @if ($milikku)
             <section aria-labelledby="judul-qr" class="rounded-kartu bg-surface-alt p-6">
                 <h2 id="judul-qr" class="font-judul text-[24px] font-bold">Yang terlihat saat dipindai</h2>
-                <p class="mt-2">Nama, nomor induk, tingkat, sabuk, dan rantingmu. Nomor HP dan urusan kas tidak ikut.</p>
+                <p class="mt-2">{{ $member->berkartuWarga() ? 'Nama, NIW, kedudukan, ranting, dan paraf Guru Besar.' : 'Nama, nomor induk, sabuk, dan rantingmu.' }} Nomor HP dan urusan kas tidak ikut.</p>
                 <p class="mt-3">Kalau gambar kartumu tersebar, ganti kodenya.</p>
                 <form method="POST" action="{{ route('kartu.ganti') }}" class="mt-5">
                     @csrf

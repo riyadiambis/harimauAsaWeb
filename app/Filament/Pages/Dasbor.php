@@ -24,6 +24,7 @@ use App\Models\Ranting;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Kas\BukuKas;
+use App\Support\Pengesahan;
 use App\Support\Pucuk;
 use Filament\Pages\Dashboard;
 use Illuminate\Contracts\Support\Htmlable;
@@ -87,6 +88,10 @@ class Dasbor extends Dashboard
 
         if (Persetujuan::canAccess()) {
             $tambah(Pucuk::menungguSuara($user)->count(), 'usulan jabatan menunggu persetujuanmu', 'Putuskan', Persetujuan::getUrl());
+        }
+
+        if ($user->can('sahkan', Member::class)) {
+            $tambah(Pengesahan::menunggu()->count(), 'Warga menunggu pengesahanmu', 'Sahkan', AnggotaResource::getUrl('index', ['filters' => ['belum_disahkan' => ['isActive' => true]]]));
         }
 
         if ($user->can('viewAny', Payment::class)) {
