@@ -21,7 +21,7 @@
         <svg aria-hidden="true" width="{{ $lebar }}" height="{{ $tinggi }}" class="absolute inset-0 fill-none stroke-line-kontrol stroke-2"><path d="{{ TataBagan::garis($letak) }}" /></svg>
         <ul>
             @foreach ($semua as [$j, $tingkat])
-                <li style="left: {{ $letak[$j->id]['x'] }}px; top: {{ $letak[$j->id]['y'] }}px; width: {{ TataBagan::LEBAR }}px; height: {{ TataBagan::TINGGI }}px" class="absolute flex flex-col justify-center rounded-kartu px-4 text-center {{ ['bg-action text-malam', 'bg-nila text-surface', 'bg-persik text-malam'][$tingkat] ?? 'bg-surface-alt' }}">
+                <li style="left: {{ $letak[$j->id]['x'] }}px; top: {{ $letak[$j->id]['y'] }}px; width: {{ TataBagan::LEBAR }}px; height: {{ TataBagan::TINGGI }}px" class="absolute flex flex-col justify-center rounded-kartu px-4 text-center {{ $j->pendamping ? 'border-2 border-malam bg-surface' : (['bg-action text-malam', 'bg-nila text-surface', 'bg-persik text-malam'][$tingkat] ?? 'bg-surface-alt') }}">
                     <span class="line-clamp-2 leading-snug">{{ $j->nama_jabatan }}</span>
                     <span class="line-clamp-2 text-[19px] leading-snug font-bold">{{ $j->pemegang() ?? 'Belum diisi' }}</span>
                 </li>

@@ -79,7 +79,7 @@ class SusunJabatan extends Page
             ->authorize(fn (?Jabatan $record): bool => $record !== null && Gate::allows('update', $record))
             ->modalHeading(fn (?Jabatan $record): string => $record->nama_jabatan ?? '')
             ->modalSubmitActionLabel('Simpan')
-            ->fillForm(fn (?Jabatan $record): array => $record?->only(['user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'hak']) ?? [])
+            ->fillForm(fn (?Jabatan $record): array => $record?->only(['user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'pendamping', 'ranting_id', 'hak']) ?? [])
             ->action(fn (Jabatan $record, array $data) => $this->simpan($record, $data, 'disimpan'))
             ->extraModalFooterActions(fn (Action $action): array => [
                 Action::make('hapus')
@@ -165,7 +165,7 @@ class SusunJabatan extends Page
         }
 
         $this->pastikanBoleh($jabatan);
-        $sejajar = Jabatan::where('periode_id', $jabatan->periode_id)->where('parent_id', $jabatan->parent_id)->orderBy('urutan')->orderBy('id')->pluck('id')->all();
+        $sejajar = Jabatan::where('periode_id', $jabatan->periode_id)->where('parent_id', $jabatan->parent_id)->where('pendamping', $jabatan->pendamping)->orderBy('urutan')->orderBy('id')->pluck('id')->all();
         $dari = array_search($jabatan->id, $sejajar, true);
         $ke = $dari + ($arah < 0 ? -1 : 1);
 
@@ -173,16 +173,24 @@ class SusunJabatan extends Page
             return;
         }
 
+        // Kalau letaknya sudah diatur orang, keduanya bertukar tempat di kanvas
+        // beserta bawahannya. Kotak lain tidak disentuh.
+        $letak = TataBagan::letak(Jabatan::pohon((int) $this->periode));
+        $diatur = Jabatan::where('periode_id', $this->periode)->whereNotNull('pos_x')->exists();
+        $jarak = $letak[$sejajar[$ke]]['x'] - $letak[$jabatan->id]['x'];
+        $pindah = array_fill_keys(TataBagan::keturunan($letak, $jabatan->id), $jarak) + array_fill_keys(TataBagan::keturunan($letak, $sejajar[$ke]), -$jarak);
+
         [$sejajar[$dari], $sejajar[$ke]] = [$sejajar[$ke], $sejajar[$dari]];
 
         // Hanya urutan tampil, jadi tidak perlu memenuhi riwayat perubahan.
-        DB::transaction(function () use ($sejajar): void {
+        DB::transaction(function () use ($sejajar, $letak, $diatur, $pindah): void {
             foreach ($sejajar as $i => $satu) {
                 Jabatan::whereKey($satu)->toBase()->update(['urutan' => $i + 1]);
             }
 
-            // Panah dipakai di HP. Letak di kanvas dihitung ulang supaya sama.
-            Jabatan::where('periode_id', $this->periode)->toBase()->update(['pos_x' => null, 'pos_y' => null]);
+            foreach ($diatur ? $letak : [] as $satu => $k) {
+                Jabatan::whereKey($satu)->toBase()->update(['pos_x' => $k['x'] + ($pindah[$satu] ?? 0), 'pos_y' => $k['y']]);
+            }
         });
         $this->kabariBagan();
     }
@@ -216,7 +224,10 @@ class SusunJabatan extends Page
                     ->options(fn (?Jabatan $record): array => Jabatan::where('periode_id', $this->periode)
                         ->when($record?->exists, fn ($q) => $q->whereIn('id', $record->idCalonAtasan()))
                         ->orderBy('urutan')->pluck('nama_jabatan', 'id')->all())
-                    ->searchable(),
+                    ->searchable()
+                    ->live(),
+
+                JabatanForm::pendamping(),
 
                 Select::make('ranting_id')
                     ->label('Ranting')
@@ -238,7 +249,14 @@ class SusunJabatan extends Page
         }
 
         try {
-            $jabatan->fill($data)->save();
+            $jabatan->fill($data);
+
+            // Ganti jenis: carikan tempat baru di samping atau di bawah atasannya.
+            if ($jabatan->exists && $jabatan->isDirty('pendamping')) {
+                $jabatan->forceFill(['pos_x' => null, 'pos_y' => null]);
+            }
+
+            $jabatan->save();
         } catch (SiklusAtasanException $e) {
             $this->kabariBagan();
             Notification::make()->danger()->title('Tidak bisa dipindah')->body($e->getMessage())->send();

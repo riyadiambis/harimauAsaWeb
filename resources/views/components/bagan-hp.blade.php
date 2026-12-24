@@ -1,7 +1,7 @@
 @props(['jabatan', 'tingkat' => 0])
 
 {{-- HP: daftar menjorok yang bisa dibuka dan ditutup, bukan pohon bergaris. --}}
-@php($kartu = 'flex min-h-18 items-center gap-3 rounded-kontrol px-5 py-3 '.(['bg-action text-malam', 'bg-nila text-surface'][$tingkat] ?? ($tingkat === 2 ? 'bg-persik text-malam' : 'bg-surface-alt')))
+@php($kartu = 'flex min-h-18 items-center gap-3 rounded-kontrol px-5 py-3 '.($jabatan->pendamping ? 'border-2 border-malam bg-surface' : ['bg-action text-malam', 'bg-nila text-surface'][$tingkat] ?? ($tingkat === 2 ? 'bg-persik text-malam' : 'bg-surface-alt')))
 
 <li>
     @if ($jabatan->children->isNotEmpty())

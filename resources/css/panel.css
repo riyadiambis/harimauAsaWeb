@@ -327,7 +327,7 @@
     color: #b91c1c;
 }
 
-/* Susunan pengurus. HP: daftar menjorok. Komputer: kanvas. */
+/* Susunan pengurus. Kanvas, dan di HP ada pilihan daftar menjorok. */
 .susun-atas {
     display: flex;
     flex-wrap: wrap;
@@ -452,10 +452,6 @@
     .susun-pc {
         display: block;
         max-width: 46rem;
-    }
-
-    .kanvas.susun-pc {
-        max-width: none;
     }
 }
 
@@ -651,4 +647,118 @@
 
 .susun-t2 {
     background: var(--color-persik);
+}
+
+.susun-semua {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.kanvas-penuh {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem;
+    background: var(--color-surface-alt);
+}
+
+.kanvas-penuh .kanvas-bidang {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+}
+
+.kanvas-bidang {
+    -webkit-touch-callout: none;
+}
+
+@media (max-width: 1023px) {
+    .susun-daftar .kanvas.kanvas,
+    .susun-semua:not(.susun-daftar) .susun-isi-daftar {
+        display: none;
+    }
+
+    .susun-atas,
+    .kanvas:not(.kanvas-penuh) {
+        display: grid;
+        gap: 0.75rem;
+        justify-content: stretch;
+    }
+
+    .susun-pilih {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 0.25rem;
+        border-radius: 9999px;
+        background: var(--color-surface);
+    }
+
+    .susun-pilih button {
+        min-height: 3rem;
+        border-radius: 9999px;
+        font-weight: 700;
+    }
+
+    .susun-pilih [aria-pressed='true'] {
+        background: var(--color-malam);
+        color: var(--color-surface);
+    }
+
+    /* Tombolnya di bawah kanvas, dekat jempol. */
+    .kanvas-alat {
+        display: grid;
+        grid-template-columns: 3rem 1fr 3rem 1fr 1fr;
+        order: 2;
+        margin: 0;
+    }
+
+    .kanvas-alat :is(button, label) {
+        min-height: 3rem;
+        padding: 0 0.75rem;
+        line-height: 1.2;
+    }
+
+    .kanvas-alat output {
+        min-width: 0;
+    }
+
+    .kanvas-alat button:nth-of-type(5) {
+        grid-column: 1 / span 3;
+    }
+
+    .kanvas-alat button:nth-of-type(n + 6) {
+        grid-column: span 2;
+    }
+
+    .kanvas-alat label {
+        grid-column: span 3;
+    }
+
+    .kanvas-alat .kanvas-utama {
+        margin: 0;
+    }
+
+    .kanvas:not(.kanvas-penuh) .kanvas-bidang {
+        height: min(60vh, 34rem);
+    }
+
+    .kanvas-penuh {
+        gap: 0.75rem;
+        padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    }
+
+    .kanvas-tambah {
+        bottom: -26px;
+        left: calc(50% - 26px);
+        width: 52px;
+        height: 52px;
+    }
+}
+
+.susun-damping {
+    border: 2px solid var(--color-malam);
+    background: var(--color-surface);
 }

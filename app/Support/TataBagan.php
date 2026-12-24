@@ -22,7 +22,7 @@ class TataBagan
 
     /**
      * @param  Collection<int, Jabatan>  $akar  hasil Jabatan::pohon()
-     * @return array<int, array{x: int, y: int, induk: ?int}>
+     * @return array<int, array{x: int, y: int, induk: ?int, dampingi: bool}>
      */
     public static function letak(Collection $akar): array
     {
@@ -42,7 +42,7 @@ class TataBagan
             // Yang baru ditambah dicarikan tempat kosong di bawah atasannya.
             // Urutannya dari atas, jadi letak atasannya selalu sudah ada.
             foreach ($semua as $j) {
-                $hasil[$j->id] ??= self::tempatKosong($hasil, $hasil[$j->parent_id] ?? null);
+                $hasil[$j->id] ??= self::tempatKosong($hasil, $hasil[$j->parent_id] ?? null, $j->pendamping);
             }
         }
 
@@ -54,13 +54,14 @@ class TataBagan
             'x' => $hasil[$j->id]['x'] - $x,
             'y' => $hasil[$j->id]['y'] - $y,
             'induk' => $j->parent_id,
+            'dampingi' => $j->pendamping,
         ]])->all();
     }
 
     /**
      * Garis dari tiap atasan ke bawahannya, sebagai isi `d` pada SVG.
      *
-     * @param  array<int, array{x: int, y: int, induk: ?int}>  $letak
+     * @param  array<int, array{x: int, y: int, induk: ?int, dampingi: bool}>  $letak
      */
     public static function garis(array $letak): string
     {
@@ -70,13 +71,53 @@ class TataBagan
             $a = $letak[$k['induk']] ?? null;
 
             if ($a !== null) {
-                $dari = $a['x'] + self::LEBAR / 2;
-                $bawah = $a['y'] + self::TINGGI;
-                $d .= "M{$dari} {$bawah}V".(($bawah + $k['y']) / 2).'H'.($k['x'] + self::LEBAR / 2)."V{$k['y']}";
+                $d .= self::jalur($a, $k);
             }
         }
 
         return $d;
+    }
+
+    /**
+     * Pendamping, dan kotak yang ditaruh sejajar atasannya, disambung dari
+     * samping. Sisanya dari bawah atasan. Pasangannya ada di susun-jabatan.blade.php.
+     *
+     * @param  array{x: int, y: int, dampingi: bool}  $a
+     * @param  array{x: int, y: int, dampingi: bool}  $k
+     */
+    private static function jalur(array $a, array $k): string
+    {
+        $kanan = $k['x'] >= $a['x'] + self::LEBAR;
+
+        if (($k['dampingi'] || $k['y'] < $a['y'] + self::TINGGI) && ($kanan || $a['x'] >= $k['x'] + self::LEBAR)) {
+            $dari = $a['x'] + ($kanan ? self::LEBAR : 0);
+            $ke = $k['x'] + ($kanan ? 0 : self::LEBAR);
+
+            return "M{$dari} ".($a['y'] + self::TINGGI / 2).'H'.(($dari + $ke) / 2).'V'.($k['y'] + self::TINGGI / 2)."H{$ke}";
+        }
+
+        $bawah = $a['y'] + self::TINGGI;
+
+        return 'M'.($a['x'] + self::LEBAR / 2)." {$bawah}V".(($bawah + $k['y']) / 2).'H'.($k['x'] + self::LEBAR / 2)."V{$k['y']}";
+    }
+
+    /**
+     * Satu kotak beserta semua yang ada di bawahnya.
+     *
+     * @param  array<int, array{x: int, y: int, induk: ?int, dampingi: bool}>  $letak
+     * @return list<int>
+     */
+    public static function keturunan(array $letak, int $id): array
+    {
+        $hasil = [$id];
+
+        foreach ($letak as $anak => $k) {
+            if ($k['induk'] === $id) {
+                array_push($hasil, ...self::keturunan($letak, $anak));
+            }
+        }
+
+        return $hasil;
     }
 
     /**
@@ -96,18 +137,28 @@ class TataBagan
      */
     private static function susun(Jabatan $j, int $kiri, int $tingkat, array &$hasil): int
     {
+        [$samping, $bawahan] = $j->children->partition('pendamping');
         $kanan = $kiri;
 
-        foreach ($j->children as $anak) {
+        foreach ($bawahan as $anak) {
             $kanan = self::susun($anak, $kanan, $tingkat + 1, $hasil) + self::SELA_X;
         }
 
-        $x = $j->children->isEmpty()
+        $x = $bawahan->isEmpty()
             ? $kiri
-            : intdiv($hasil[$j->children->first()->id]['x'] + $hasil[$j->children->last()->id]['x'], 2);
+            : intdiv($hasil[$bawahan->first()->id]['x'] + $hasil[$bawahan->last()->id]['x'], 2);
         $hasil[$j->id] = ['x' => $x, 'y' => $tingkat * (self::TINGGI + self::SELA_Y)];
+        $tepi = max($kiri + self::LEBAR, $kanan - self::SELA_X);
+        $sebelah = $x + self::LEBAR + self::SELA_X;
 
-        return max($kiri + self::LEBAR, $kanan - self::SELA_X);
+        // Pendamping di kanan atasannya, setinggi atasannya.
+        foreach ($samping as $satu) {
+            // Yang punya bawahan sendiri digeser ke luar supaya tidak bertumpuk.
+            $sebelah = self::susun($satu, $satu->children->isEmpty() ? $sebelah : max($sebelah, $tepi + self::SELA_X), $tingkat, $hasil) + self::SELA_X;
+            $tepi = max($tepi, $sebelah - self::SELA_X);
+        }
+
+        return $tepi;
     }
 
     /**
@@ -115,10 +166,10 @@ class TataBagan
      * @param  array{x: int, y: int}|null  $atasan
      * @return array{x: int, y: int}
      */
-    private static function tempatKosong(array $terpakai, ?array $atasan): array
+    private static function tempatKosong(array $terpakai, ?array $atasan, bool $dampingi): array
     {
         $x = $atasan['x'] ?? 0;
-        $y = $atasan === null ? 0 : $atasan['y'] + self::TINGGI + self::SELA_Y;
+        $y = $atasan === null ? 0 : $atasan['y'] + ($dampingi ? 0 : self::TINGGI + self::SELA_Y);
 
         while (collect($terpakai)->contains(fn (array $k): bool => abs($k['x'] - $x) < self::LEBAR + 10 && abs($k['y'] - $y) < self::TINGGI + 10)) {
             $x += self::LEBAR + self::SELA_X;

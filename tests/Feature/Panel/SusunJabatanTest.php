@@ -137,6 +137,10 @@ class SusunJabatanTest extends TestCase
         $this->assertSame($riwayat, AuditLog::count());
         $this->get('/struktur')->assertOk()->assertSee('left: 777px; top: 300px', false);
 
+        // Panah di bentuk daftar menukar tempat keduanya, bukan menghapus letak.
+        $halaman->call('geser', $b->id, 1);
+        $this->assertSame([10, 777, 0], [$a->fresh()->pos_x, $b->fresh()->pos_x, $atas->fresh()->pos_x]);
+
         // Kotak baru tidak menimpa yang sudah ada.
         $this->jabatan('Cabang C', $atas, 3);
         $semua = collect(TataBagan::letak(Jabatan::pohon($this->periode->id)));
@@ -154,5 +158,20 @@ class SusunJabatanTest extends TestCase
         $this->actingAs($this->orang());
         $halaman->call('simpanLetak', [$atas->id => ['x' => 9, 'y' => 9]])->assertForbidden();
         $this->assertNull($atas->fresh()->pos_x);
+    }
+
+    public function test_pendamping_di_samping_atasan_bukan_sebaris_bawahan(): void
+    {
+        $atas = $this->jabatan('Ketua');
+        $cabang = $this->jabatan('Cabang A', $atas, 1);
+        $sekben = $this->jabatan('Sekben', $atas, 2);
+        $this->actingAs($this->orang('is_guru_besar'));
+        Livewire::test(SusunJabatan::class)->callAction('ubah', ['pendamping' => true], ['id' => $sekben->id])->assertHasNoActionErrors();
+
+        $letak = TataBagan::letak(Jabatan::pohon($this->periode->id));
+        $this->assertSame($letak[$atas->id]['y'], $letak[$sekben->id]['y']);
+        $this->assertGreaterThan($letak[$atas->id]['x'], $letak[$sekben->id]['x']);
+        $this->assertGreaterThan($letak[$sekben->id]['y'], $letak[$cabang->id]['y']);
+        $this->get('/struktur')->assertOk()->assertSee('Sekben');
     }
 }

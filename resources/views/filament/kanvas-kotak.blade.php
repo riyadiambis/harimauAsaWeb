@@ -1,7 +1,7 @@
 @php($boleh = auth()->user()->can('update', $j))
 @php($orang = $j->pemegang())
 
-<div wire:key="kanvas-{{ $j->id }}" @class(['kanvas-kotak', 'susun-t'.min($tingkat, 3)])
+<div wire:key="kanvas-{{ $j->id }}" @class(['kanvas-kotak', $j->pendamping ? 'susun-damping' : 'susun-t'.min($tingkat, 3)])
     style="left: {{ $letak[$j->id]['x'] }}px; top: {{ $letak[$j->id]['y'] }}px" :style="gaya({{ $j->id }})"
     :class="{ 'kanvas-bawa': bawa === {{ $j->id }}, 'kanvas-tuju': sambung?.tuju === '{{ $j->id }}' }"
     x-on:pointerdown="mulaiGeser($event, {{ $j->id }})">

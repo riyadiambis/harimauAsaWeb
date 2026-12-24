@@ -5,8 +5,10 @@
             <x-filament::button tag="a" :href="App\Filament\Resources\Periode\PeriodeResource::getUrl()">Buka Masa jabatan</x-filament::button>
         </div>
     @else
+        <div class="susun-semua" x-data="{ daftar: false }" :class="{ 'susun-daftar': daftar }">
         <div class="susun-atas">
-            <p class="susun-hp">Ketuk kotaknya untuk mengganti orang atau haknya.</p>
+            <p class="susun-hp" x-show="! daftar">Geser kotak dengan satu jari, perbesar dengan dua jari. Ketuk kotaknya untuk mengubah isinya.</p>
+            <p class="susun-hp" x-show="daftar" x-cloak>Ketuk kotaknya untuk mengganti orang atau haknya.</p>
             <p class="susun-pc">Geser kotak ke mana saja, klik untuk mengubah isinya. Bulatan <strong>+</strong> diklik untuk menambah bawahan, atau ditarik ke kotak lain untuk menyambungkan.</p>
             @if ($semuaPeriode->count() > 1)
                 <label>Masa kepengurusan
@@ -15,20 +17,25 @@
                     </select>
                 </label>
             @endif
+            <div class="susun-hp susun-pilih" role="group" aria-label="Bentuk tampilan">
+                <button type="button" x-on:click="daftar = false" :aria-pressed="! daftar" aria-pressed="true">Bagan</button>
+                <button type="button" x-on:click="daftar = true" :aria-pressed="daftar" aria-pressed="false">Daftar</button>
+            </div>
         </div>
 
-        <div class="kanvas susun-pc" x-data="kanvasBagan(@js((object) $letak))" x-on:bagan-berubah.window="terima($event.detail.letak)" x-on:keydown.ctrl.z.window="if (! $event.target.closest('input, select, textarea, [role=dialog]')) { $event.preventDefault(); urungkan() }">
-            <div class="kanvas-alat">
+        <div class="kanvas" wire:ignore.self :class="{ 'kanvas-penuh': penuh }" x-on:keydown.escape="if (penuh) aturPenuh()" x-data="kanvasBagan(@js((object) $letak))" x-on:bagan-berubah.window="terima($event.detail.letak)" x-on:keydown.ctrl.z.window="if (! $event.target.closest('input, select, textarea, [role=dialog]')) { $event.preventDefault(); urungkan() }">
+            <div class="kanvas-alat" wire:ignore>
                 <button type="button" x-on:click="perbesar(1 / 1.2)" aria-label="Perkecil"><x-filament::icon icon="heroicon-o-minus" /></button>
                 <output x-text="Math.round(skala * 100) + '%'">100%</output>
                 <button type="button" x-on:click="perbesar(1.2)" aria-label="Perbesar"><x-filament::icon icon="heroicon-o-plus" /></button>
-                <button type="button" x-on:click="paskan()">Paskan layar</button>
+                <button type="button" x-on:click="paskan()">Lihat semua</button>
+                <button type="button" x-on:click="aturPenuh()" :aria-pressed="penuh" x-text="penuh ? 'Kecilkan' : 'Layar penuh'">Layar penuh</button>
                 <button type="button" x-on:click="urungkan()" :disabled="riwayat.length === 0">Urungkan</button>
-                <button type="button" x-on:click="rapikan()">Rapikan otomatis</button>
-                <label><input type="checkbox" x-model="ikut"> Bawahan ikut bergeser</label>
+                <button type="button" x-on:click="rapikan()">Rapikan</button>
+                <label><input type="checkbox" x-model="ikut"> Bawahan ikut</label>
                 <button type="button" class="kanvas-utama" wire:click="mountAction('tambah')">Tambah kotak</button>
             </div>
-            <div class="kanvas-bidang" x-ref="bidang" x-on:pointerdown="mulaiGulir($event)" x-on:wheel="roda($event)" :class="{ 'kanvas-gulir': gulir }">
+            <div class="kanvas-bidang" x-ref="bidang" x-on:pointerdown="mulaiGulir($event)" x-on:wheel="roda($event)" x-on:touchstart="cubitMulai($event)" x-on:touchmove="cubitGerak($event)" x-on:touchend="cubitSelesai($event)" x-on:touchcancel="cubitSelesai($event)" :class="{ 'kanvas-gulir': gulir }">
                 <div class="kanvas-isi" :style="`transform: translate(${geserX}px, ${geserY}px) scale(${skala})`">
                     <svg aria-hidden="true" width="1" height="1">
                         <path class="kanvas-garis" d="{{ App\Support\TataBagan::garis($letak) }}" :d="garis()" />
@@ -43,13 +50,14 @@
             </div>
         </div>
 
-        <div class="susun-hp">
+        <div class="susun-hp susun-isi-daftar">
             <ul class="susun">
                 @foreach ($bagan as $j)
-                    @include('filament.susun-kotak', ['j' => $j, 'tingkat' => 0, 'loop' => $loop])
+                    @include('filament.susun-kotak', ['j' => $j, 'tingkat' => 0, 'sejajar' => $bagan])
                 @endforeach
             </ul>
             <div style="margin-top: 1rem"><x-filament::button color="gray" wire:click="mountAction('tambah')">Tambah jabatan paling atas</x-filament::button></div>
+        </div>
         </div>
     @endif
 </x-filament-panels::page>
@@ -60,11 +68,11 @@
 
     Alpine.data('kanvasBagan', (awal) => ({
         kotak: {}, skala: 1, geserX: 0, geserY: 0, ikut: true, gulir: false,
-        bawa: null, sambung: null, bantu: '', riwayat: [], barusGeser: false,
+        bawa: null, sambung: null, bantu: '', riwayat: [], barusGeser: false, penuh: false, cubit: null,
 
         init() {
             this.kotak = awal;
-            this.$nextTick(() => this.paskan());
+            this.$nextTick(() => this.paskan(true));
         },
 
         // Kabar dari server: ada kotak baru, terhapus, tersambung, atau dirapikan.
@@ -79,6 +87,12 @@
             for (const k of Object.values(this.kotak)) {
                 const a = this.kotak[k.induk];
                 if (! a) continue;
+                const kanan = k.x >= a.x + L;
+                if ((k.dampingi || k.y < a.y + T) && (kanan || k.x + L <= a.x)) {
+                    const dari = a.x + (kanan ? L : 0), ke = k.x + (kanan ? 0 : L);
+                    d += `M${dari} ${a.y + T / 2}H${(dari + ke) / 2}V${k.y + T / 2}H${ke}`;
+                    continue;
+                }
                 d += `M${a.x + L / 2} ${a.y + T}V${(a.y + T + k.y) / 2}H${k.x + L / 2}V${k.y}`;
             }
             return d;
@@ -99,14 +113,36 @@
         },
 
         // Satu tempat untuk semua gerakan jari dan tetikus.
-        ikuti(e, gerak, lepas) {
+        ikuti(e, gerak, lepas, tepi = false) {
+            let akhirnya = e, jalan = 0;
+            const jari = e.pointerId;
+            const geser = (g) => {
+                if (g.pointerId !== jari || this.cubit) return;
+                akhirnya = g;
+                gerak(g);
+            };
+            // Kotak yang dibawa ke tepi ikut menggulirkan kanvasnya.
+            const dorong = () => {
+                const r = this.$refs.bidang.getBoundingClientRect(), batas = 36;
+                const arah = (p, a, b, mulai) => (p < a + batas && p < mulai - 10 ? 1 : p > b - batas && p > mulai + 10 ? -1 : 0);
+                const dx = arah(akhirnya.clientX, r.left, r.right, e.clientX), dy = arah(akhirnya.clientY, r.top, r.bottom, e.clientY);
+                if ((dx || dy) && ! this.cubit && (this.bawa !== null || this.sambung)) {
+                    this.geserX += dx * 5;
+                    this.geserY += dy * 5;
+                    gerak(akhirnya);
+                }
+                jalan = requestAnimationFrame(dorong);
+            };
+            if (tepi) jalan = requestAnimationFrame(dorong);
             const selesai = (akhir) => {
-                window.removeEventListener('pointermove', gerak);
+                if (akhir.pointerId !== jari) return;
+                cancelAnimationFrame(jalan);
+                window.removeEventListener('pointermove', geser);
                 window.removeEventListener('pointerup', selesai);
                 window.removeEventListener('pointercancel', selesai);
                 lepas(akhir);
             };
-            window.addEventListener('pointermove', gerak);
+            window.addEventListener('pointermove', geser);
             window.addEventListener('pointerup', selesai);
             window.addEventListener('pointercancel', selesai);
         },
@@ -132,7 +168,7 @@
 
             this.ikuti(e, (g) => {
                 const t = this.titik(g);
-                if (this.bawa === null && Math.hypot(t.x - asal.x, t.y - asal.y) * this.skala < 5) return;
+                if (this.bawa === null && Math.hypot(t.x - asal.x, t.y - asal.y) * this.skala < (e.pointerType === 'touch' ? 10 : 5)) return;
                 this.bawa = id;
                 let x = Math.round((sebelum[id].x + t.x - asal.x) / 10) * 10, y = Math.round((sebelum[id].y + t.y - asal.y) / 10) * 10;
                 this.bantu = '';
@@ -156,7 +192,7 @@
                 setTimeout(() => (this.barusGeser = false), 50);
                 this.ingat(sebelum);
                 this.simpan();
-            });
+            }, true);
         },
 
         buka(id) {
@@ -192,8 +228,8 @@
                 if (! s) return;
                 this.barusGeser = true;
                 setTimeout(() => (this.barusGeser = false), 50);
-                if (s.tuju && akhir.type === 'pointerup') this.$wire.pindah(Number(s.tuju), id);
-            });
+                if (s.tuju && ! this.cubit && akhir.type === 'pointerup') this.$wire.pindah(Number(s.tuju), id);
+            }, true);
         },
 
         jalurSambung() {
@@ -212,6 +248,41 @@
             this.ikuti(e, (g) => { this.geserX = g.clientX - asal.x; this.geserY = g.clientY - asal.y; }, () => (this.gulir = false));
         },
 
+        // Dua jari: memperbesar sekaligus menggeser kanvasnya.
+        ukurCubit(e) {
+            const [a, b] = e.touches, r = this.$refs.bidang.getBoundingClientRect();
+            return { x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top, jarak: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) };
+        },
+
+        cubitMulai(e) {
+            if (e.touches.length === 2) this.cubit = this.ukurCubit(e);
+        },
+
+        cubitGerak(e) {
+            if (! this.cubit || e.touches.length !== 2) return;
+            const baru = this.ukurCubit(e);
+            this.geserX += baru.x - this.cubit.x;
+            this.geserY += baru.y - this.cubit.y;
+            this.perbesar(baru.jarak / this.cubit.jarak, baru.x, baru.y);
+            this.cubit = baru;
+        },
+
+        cubitSelesai(e) {
+            if (! this.cubit || e.touches.length > 0) return;
+            this.barusGeser = true;
+            setTimeout(() => { this.barusGeser = false; this.cubit = null; }, 50);
+        },
+
+        aturPenuh() {
+            this.penuh = ! this.penuh;
+            document.documentElement.style.overflow = this.penuh ? 'hidden' : '';
+            this.$nextTick(() => this.paskan(true));
+        },
+
+        destroy() {
+            document.documentElement.style.overflow = '';
+        },
+
         // Ctrl dan roda memperbesar. Roda saja tetap menggulir halaman.
         roda(e) {
             if (! e.ctrlKey && ! e.metaKey) return;
@@ -227,13 +298,17 @@
             this.skala = baru;
         },
 
-        paskan() {
+        // Saat dibuka di HP tulisannya dijaga tetap terbaca, mulai dari kotak teratas.
+        paskan(awal = false) {
             const k = Object.values(this.kotak), b = this.$refs.bidang;
             if (! k.length || ! b.clientWidth) return;
             const x1 = Math.min(...k.map((s) => s.x)), y1 = Math.min(...k.map((s) => s.y));
             const w = Math.max(...k.map((s) => s.x)) + L - x1, h = Math.max(...k.map((s) => s.y)) + T + 24 - y1;
             this.skala = Math.min(1, (b.clientWidth - 48) / w, (b.clientHeight - 48) / h);
-            this.geserX = (b.clientWidth - w * this.skala) / 2 - x1 * this.skala;
+            const terbaca = awal && b.clientWidth < 700 && this.skala < 0.75;
+            if (terbaca) this.skala = 0.75;
+            const tengah = terbaca ? k.find((s) => s.y === y1).x + L / 2 : x1 + w / 2;
+            this.geserX = b.clientWidth / 2 - tengah * this.skala;
             this.geserY = Math.max(24, (b.clientHeight - h * this.skala) / 2) - y1 * this.skala;
         },
 
@@ -247,7 +322,7 @@
         async rapikan() {
             this.ingat(this.potret());
             await this.$wire.rapikan();
-            this.$nextTick(() => this.paskan());
+            this.$nextTick(() => this.paskan(true));
         },
     }));
 </script>

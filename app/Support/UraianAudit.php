@@ -58,6 +58,7 @@ class UraianAudit
     private const KOLOM = [
         'is_pelatih' => 'Hak Pelatih',
         'hak' => 'Hak akses jabatan',
+        'pendamping' => 'Pendamping atasan',
         'is_editor' => 'Hak Editor',
         'is_guru_besar' => 'Hak Guru Besar',
         'is_sekben' => 'Hak Sekben Umum',

@@ -8,6 +8,7 @@ use Closure;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -30,6 +31,17 @@ class JabatanForm
             }])
             ->dehydrateStateUsing(fn (?array $state): ?array => $state ?: null)
             ->columnSpanFull();
+    }
+
+    /** BR-51. Dipakai formulir ini dan bagan. */
+    public static function pendamping(): Toggle
+    {
+        return Toggle::make('pendamping')
+            ->label('Pendamping atasannya')
+            ->helperText('Untuk Sekretaris atau Bendahara: kotaknya di samping atasan, tidak sebaris dengan bawahan lain.')
+            ->visible(fn (callable $get): bool => filled($get('parent_id')))
+            ->dehydratedWhenHidden()
+            ->dehydrateStateUsing(fn (mixed $state, callable $get): bool => $state && filled($get('parent_id')));
     }
 
     public static function configure(Schema $schema): Schema
@@ -75,6 +87,7 @@ class JabatanForm
                 ->key('parent_id')
                 ->label('Atasan di bagan')
                 ->placeholder('Tanpa atasan (akar bagan)')
+                ->live()
                 ->searchable()
                 ->preload()
                 ->options(fn (?Jabatan $record, callable $get): array => Jabatan::query()
@@ -86,6 +99,8 @@ class JabatanForm
                     ->pluck('nama_jabatan', 'id')
                     ->all())
                 ->helperText('Hanya jabatan dalam periode yang sama. Kosongkan untuk jabatan puncak.'),
+
+            self::pendamping(),
 
             Select::make('ranting_id')
                 ->label('Ranting')

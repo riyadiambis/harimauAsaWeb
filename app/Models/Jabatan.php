@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // B-3: nama_jabatan teks bebas — tidak ada enum, tidak ada daftar tetap, dan
 // tidak divalidasi terhadap apa pun.
 #[Table('jabatan')]
-#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan', 'hak'])]
+#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan', 'hak', 'pendamping'])]
 class Jabatan extends Model
 {
     use HasFactory, MencatatAudit;
@@ -26,7 +26,7 @@ class Jabatan extends Model
      */
     protected function casts(): array
     {
-        return ['hak' => 'array'];
+        return ['hak' => 'array', 'pendamping' => 'boolean'];
     }
 
     /**
@@ -37,7 +37,7 @@ class Jabatan extends Model
      */
     public function kolomDiaudit(): array
     {
-        return ['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan', 'hak'];
+        return ['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan', 'hak', 'pendamping'];
     }
 
     /**
@@ -97,7 +97,7 @@ class Jabatan extends Model
     {
         $semua = static::where('periode_id', $periodeId)
             ->with(['user:id,nama', 'ranting:id,nama'])
-            ->orderBy('urutan')->orderBy('id')
+            ->orderByDesc('pendamping')->orderBy('urutan')->orderBy('id')
             ->get();
         $perAtasan = $semua->groupBy(fn (self $j): int => $j->parent_id ?? 0);
 
