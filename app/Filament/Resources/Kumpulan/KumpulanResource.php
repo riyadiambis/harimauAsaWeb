@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources\Kumpulan;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Kumpulan\Pages\ListKumpulan;
 use App\Filament\Resources\Verifikasi\VerifikasiResource;
 use App\Models\Kumpulan;
 use App\Models\Member;
 use App\Support\Kas\PenerbitKumpulan;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -23,28 +23,21 @@ use Filament\Support\Enums\FontFamily;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Fitur 08. Hak aksesnya KumpulanPolicy, aturannya di PenerbitKumpulan dan model.
  */
 class KumpulanResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Kumpulan::class;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Kas';
-
-    protected static ?int $navigationSort = 4;
 
     protected static ?string $slug = 'kumpulan';
 
     protected static ?string $modelLabel = 'kumpulan';
 
     protected static ?string $pluralModelLabel = 'kumpulan';
-
-    protected static ?string $navigationLabel = 'Kumpulan';
 
     public static function form(Schema $schema): Schema
     {

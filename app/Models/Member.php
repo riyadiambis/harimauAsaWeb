@@ -306,6 +306,18 @@ class Member extends Model
         return $this->status === 'aktif' && $this->nia !== null && $this->user !== null;
     }
 
+    /** BR-61: sabuk merah ke atas berarti Warga, jadi tingkatnya tidak dipilih terpisah. */
+    public function pasangSabuk(string $tingkatan): void
+    {
+        $this->tingkatan = $tingkatan;
+        $this->tingkat_keanggotaan = self::sabukWarga($tingkatan) ? 'warga' : 'anggota';
+    }
+
+    public static function sabukWarga(?string $tingkatan): bool
+    {
+        return (self::URUTAN_TINGKATAN[$tingkatan] ?? 0) >= 4;
+    }
+
     /** BR-57: Warga memegang Kartu Tanda Warga, yang lain Kartu Siswa. */
     public function berkartuWarga(): bool
     {

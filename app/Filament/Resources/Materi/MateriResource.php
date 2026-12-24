@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Materi;
 use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Materi\Pages\ListMateri;
 use App\Models\Materi;
-use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -21,7 +20,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Fitur 13: pustaka video jurus. Dikelola Guru Besar, Sekben, dan Admin.
@@ -33,19 +31,11 @@ class MateriResource extends Resource
 
     protected static ?string $model = Materi::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPlayCircle;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Latihan';
-
-    protected static ?int $navigationSort = 1;
-
     protected static ?string $slug = 'materi';
 
     protected static ?string $modelLabel = 'materi';
 
     protected static ?string $pluralModelLabel = 'materi';
-
-    protected static ?string $navigationLabel = 'Materi jurus';
 
     public static function form(Schema $schema): Schema
     {

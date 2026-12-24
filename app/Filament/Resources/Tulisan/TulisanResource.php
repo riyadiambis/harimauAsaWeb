@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources\Tulisan;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Tulisan\Pages\BuatTulisan;
 use App\Filament\Resources\Tulisan\Pages\ListTulisan;
 use App\Filament\Resources\Tulisan\Pages\UbahTulisan;
 use App\Models\Post;
 use App\Rules\GambarAsli;
 use App\Support\GambarPublik;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -28,28 +28,21 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use UnitEnum;
 
 /**
  * Fitur 10: artikel dan pengumuman. Editor saja (PostPolicy).
  */
 class TulisanResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Post::class;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Konten';
-
-    protected static ?int $navigationSort = 1;
 
     protected static ?string $slug = 'konten';
 
     protected static ?string $modelLabel = 'tulisan';
 
     protected static ?string $pluralModelLabel = 'tulisan';
-
-    protected static ?string $navigationLabel = 'Kabar';
 
     protected static ?string $recordTitleAttribute = 'judul';
 

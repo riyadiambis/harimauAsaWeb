@@ -50,7 +50,7 @@ class TagihanTable
                     ->getStateUsing(fn (Invoice $record): string => $record->labelUntuk()),
 
                 TextColumn::make('nominal_tagihan')
-                    ->label('Nominal tagihan')
+                    ->label('Nominal')
                     // design-tokens: JetBrains Mono khusus angka rupiah dan
                     // tanggal di tabel.
                     ->fontFamily(FontFamily::Mono)
@@ -59,6 +59,7 @@ class TagihanTable
 
                 TextColumn::make('denda')
                     ->label('Denda')
+                    ->visibleFrom('md')
                     ->fontFamily(FontFamily::Mono)
                     ->getStateUsing(fn (Invoice $record): ?int => $record->totalDenda() ?: null)
                     ->money('IDR', locale: 'id', decimalPlaces: 0)

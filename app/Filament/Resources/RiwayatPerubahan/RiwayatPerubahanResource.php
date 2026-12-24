@@ -7,7 +7,6 @@ use App\Filament\Resources\RiwayatPerubahan\Pages\ListRiwayatPerubahan;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Support\UraianAudit;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
@@ -18,7 +17,6 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use UnitEnum;
 
 /**
  * Riwayat perubahan, baca saja. Admin saja (AuditLogPolicy).
@@ -29,19 +27,11 @@ class RiwayatPerubahanResource extends Resource
 
     protected static ?string $model = AuditLog::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Sistem';
-
-    protected static ?int $navigationSort = 2;
-
     protected static ?string $slug = 'riwayat-perubahan';
 
     protected static ?string $modelLabel = 'riwayat perubahan';
 
     protected static ?string $pluralModelLabel = 'riwayat perubahan';
-
-    protected static ?string $navigationLabel = 'Riwayat perubahan';
 
     public static function table(Table $table): Table
     {

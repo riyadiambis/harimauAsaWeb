@@ -9,32 +9,21 @@ use App\Models\Jabatan;
 use App\Models\User;
 use App\Models\UsulanJabatan;
 use App\Support\Pucuk;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Support\Icons\Heroicon;
-use UnitEnum;
 
 /** BR-55: usulan pergantian Guru Besar, Ketua Perguruan, dan Admin. */
 class Persetujuan extends Page
 {
     use SatuMenu;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Struktur';
-
-    protected static ?int $navigationSort = 2;
-
     protected static ?string $slug = 'jabatan-pusat';
 
     protected static ?string $title = 'Jabatan pusat';
-
-    protected static ?string $navigationLabel = 'Jabatan pusat';
 
     protected string $view = 'filament.persetujuan';
 
@@ -45,7 +34,8 @@ class Persetujuan extends Page
         return $user?->pucuk() ?? false;
     }
 
-    public static function getNavigationBadge(): ?string
+    /** Angka yang ikut tampil di menu dan tabnya. */
+    public static function jumlahMenunggu(): ?string
     {
         return ($jumlah = Pucuk::menungguSuara(auth()->user())->count()) > 0 ? (string) $jumlah : null;
     }

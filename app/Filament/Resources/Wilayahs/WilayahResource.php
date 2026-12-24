@@ -9,12 +9,9 @@ use App\Filament\Resources\Wilayahs\Pages\ListWilayahs;
 use App\Filament\Resources\Wilayahs\Schemas\WilayahForm;
 use App\Filament\Resources\Wilayahs\Tables\WilayahsTable;
 use App\Models\Wilayah;
-use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * B-16: hak aksesnya ditegakkan WilayahPolicy, yang ditemukan Filament otomatis
@@ -26,12 +23,6 @@ class WilayahResource extends Resource
     use SatuMenu;
 
     protected static ?string $model = Wilayah::class;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Struktur';
-
-    protected static ?int $navigationSort = 5;
 
     // Tanpa ini Filament menjamakkan nama kelasnya dengan aturan
     // Inggris dan URL-nya jadi /admin/wilayahs di aplikasi berbahasa Indonesia.

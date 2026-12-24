@@ -81,11 +81,13 @@ class AksiResetSandiTest extends TestCase
     public function test_admin_melihat_reset_tapi_tidak_melihat_aksi_b2(): void
     {
         $this->actingAs($this->penggunaDengan(['is_admin']));
-        $anggota = Member::factory()->create();
+        $anggota = Member::factory()->create(['tingkatan' => 'hitam_polos']);
 
         Livewire::test(ListAnggota::class)
             ->assertActionVisible($this->aksi($anggota))
-            ->assertActionHidden(TestAction::make('ubahTingkatSabuk')->table($anggota));
+            ->callAction(TestAction::make('ubahData')->table($anggota), ['tingkatan' => 'oren']);
+
+        $this->assertSame('hitam_polos', $anggota->fresh()->tingkatan);
     }
 
     // --- Sandi sementara -----------------------------------------------------

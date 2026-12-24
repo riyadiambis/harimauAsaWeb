@@ -6,7 +6,6 @@ use App\Exceptions\HapusIndukException;
 use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\KategoriMateri\Pages\ListKategoriMateri;
 use App\Models\KategoriMateri;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -16,7 +15,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Fitur 13: pengelompokan materi jurus.
@@ -27,19 +25,11 @@ class KategoriMateriResource extends Resource
 
     protected static ?string $model = KategoriMateri::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolder;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Latihan';
-
-    protected static ?int $navigationSort = 2;
-
     protected static ?string $slug = 'kategori-materi';
 
     protected static ?string $modelLabel = 'kategori';
 
     protected static ?string $pluralModelLabel = 'kategori materi';
-
-    protected static ?string $navigationLabel = 'Kategori materi';
 
     public static function form(Schema $schema): Schema
     {

@@ -7,6 +7,8 @@ use App\Models\AuditLog;
 use App\Models\Member;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Filament\Tables\Columns\Column;
+use Filament\Tables\Columns\TextColumn;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
@@ -59,7 +61,9 @@ class AksiStatusAnggotaTest extends TestCase
 
         Livewire::test(ListAnggota::class)
             ->assertActionVisible($this->aksi('setujui', $pending))
-            ->assertActionVisible($this->aksi('ubahStatus', $aktif));
+            ->call('updateTableColumnState', 'status', (string) $aktif->getKey(), 'alumni');
+
+        $this->assertSame('alumni', $aktif->fresh()->status);
     }
 
     /**
@@ -75,7 +79,9 @@ class AksiStatusAnggotaTest extends TestCase
 
         Livewire::test(ListAnggota::class)
             ->assertActionHidden($this->aksi('setujui', $pending))
-            ->assertActionHidden($this->aksi('ubahStatus', $aktif));
+            ->assertTableColumnExists('status', fn (Column $kolom): bool => $kolom instanceof TextColumn);
+
+        $this->assertFalse(auth()->user()->can('ubahStatus', $aktif));
     }
 
     public function test_editor_tidak_melihat_satu_pun_aksi(): void
@@ -87,7 +93,9 @@ class AksiStatusAnggotaTest extends TestCase
 
         Livewire::test(ListAnggota::class)
             ->assertActionHidden($this->aksi('setujui', $pending))
-            ->assertActionHidden($this->aksi('ubahStatus', $aktif));
+            ->assertTableColumnExists('status', fn (Column $kolom): bool => $kolom instanceof TextColumn);
+
+        $this->assertFalse(auth()->user()->can('ubahStatus', $aktif));
     }
 
     /** Admin yang juga Sekben lolos lewat bendera Sekben-nya, bukan Admin-nya. */
@@ -117,20 +125,16 @@ class AksiStatusAnggotaTest extends TestCase
             ->assertActionHidden($this->aksi('setujui', $anggota));
     }
 
-    /**
-     * "Ubah status" tidak tampil pada pending. Spek tidak punya jalur menolak
-     * pendaftar, dan membiarkan aksi ini di sana akan jadi jalur tolak dadakan
-     * yang justru MENERBITKAN NIA — hook menyala pada setiap perpindahan keluar
-     * dari pending, bertentangan dengan B-1.
-     */
-    public function test_ubah_status_tidak_tampil_pada_pending(): void
+    /** Pendaftar hanya bisa disetujui lewat dropdownnya. Menolak punya tombol sendiri. */
+    public function test_pendaftar_tidak_bisa_langsung_dijadikan_alumni(): void
     {
         $this->actingAs($this->penggunaDengan(['is_sekben']));
-
         $pending = Member::factory()->create(['status' => 'pending']);
 
-        Livewire::test(ListAnggota::class)
-            ->assertActionHidden($this->aksi('ubahStatus', $pending));
+        Livewire::test(ListAnggota::class)->call('updateTableColumnState', 'status', (string) $pending->getKey(), 'alumni');
+
+        $this->assertSame('pending', $pending->fresh()->status);
+        $this->assertNull($pending->fresh()->nia);
     }
 
     // --- Setujui pendaftar (B-5 + B-12) --------------------------------------
@@ -221,7 +225,7 @@ class AksiStatusAnggotaTest extends TestCase
         $anggota = Member::factory()->create(['status' => $dari]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahStatus', $anggota), ['status' => $ke]);
+            ->call('updateTableColumnState', 'status', (string) $anggota->getKey(), $ke);
 
         $this->assertSame($ke, $anggota->refresh()->status);
     }
@@ -237,8 +241,7 @@ class AksiStatusAnggotaTest extends TestCase
         $anggota = Member::factory()->create(['status' => 'aktif']);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahStatus', $anggota), ['status' => 'pending'])
-            ->assertHasActionErrors(['status']);
+            ->call('updateTableColumnState', 'status', (string) $anggota->getKey(), 'pending');
 
         $this->assertSame('aktif', $anggota->refresh()->status);
     }
@@ -254,7 +257,7 @@ class AksiStatusAnggotaTest extends TestCase
         $alumni = Member::factory()->create(['status' => 'alumni', 'nia' => '2021-0003']);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahStatus', $alumni), ['status' => 'aktif']);
+            ->call('updateTableColumnState', 'status', (string) $alumni->getKey(), 'aktif');
 
         $alumni->refresh();
 
@@ -292,7 +295,7 @@ class AksiStatusAnggotaTest extends TestCase
         $anggota = Member::factory()->create(['status' => 'aktif']);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahStatus', $anggota), ['status' => 'alumni']);
+            ->call('updateTableColumnState', 'status', (string) $anggota->getKey(), 'alumni');
 
         $log = AuditLog::latest('id')->first();
 
@@ -309,7 +312,7 @@ class AksiStatusAnggotaTest extends TestCase
         $anggota = Member::factory()->create(['status' => 'aktif']);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahStatus', $anggota), ['status' => 'non_aktif']);
+            ->call('updateTableColumnState', 'status', (string) $anggota->getKey(), 'non_aktif');
 
         $log = AuditLog::latest('id')->first();
 

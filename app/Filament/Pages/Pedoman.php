@@ -5,7 +5,6 @@ namespace App\Filament\Pages;
 use App\Filament\Concerns\SatuMenu;
 use App\Models\Materi;
 use App\Support\Pedoman as IsiPedoman;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -15,19 +14,11 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
-use UnitEnum;
 
 /** BR-59: materi yang harus dikuasai di tiap kenaikan sabuk. */
 class Pedoman extends Page
 {
     use SatuMenu;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Latihan';
-
-    protected static ?int $navigationSort = 1;
 
     protected static ?string $slug = 'pedoman-latihan';
 

@@ -1,7 +1,20 @@
 @if ($tab = App\Support\MenuPanel::tab())
+    @php($terbuka = collect($tab['lain'])->firstWhere('aktif', true))
     <nav aria-label="Halaman sejenis" class="tab-menu">
-        @foreach ($tab as $t)
-            <a {{ Filament\Support\generate_href_html($t['alamat']) }} @if ($t['aktif']) aria-current="page" @endif>{{ $t['tulisan'] }}@if ($t['jumlah'])<span class="tab-jumlah" aria-label="{{ $t['jumlah'] }} menunggu">{{ $t['jumlah'] }}</span>@endif</a>
-        @endforeach
+        <div class="tab-utama">
+            @foreach ($tab['utama'] as $t)
+                <a {{ Filament\Support\generate_href_html($t['alamat']) }} @if ($t['aktif']) aria-current="page" @endif>{{ $t['tulisan'] }}@if ($t['jumlah'])<span class="tab-jumlah">{{ $t['jumlah'] }}<span class="sr-only"> menunggu</span></span>@endif</a>
+            @endforeach
+        </div>
+        @if ($tab['lain'])
+            <details class="tab-lain" x-data x-on:click.outside="$el.open = false" x-on:keydown.escape="$el.open = false">
+                <summary @if ($terbuka) data-aktif @endif>{{ $terbuka['tulisan'] ?? 'Lainnya' }}<x-ikon nama="lanjut" class="size-5 rotate-90" /></summary>
+                <ul>
+                    @foreach ($tab['lain'] as $t)
+                        <li><a {{ Filament\Support\generate_href_html($t['alamat']) }} @if ($t['aktif']) aria-current="page" @endif>{{ $t['tulisan'] }}</a></li>
+                    @endforeach
+                </ul>
+            </details>
+        @endif
     </nav>
 @endif

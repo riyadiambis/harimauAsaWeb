@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\Verifikasi;
 
 use App\Exceptions\KasException;
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Verifikasi\Pages\ListVerifikasi;
 use App\Models\Payment;
 use App\Support\Kas\Pembayaran;
-use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -19,7 +19,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
-use UnitEnum;
 
 /**
  * Fitur 06: antrean bukti pembayaran. Hak aksesnya PaymentPolicy, Sekben saja.
@@ -29,13 +28,9 @@ use UnitEnum;
  */
 class VerifikasiResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Payment::class;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Kas';
-
-    protected static ?int $navigationSort = 0;
 
     protected static ?string $slug = 'verifikasi';
 
@@ -43,9 +38,8 @@ class VerifikasiResource extends Resource
 
     protected static ?string $pluralModelLabel = 'pembayaran';
 
-    protected static ?string $navigationLabel = 'Verifikasi';
-
-    public static function getNavigationBadge(): ?string
+    /** Angka yang ikut tampil di menu dan tabnya. */
+    public static function jumlahMenunggu(): ?string
     {
         $jumlah = Payment::where('status', 'menunggu')->count();
 

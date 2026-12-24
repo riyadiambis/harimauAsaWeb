@@ -2,21 +2,19 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Models\Kehadiran;
 use App\Models\Latihan;
 use App\Models\Member;
 use App\Models\Ranting;
-use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Throwable;
-use UnitEnum;
 
 /**
  * BR-42: menandai siapa yang hadir latihan, satu ranting satu hari.
@@ -25,17 +23,11 @@ use UnitEnum;
  */
 class Absensi extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Latihan';
-
-    protected static ?int $navigationSort = 0;
+    use SatuMenu;
 
     protected static ?string $slug = 'absensi';
 
     protected static ?string $title = 'Absensi latihan';
-
-    protected static ?string $navigationLabel = 'Absensi';
 
     protected string $view = 'filament.absensi';
 

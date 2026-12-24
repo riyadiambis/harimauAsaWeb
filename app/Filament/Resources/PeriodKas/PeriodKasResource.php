@@ -6,11 +6,8 @@ use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\PeriodKas\Pages\ListPeriodeKas;
 use App\Filament\Resources\PeriodKas\Tables\PeriodTable;
 use App\Models\Period;
-use BackedEnum;
 use Filament\Resources\Resource;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Hak kelolanya C-12, ditegakkan PeriodPolicy: hak `tagihan` SAJA — berbeda dari
@@ -25,19 +22,11 @@ class PeriodKasResource extends Resource
 
     protected static ?string $model = Period::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Kas';
-
-    protected static ?int $navigationSort = 1;
-
     protected static ?string $slug = 'periode-kas';
 
     protected static ?string $modelLabel = 'periode kas';
 
     protected static ?string $pluralModelLabel = 'periode kas';
-
-    protected static ?string $navigationLabel = 'Periode kas';
 
     public static function table(Table $table): Table
     {

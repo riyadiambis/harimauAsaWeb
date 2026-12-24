@@ -2,40 +2,32 @@
 
 namespace App\Filament\Resources\Galeri;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Galeri\Pages\ListGaleri;
 use App\Models\GalleryItem;
-use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Fitur 11: foto kegiatan. Editor saja (GalleryItemPolicy).
  */
 class GaleriResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = GalleryItem::class;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Konten';
-
-    protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'galeri';
 
     protected static ?string $modelLabel = 'foto';
 
     protected static ?string $pluralModelLabel = 'foto';
-
-    protected static ?string $navigationLabel = 'Galeri';
 
     public static function form(Schema $schema): Schema
     {

@@ -2,15 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Support\Kas\Laporan;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\Url;
-use UnitEnum;
 
 /**
  * Fitur 12: laporan triwulan dan daftar yang belum membayar.
@@ -20,17 +19,11 @@ use UnitEnum;
  */
 class LaporanKas extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Kas';
-
-    protected static ?int $navigationSort = 5;
+    use SatuMenu;
 
     protected static ?string $slug = 'laporan';
 
     protected static ?string $title = 'Laporan kas';
-
-    protected static ?string $navigationLabel = 'Laporan';
 
     protected string $view = 'filament.laporan-kas';
 

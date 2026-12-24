@@ -5,7 +5,6 @@ namespace App\Filament\Pages;
 use App\Filament\Concerns\SatuMenu;
 use App\Models\Setting;
 use App\Rules\GambarAsli;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
@@ -18,8 +17,6 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
-use UnitEnum;
 
 /**
  * Pengaturan sistem, Admin saja (PRD 5.2).
@@ -32,12 +29,6 @@ use UnitEnum;
 class Pengaturan extends Page
 {
     use SatuMenu;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Sistem';
-
-    protected static ?int $navigationSort = 1;
 
     protected static ?string $slug = 'pengaturan';
 

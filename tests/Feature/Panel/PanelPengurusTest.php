@@ -120,7 +120,6 @@ class PanelPengurusTest extends TestCase
         Livewire::test(ListAnggota::class)
             ->callAction(TestAction::make('tolak')->table($pending), ['alasan' => 'Bukan calon anggota'])
             ->assertHasNoActionErrors()
-            ->assertActionHidden(TestAction::make('ubahStatus')->table($pending))
             ->assertActionHidden(TestAction::make('setujui')->table($pending));
 
         $pending->refresh();
@@ -426,19 +425,18 @@ class PanelPengurusTest extends TestCase
         Member::factory()->create(['status' => 'pending']);
 
         $this->actingAs($this->pengurus('is_sekben'))->get('/admin')->assertOk()
-            ->assertSee('pendaftar menunggu persetujuan')->assertSee('Dana kas sekarang')->assertSee('Catat uang masuk dan keluar')
-            ->assertDontSee('Perubahan terakhir')->assertDontSee('Tulis artikel');
+            ->assertSee('pendaftar menunggu persetujuan')->assertSee('Dana kas sekarang')->assertSee('Catat uang')->assertSee('Isi absensi');
 
         // Guru Besar membaca kas, tetapi tidak ditawari mengubahnya.
         $this->actingAs($this->pengurus('is_guru_besar'))->get('/admin')->assertOk()
-            ->assertSee('Dana kas sekarang')->assertSee('Jabatan, orangnya, dan masa jabatannya')->assertDontSee('Catat uang masuk dan keluar');
+            ->assertSee('Dana kas sekarang')->assertDontSee('Catat uang');
 
         $this->actingAs($this->pengurus('is_admin'))->get('/admin')->assertOk()
-            ->assertSee('Perubahan terakhir')->assertSee('atur hak akses')->assertSee('Nomor WhatsApp pengurus belum diisi')
+            ->assertSee('Cari anggota')->assertSee('Nomor WhatsApp pengurus belum diisi')
             ->assertDontSee('Dana kas sekarang')->assertDontSee('pendaftar menunggu');
 
         $this->actingAs($this->pengurus('is_editor'))->get('/admin')->assertOk()
-            ->assertSee('Tulis artikel')->assertDontSee('Data anggota')->assertDontSee('Dana kas sekarang');
+            ->assertSee('Tulis kabar')->assertDontSee('Dana kas sekarang');
     }
 
     #[DataProvider('peranPengurus')]

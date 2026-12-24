@@ -42,7 +42,7 @@ class DropdownAnggotaTest extends TestCase
         $ranting = Ranting::factory()->create();
         $tabel = $this->sebagai($bendera);
 
-        $this->ubah($tabel, 'tingkat_keanggotaan', $m, 'warga');
+        $this->ubah($tabel, 'tingkatan', $m, 'merah_warga_1');
         $this->ubah($tabel, 'ranting_id', $m, (string) $ranting->id);
         $this->ubah($tabel, 'status', $m, 'alumni');
 
@@ -63,7 +63,7 @@ class DropdownAnggotaTest extends TestCase
         $tabel = $this->sebagai($bendera);
 
         $this->assertNotInstanceOf(SelectColumn::class, $tabel->instance()->getTable()->getColumn('status'));
-        foreach (['tingkat_keanggotaan' => 'warga', 'status' => 'alumni', 'ranting_id' => Ranting::factory()->create()->id] as $kolom => $nilai) {
+        foreach (['tingkatan' => 'merah_warga_1', 'status' => 'alumni', 'ranting_id' => Ranting::factory()->create()->id] as $kolom => $nilai) {
             try {
                 $this->ubah($tabel, $kolom, $m, $nilai);
             } catch (\Throwable) {

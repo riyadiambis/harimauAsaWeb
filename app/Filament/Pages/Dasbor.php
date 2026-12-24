@@ -6,14 +6,11 @@ use App\Filament\Resources\Anggota\AnggotaResource;
 use App\Filament\Resources\BukuKas\BukuKasResource;
 use App\Filament\Resources\Galeri\GaleriResource;
 use App\Filament\Resources\Jabatan\JabatanResource;
-use App\Filament\Resources\Kumpulan\KumpulanResource;
 use App\Filament\Resources\Materi\MateriResource;
 use App\Filament\Resources\Rantings\RantingResource;
 use App\Filament\Resources\RiwayatPerubahan\RiwayatPerubahanResource;
-use App\Filament\Resources\Tagihan\TagihanResource;
 use App\Filament\Resources\Tulisan\TulisanResource;
 use App\Filament\Resources\Verifikasi\VerifikasiResource;
-use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Models\Jabatan;
 use App\Models\Member;
@@ -27,17 +24,19 @@ use App\Support\Kas\BukuKas;
 use App\Support\Pengesahan;
 use App\Support\Pucuk;
 use Filament\Pages\Dashboard;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Support\Collection;
 
 /**
- * Meja kerja pengurus: yang perlu diurus sekarang, lalu apa saja yang bisa
- * diubah. Isinya mengikuti hak akses lewat policy yang sama dengan menunya,
+ * Meja kerja pengurus: yang perlu diurus sekarang, lalu pekerjaan yang
+ * paling sering. Isinya mengikuti hak akses lewat policy yang sama dengan menunya,
  * jadi tidak ada tautan yang berujung ditolak.
  */
 class Dasbor extends Dashboard
 {
-    protected static ?string $navigationLabel = 'Dasbor';
+    protected static ?string $navigationLabel = 'Beranda';
+
+    protected static ?string $title = 'Beranda';
 
     protected string $view = 'filament.dasbor';
 
@@ -64,11 +63,7 @@ class Dasbor extends Dashboard
             'hak' => $user->daftarHakAkses(),
             'tugas' => $this->tugas($user),
             'kas' => $user->can('viewAny', MutasiKas::class) ? $this->kas() : null,
-            'perubahan' => $user->can('viewAny', AuditLog::class)
-                ? AuditLog::with('actor')->latest('id')->limit(5)->get()
-                : null,
-            'alamatRiwayat' => RiwayatPerubahanResource::canAccess() ? RiwayatPerubahanResource::getUrl() : null,
-            'kelompok' => $this->yangBisaDiubah($user),
+            'sering' => $this->palingSering($user),
         ];
     }
 
@@ -161,45 +156,19 @@ class Dasbor extends Dashboard
     }
 
     /**
-     * @return Collection<string, Collection<int, array{0: class-string, 1: string, 2: string}>>
+     * Paling banyak empat, menurut haknya. Sisanya ada di menu.
+     *
+     * @return list<array{0: class-string, 1: string, 2: Heroicon}>
      */
-    private function yangBisaDiubah(User $user): Collection
+    private function palingSering(User $user): array
     {
-        $anggota = match (true) {
-            $user->is_guru_besar, $user->punya('anggota') => 'Setujui pendaftar, ubah sabuk, tingkat, ranting, dan status',
-            $user->is_admin => 'Betulkan nama, atur hak akses, dan reset sandi',
-            $user->punya('tingkat') => 'Ubah tingkat dan sabuk',
-            default => null,
-        };
-
-        return collect([
-            'Anggota' => [
-                [AnggotaResource::class, 'Data anggota', $anggota],
-            ],
-            // Guru Besar hanya membaca kas, jadi bagiannya cukup ringkasan di atas.
-            'Kas' => $user->punya('tagihan') || $user->punya('kas') ? [
-                [VerifikasiResource::class, 'Periksa pembayaran', 'Setujui atau tolak bukti transfer'],
-                [TagihanResource::class, 'Tagihan', 'Catat bayar tunai, terbitkan, dan tutup bulan iuran'],
-                [BukuKasResource::class, 'Buku kas', 'Catat uang masuk dan keluar'],
-                [KumpulanResource::class, 'Kumpulan dana', 'Buat dan tagihkan dana kegiatan'],
-            ] : [],
-            'Struktur' => [
-                [JabatanResource::class, 'Susunan pengurus', 'Jabatan, orangnya, dan masa jabatannya'],
-                [RantingResource::class, 'Ranting', 'Jadwal dan tempat latihan, serta cabangnya'],
-            ],
-            'Latihan' => [
-                [Absensi::class, 'Absensi latihan', 'Tandai siapa yang hadir hari ini'],
-                [MateriResource::class, 'Materi jurus', 'Video jurus dan pedoman tiap kenaikan sabuk'],
-            ],
-            'Konten' => [
-                [TulisanResource::class, 'Kabar', 'Tulis artikel dan pengumuman'],
-                [GaleriResource::class, 'Galeri', 'Unggah dan urutkan foto'],
-            ],
-            'Sistem' => [
-                [Pengaturan::class, 'Pengaturan', 'Iuran, denda, kontak, dan yang tampil untuk umum'],
-            ],
-        ])
-            ->map(fn (array $menu): Collection => collect($menu)->filter(fn (array $m): bool => $m[2] !== null && $m[0]::canAccess())->values())
-            ->filter(fn (Collection $menu): bool => $menu->isNotEmpty());
+        return array_slice(array_values(array_filter([
+            [Absensi::class, 'Isi absensi', Heroicon::OutlinedClipboardDocumentCheck, true],
+            [BukuKasResource::class, 'Catat uang', Heroicon::OutlinedBanknotes, $user->punya('kas')],
+            [AnggotaResource::class, 'Cari anggota', Heroicon::OutlinedUsers, true],
+            [TulisanResource::class, 'Tulis kabar', Heroicon::OutlinedPencilSquare, true],
+            [GaleriResource::class, 'Unggah foto', Heroicon::OutlinedPhoto, true],
+            [MateriResource::class, 'Tambah materi', Heroicon::OutlinedPlayCircle, true],
+        ], fn (array $m): bool => $m[3] && $m[0]::canAccess())), 0, 4);
     }
 }

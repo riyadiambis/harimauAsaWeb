@@ -763,18 +763,62 @@
     background: var(--color-surface);
 }
 
-/* BR-58: tab antarhalaman sejenis. Di HP digulir ke samping, tidak bertumpuk. */
+/* BR-58: tab antarhalaman semenu. Di HP tab utamanya digulir ke samping. */
 .tab-menu {
     display: flex;
-    gap: 0.25rem;
-    width: fit-content;
-    max-width: 100%;
+    gap: 0.5rem;
     margin-top: 1.5rem;
+}
+
+.tab-utama {
+    display: flex;
+    gap: 0.25rem;
+    min-width: 0;
     padding: 0.3rem;
     overflow-x: auto;
     scrollbar-width: none;
     border-radius: 999px;
     background: var(--color-surface);
+}
+
+.tab-lain {
+    position: relative;
+    flex: none;
+}
+
+.tab-lain summary {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 100%;
+    min-height: 3.35rem;
+    padding-inline: 1.15rem;
+    border-radius: 999px;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+    background: var(--color-surface);
+}
+
+.tab-lain summary::-webkit-details-marker {
+    display: none;
+}
+
+.tab-lain summary[data-aktif] {
+    background: var(--color-nila);
+    color: var(--color-surface);
+}
+
+.tab-lain ul {
+    position: absolute;
+    right: 0;
+    z-index: 20;
+    width: max-content;
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 24px;
+    background: var(--color-surface);
+    box-shadow: 0 12px 32px rgb(11 20 56 / 0.22);
 }
 
 .tab-menu a {
@@ -848,11 +892,27 @@
         padding: 0;
     }
 
+    /* Yang jarang dipakai di HP: urutkan, pilih kolom, dan kolom tambahan. */
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell.md\:fi-visible:not(.fi-ta-selection-cell):has(> .fi-ta-cell-label),
+    .fi-ta-table-stacked-sorting,
+    .fi-ta-col-manager-dropdown,
+    .fi-ta-table-stacked-header-row:not(:has(input[type='checkbox'])) {
+        display: none;
+    }
+
     .fi-ta-header-toolbar {
         row-gap: 0.25rem;
     }
 
     .fi-ta-header-toolbar > :first-child {
         min-height: 0;
+    }
+
+    .fi-ta-header-toolbar > :last-child {
+        flex: 1 0 100%;
+    }
+
+    .fi-ta-header-toolbar .fi-ta-search-field {
+        flex: 1;
     }
 }

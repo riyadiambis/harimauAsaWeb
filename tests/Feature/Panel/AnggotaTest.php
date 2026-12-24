@@ -177,7 +177,7 @@ class AnggotaTest extends TestCase
 
     public function test_label_sabuk_mengikuti_peta_di_spek(): void
     {
-        $this->actingAs($this->penggunaDengan(['is_sekben']));
+        $this->actingAs($this->penggunaDengan(['is_editor']));
         $anggota = Member::factory()->create(['tingkatan' => 'merah_warga_1']);
 
         Livewire::test(ListAnggota::class)

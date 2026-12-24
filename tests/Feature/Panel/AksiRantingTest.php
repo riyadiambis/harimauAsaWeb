@@ -10,7 +10,6 @@ use App\Models\Member;
 use App\Models\Ranting;
 use App\Models\User;
 use App\Models\Wilayah;
-use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -43,11 +42,6 @@ class AksiRantingTest extends TestCase
         return $user->fresh();
     }
 
-    private function aksi(Member $record): TestAction
-    {
-        return TestAction::make('ubahRanting')->table($record);
-    }
-
     private function ranting(string $nama = 'Melak Ulu', string $wilayah = 'Kutai Barat'): Ranting
     {
         return Ranting::factory()->create([
@@ -58,55 +52,19 @@ class AksiRantingTest extends TestCase
 
     // --- Siapa yang boleh ----------------------------------------------------
 
-    #[TestWith(['is_guru_besar'])]
-    #[TestWith(['is_sekben'])]
-    public function test_guru_besar_dan_sekben_melihat_aksi_ranting(string $bendera): void
+    /** B-21 mengikuti B-2: Admin dan Editor hanya membaca, kecuali memegang hak itu. */
+    #[TestWith(['is_guru_besar', true])]
+    #[TestWith(['is_sekben', true])]
+    #[TestWith(['is_admin', false])]
+    #[TestWith(['is_editor', false])]
+    public function test_siapa_yang_mendapat_dropdown_ranting(string $bendera, bool $boleh): void
     {
-        $this->actingAs($this->penggunaDengan([$bendera]));
-        $anggota = Member::factory()->aktif()->create();
-
-        Livewire::test(ListAnggota::class)
-            ->assertActionVisible($this->aksi($anggota));
-    }
-
-    /** B-21 mengikuti B-2: Admin tidak, kecuali ia juga memegang bendera itu. */
-    #[TestWith(['is_admin'])]
-    #[TestWith(['is_editor'])]
-    public function test_admin_dan_editor_tidak_melihat_aksi_ranting(string $bendera): void
-    {
-        $this->actingAs($this->penggunaDengan([$bendera]));
-        $anggota = Member::factory()->aktif()->create();
-
-        Livewire::test(ListAnggota::class)
-            ->assertActionHidden($this->aksi($anggota));
-    }
-
-    /**
-     * Diperiksa di HTML halaman, bukan lewat TestAction — TestAction menempelkan
-     * record secara eksplisit dan bisa lolos walau tampilannya salah.
-     */
-    public function test_tombolnya_terender_untuk_guru_besar_di_tiap_baris(): void
-    {
-        $guruBesar = $this->penggunaDengan(['is_guru_besar']);
+        $pengurus = $this->penggunaDengan([$bendera]);
         Member::factory()->count(2)->aktif()->create();
 
-        $html = $this->actingAs($guruBesar)
-            ->get(AnggotaResource::getUrl('index'))
-            ->getContent();
+        $html = $this->actingAs($pengurus)->get(AnggotaResource::getUrl('index'))->getContent();
 
-        $this->assertSame(Member::count(), preg_match_all('/fi-dropdown-list-item-label">\s*Ranting\s*</', $html));
-    }
-
-    public function test_tombolnya_tidak_terender_sama_sekali_untuk_admin(): void
-    {
-        $admin = $this->penggunaDengan(['is_admin']);
-        Member::factory()->count(2)->aktif()->create();
-
-        $html = $this->actingAs($admin)
-            ->get(AnggotaResource::getUrl('index'))
-            ->getContent();
-
-        $this->assertStringNotContainsString('ubahRanting', $html);
+        $this->assertSame($boleh ? Member::count() : 0, preg_match_all('/<td[^>]*sel-ranting_id/', $html));
     }
 
     // --- Mengisi dan memindahkan ---------------------------------------------
@@ -119,7 +77,7 @@ class AksiRantingTest extends TestCase
         $ranting = $this->ranting();
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi($anggota), ['ranting_id' => $ranting->id]);
+            ->call('updateTableColumnState', 'ranting_id', (string) $anggota->getKey(), $ranting->id);
 
         $this->assertSame($ranting->id, $anggota->fresh()->ranting_id);
     }
@@ -134,7 +92,7 @@ class AksiRantingTest extends TestCase
         $anggota = Member::factory()->aktif()->create(['ranting_id' => $lama->id]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi($anggota), ['ranting_id' => $baru->id]);
+            ->call('updateTableColumnState', 'ranting_id', (string) $anggota->getKey(), $baru->id);
 
         $this->assertSame($baru->id, $anggota->fresh()->ranting_id);
     }
@@ -146,7 +104,7 @@ class AksiRantingTest extends TestCase
         $anggota = Member::factory()->aktif()->create(['ranting_id' => $this->ranting()->id]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi($anggota), ['ranting_id' => null]);
+            ->call('updateTableColumnState', 'ranting_id', (string) $anggota->getKey(), null);
 
         $this->assertNull($anggota->fresh()->ranting_id);
     }
@@ -191,7 +149,7 @@ class AksiRantingTest extends TestCase
         $anggota = Member::factory()->aktif()->create(['ranting_id' => $lama->id]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi($anggota), ['ranting_id' => $baru->id]);
+            ->call('updateTableColumnState', 'ranting_id', (string) $anggota->getKey(), $baru->id);
 
         $baris = AuditLog::query()
             ->where('subject_type', Member::class)
@@ -220,7 +178,7 @@ class AksiRantingTest extends TestCase
         $ranting = $this->ranting('Melak Ulu', 'Kutai Barat');
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi($anggota), ['ranting_id' => $ranting->id]);
+            ->call('updateTableColumnState', 'ranting_id', (string) $anggota->getKey(), $ranting->id);
 
         $html = $this->get(AnggotaResource::getUrl('view', ['record' => $anggota]))
             ->getContent();

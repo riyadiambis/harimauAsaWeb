@@ -48,56 +48,43 @@ class AksiTingkatSabukTest extends TestCase
 
     // --- B-2: siapa yang melihat aksinya -------------------------------------
 
-    #[TestWith(['is_guru_besar'])]
-    #[TestWith(['is_sekben'])]
-    public function test_guru_besar_dan_sekben_melihat_aksi_tingkat_sabuk(string $bendera): void
+    #[TestWith(['is_guru_besar', true])]
+    #[TestWith(['is_sekben', true])]
+    #[TestWith(['is_admin', false])]
+    public function test_siapa_yang_bisa_mengubah_sabuk_dan_nomor_warga(string $bendera, bool $boleh): void
     {
         $this->actingAs($this->penggunaDengan([$bendera]));
-        $anggota = Member::factory()->create();
+        $warga = Member::factory()->warga()->create(['tingkatan' => 'merah_warga_1', 'no_warga' => '11112222']);
 
+        // Admin membuka formulir yang sama untuk nama dan nomor HP. Yang bukan
+        // haknya tidak tersimpan walau dikirim.
         Livewire::test(ListAnggota::class)
-            ->assertActionVisible($this->aksi('ubahTingkatSabuk', $anggota));
+            ->callAction($this->aksi('ubahData', $warga), ['tingkatan' => 'merah_warga_2', 'no_warga' => '33334444']);
+
+        $this->assertSame($boleh ? ['merah_warga_2', '33334444'] : ['merah_warga_1', '11112222'], [$warga->fresh()->tingkatan, $warga->fresh()->no_warga]);
     }
 
-    /** Skenario uji 3: Admin tanpa Guru Besar/Sekben tidak boleh ubah sabuk. */
-    public function test_admin_tidak_melihat_aksi_tingkat_sabuk(): void
-    {
-        $this->actingAs($this->penggunaDengan(['is_admin']));
-        $anggota = Member::factory()->create();
-
-        Livewire::test(ListAnggota::class)
-            ->assertActionHidden($this->aksi('ubahTingkatSabuk', $anggota));
-    }
-
-    public function test_editor_tidak_melihat_aksi_tingkat_sabuk(): void
+    public function test_editor_tidak_melihat_tombol_ubah_data(): void
     {
         $this->actingAs($this->penggunaDengan(['is_editor']));
-        $anggota = Member::factory()->create();
 
         Livewire::test(ListAnggota::class)
-            ->assertActionHidden($this->aksi('ubahTingkatSabuk', $anggota));
+            ->assertActionHidden($this->aksi('ubahData', Member::factory()->create()));
     }
 
-    /** B-13: nomor warga hanya berlaku untuk tingkat warga. */
-    public function test_aksi_no_warga_hanya_tampil_pada_warga(): void
+    /** B-13: nomor warga dan tanggal pengesahan hanya untuk sabuk merah ke atas. */
+    public function test_nomor_warga_hanya_ada_untuk_warga(): void
     {
         $this->actingAs($this->penggunaDengan(['is_sekben']));
+        $siswa = Member::factory()->create(['tingkatan' => 'kuning']);
 
-        $warga = Member::factory()->warga()->create();
-        $anggota = Member::factory()->create(['tingkat_keanggotaan' => 'anggota']);
+        $hal = Livewire::test(ListAnggota::class);
+        $hal->callAction($this->aksi('ubahData', $siswa), ['tingkatan' => 'oren', 'no_warga' => '33334444']);
+        $this->assertSame(['anggota', null], [$siswa->fresh()->tingkat_keanggotaan, $siswa->fresh()->no_warga]);
 
-        Livewire::test(ListAnggota::class)
-            ->assertActionVisible($this->aksi('isiNoWarga', $warga))
-            ->assertActionHidden($this->aksi('isiNoWarga', $anggota));
-    }
-
-    public function test_admin_tidak_melihat_aksi_no_warga(): void
-    {
-        $this->actingAs($this->penggunaDengan(['is_admin']));
-        $warga = Member::factory()->warga()->create();
-
-        Livewire::test(ListAnggota::class)
-            ->assertActionHidden($this->aksi('isiNoWarga', $warga));
+        $hal->callAction($this->aksi('ubahData', $siswa->fresh()), ['tingkatan' => 'merah_warga_1', 'no_warga' => '33334444', 'tanggal_naik_warga' => '2023-10-20'])->assertHasNoActionErrors();
+        $siswa->refresh();
+        $this->assertSame(['warga', '33334444', '2023-10-20'], [$siswa->tingkat_keanggotaan, $siswa->no_warga, $siswa->tanggal_naik_warga->toDateString()]);
     }
 
     // --- Mutator tingkatan_urutan --------------------------------------------
@@ -118,8 +105,7 @@ class AksiTingkatSabukTest extends TestCase
         $anggota = Member::factory()->create(['tingkatan' => 'hitam_polos']);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahTingkatSabuk', $anggota), [
-                'tingkat_keanggotaan' => $anggota->tingkat_keanggotaan,
+            ->callAction($this->aksi('ubahData', $anggota), [
                 'tingkatan' => $sabuk,
             ]);
 
@@ -142,8 +128,7 @@ class AksiTingkatSabukTest extends TestCase
         ]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahTingkatSabuk', $anggota), [
-                'tingkat_keanggotaan' => 'warga',
+            ->callAction($this->aksi('ubahData', $anggota), [
                 'tingkatan' => 'merah_warga_1',
             ]);
 
@@ -162,8 +147,7 @@ class AksiTingkatSabukTest extends TestCase
         $warga = Member::factory()->warga()->create(['tanggal_naik_warga' => '2024-02-01']);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahTingkatSabuk', $warga), [
-                'tingkat_keanggotaan' => 'warga',
+            ->callAction($this->aksi('ubahData', $warga), [
                 'tingkatan' => 'merah_warga_2',
             ]);
 
@@ -187,8 +171,7 @@ class AksiTingkatSabukTest extends TestCase
         ]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahTingkatSabuk', $warga), [
-                'tingkat_keanggotaan' => 'anggota',
+            ->callAction($this->aksi('ubahData', $warga), [
                 'tingkatan' => 'oren',
             ]);
 
@@ -208,15 +191,13 @@ class AksiTingkatSabukTest extends TestCase
 
         $komponen = Livewire::test(ListAnggota::class);
 
-        $komponen->callAction($this->aksi('ubahTingkatSabuk', $anggota), [
-            'tingkat_keanggotaan' => 'anggota',
+        $komponen->callAction($this->aksi('ubahData', $anggota), [
             'tingkatan' => 'oren',
         ]);
 
         Carbon::setTestNow(Carbon::parse('2026-09-02 10:00:00', 'Asia/Makassar'));
 
-        $komponen->callAction($this->aksi('ubahTingkatSabuk', $anggota->refresh()), [
-            'tingkat_keanggotaan' => 'warga',
+        $komponen->callAction($this->aksi('ubahData', $anggota->refresh()), [
             'tingkatan' => 'merah_warga_1',
         ]);
 
@@ -232,8 +213,7 @@ class AksiTingkatSabukTest extends TestCase
         $anggota = Member::factory()->create(['status' => 'aktif', 'nia' => '2022-0005']);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahTingkatSabuk', $anggota), [
-                'tingkat_keanggotaan' => 'warga',
+            ->callAction($this->aksi('ubahData', $anggota), [
                 'tingkatan' => 'merah_warga_1',
             ]);
 
@@ -248,7 +228,7 @@ class AksiTingkatSabukTest extends TestCase
         $warga = Member::factory()->warga()->create(['no_warga' => null]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('isiNoWarga', $warga), ['no_warga' => '87654321']);
+            ->callAction($this->aksi('ubahData', $warga), ['no_warga' => '87654321']);
 
         $this->assertSame('87654321', $warga->refresh()->no_warga);
     }
@@ -263,7 +243,7 @@ class AksiTingkatSabukTest extends TestCase
         $warga = Member::factory()->warga()->create(['no_warga' => null]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('isiNoWarga', $warga), ['no_warga' => $nilai])
+            ->callAction($this->aksi('ubahData', $warga), ['no_warga' => $nilai])
             ->assertHasActionErrors(['no_warga']);
 
         $this->assertNull($warga->refresh()->no_warga);
@@ -277,7 +257,7 @@ class AksiTingkatSabukTest extends TestCase
         $warga = Member::factory()->warga()->create(['no_warga' => null]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('isiNoWarga', $warga), ['no_warga' => '11112222'])
+            ->callAction($this->aksi('ubahData', $warga), ['no_warga' => '11112222'])
             ->assertHasActionErrors(['no_warga']);
 
         $this->assertNull($warga->refresh()->no_warga);
@@ -290,7 +270,7 @@ class AksiTingkatSabukTest extends TestCase
         $warga = Member::factory()->warga()->create(['no_warga' => '55556666']);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('isiNoWarga', $warga), ['no_warga' => '55556666'])
+            ->callAction($this->aksi('ubahData', $warga), ['no_warga' => '55556666'])
             ->assertHasNoActionErrors();
 
         $this->assertSame('55556666', $warga->refresh()->no_warga);
@@ -304,13 +284,11 @@ class AksiTingkatSabukTest extends TestCase
         $this->actingAs($pengurus);
 
         $anggota = Member::factory()->create([
-            'tingkat_keanggotaan' => 'anggota',
             'tingkatan' => 'kuning',
         ]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('ubahTingkatSabuk', $anggota), [
-                'tingkat_keanggotaan' => 'warga',
+            ->callAction($this->aksi('ubahData', $anggota), [
                 'tingkatan' => 'merah_warga_1',
             ]);
 
@@ -333,7 +311,7 @@ class AksiTingkatSabukTest extends TestCase
         $warga = Member::factory()->warga()->create(['no_warga' => null]);
 
         Livewire::test(ListAnggota::class)
-            ->callAction($this->aksi('isiNoWarga', $warga), ['no_warga' => '99998888']);
+            ->callAction($this->aksi('ubahData', $warga), ['no_warga' => '99998888']);
 
         $log = AuditLog::latest('id')->first();
 
@@ -347,48 +325,29 @@ class AksiTingkatSabukTest extends TestCase
     /**
      * Regresi. TestAction mengikat record secara eksplisit, jadi ia tetap hijau
      * walau tabel yang dirender menampilkan aksi pada baris yang salah. Itu
-     * pernah terjadi: membungkus aksi dalam ActionGroup membuat closure
-     * ->visible() tidak dievaluasi per baris, sehingga baris `pending` ikut
-     * menawarkan "Status" dan baris warga kehilangan "No. warga" — sementara
-     * seluruh tes TestAction tetap lolos.
-     *
-     * Tes ini memeriksa HTML yang keluar, bukan aksi yang dipanggil terpisah.
+     * pernah terjadi saat aksinya dibungkus ActionGroup, jadi yang diperiksa di
+     * sini HTML yang keluar.
      */
     public function test_visibilitas_per_baris_benar_di_halaman_yang_dirender(): void
     {
         $pengurus = $this->penggunaDengan(['is_guru_besar']);
+        Member::factory()->create(['status' => 'pending']);
+        Member::factory()->warga()->aktif()->create();
 
-        $pending = Member::factory()->create(['status' => 'pending']);
-        $warga = Member::factory()->warga()->aktif()->create();
+        $html = $this->actingAs($pengurus)->get(AnggotaResource::getUrl('index'))->getContent();
+        $hitung = fn (string $label): int => preg_match_all('/fi-dropdown-list-item-label">\s*'.preg_quote($label, '/').'\s*</', $html);
 
-        $html = $this->actingAs($pengurus)
-            ->get(AnggotaResource::getUrl('index'))
-            ->getContent();
-
-        // Pilihannya tulisan di antara tag, di dalam tombol "Ubah".
-        $hitung = fn (string $label): int => preg_match_all('/>\s*'.preg_quote($label, '/').'\s*</', $html);
-
-        // Satu baris pending -> tepat satu "Setujui".
-        $this->assertSame(1, $hitung('Setujui'), 'jumlah tombol Setujui');
-
-        // Satu baris warga -> tepat satu "No. warga".
-        $this->assertSame(1, $hitung('Nomor warga'), 'jumlah pilihan Nomor warga');
-
-        // Dua baris, satu di antaranya pending -> tepat satu "Status".
-        $this->assertSame(1, $hitung('Status keanggotaan'), 'jumlah pilihan Status');
+        $this->assertSame([1, 1, 1, 2], [$hitung('Setujui'), $hitung('Tolak pendaftar'), $hitung('Kartu'), $hitung('Ubah data')]);
     }
 
-    /** Aksi B-2 tidak boleh terender sama sekali untuk Admin. */
-    public function test_halaman_admin_tidak_memuat_aksi_b2(): void
+    public function test_halaman_admin_tidak_memuat_pilihan_sabuk(): void
     {
         $admin = $this->penggunaDengan(['is_admin']);
         Member::factory()->warga()->aktif()->create();
 
-        $html = $this->actingAs($admin)
-            ->get(AnggotaResource::getUrl('index'))
-            ->getContent();
+        $html = $this->actingAs($admin)->get(AnggotaResource::getUrl('index'))->getContent();
 
-        $this->assertDoesNotMatchRegularExpression('/>\s*(Tingkat dan sabuk|Nomor warga)\s*</', $html);
+        $this->assertStringNotContainsString('sel-tingkatan', $html);
         // A-7 justru harus ada untuk Admin.
         $this->assertMatchesRegularExpression('/>\s*Reset sandi\s*</', $html);
     }

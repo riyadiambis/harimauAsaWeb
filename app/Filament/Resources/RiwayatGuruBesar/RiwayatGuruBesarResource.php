@@ -9,12 +9,9 @@ use App\Filament\Resources\RiwayatGuruBesar\Pages\ListRiwayatGuruBesar;
 use App\Filament\Resources\RiwayatGuruBesar\Schemas\RiwayatGuruBesarForm;
 use App\Filament\Resources\RiwayatGuruBesar\Tables\RiwayatGuruBesarTable;
 use App\Models\RiwayatGuruBesar as ModelRiwayatGuruBesar;
-use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * B-11: diisi manual, tidak disinkronkan dengan `jabatan`.
@@ -29,12 +26,6 @@ class RiwayatGuruBesarResource extends Resource
     use SatuMenu;
 
     protected static ?string $model = ModelRiwayatGuruBesar::class;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Struktur';
-
-    protected static ?int $navigationSort = 3;
 
     protected static ?string $slug = 'riwayat-guru-besar';
 

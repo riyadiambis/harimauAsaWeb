@@ -66,7 +66,8 @@ class AdminPanelProvider extends PanelProvider
             ->defaultAvatarProvider(AvatarInisial::class)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->navigationGroups(['Kas', 'Struktur', 'Latihan', 'Konten', 'Sistem'])
+            // Tabnya sudah menunjukkan sedang di mana.
+            ->breadcrumbs(false)
             // AccountWidget SENGAJA TIDAK dipasang. Widget bawaan itu merender
             // tombol keluarnya sendiri langsung ke filament()->getLogoutUrl()
             // di dalam view-nya, jadi ia tidak ikut override userMenuItems di

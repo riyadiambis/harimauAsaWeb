@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\BukuKas;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\BukuKas\Pages\ListBukuKas;
 use App\Filament\Resources\Verifikasi\VerifikasiResource;
 use App\Models\MutasiKas;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
@@ -14,7 +14,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * BR-28: uang masuk dan keluar kantong di luar pembayaran tagihan.
@@ -23,21 +22,15 @@ use UnitEnum;
  */
 class BukuKasResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = MutasiKas::class;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Kas';
-
-    protected static ?int $navigationSort = 3;
 
     protected static ?string $slug = 'buku-kas';
 
     protected static ?string $modelLabel = 'catatan kas';
 
     protected static ?string $pluralModelLabel = 'catatan kas';
-
-    protected static ?string $navigationLabel = 'Buku kas';
 
     public static function table(Table $table): Table
     {
