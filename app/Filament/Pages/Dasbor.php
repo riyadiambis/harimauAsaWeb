@@ -93,7 +93,7 @@ class Dasbor extends Dashboard
             $tambah(Payment::where('status', 'menunggu')->count(), 'bukti transfer belum diperiksa', 'Periksa', VerifikasiResource::getUrl());
         }
 
-        if ($user->is_sekben && today()->day >= 3) {
+        if ($user->punya('tagihan') && today()->day >= 3) {
             $tambah(Invoice::where('status', 'pending')->where('tipe', 'kas')->distinct()->count('user_id'), 'orang belum membayar kas', 'Ingatkan', LaporanKas::getUrl());
         }
 
@@ -101,7 +101,7 @@ class Dasbor extends Dashboard
             $tambah(Member::where('status', 'pending')->count(), 'pendaftar menunggu persetujuan', 'Tinjau', AnggotaResource::getUrl('index', ['filters' => ['status' => ['value' => 'pending']]]));
         }
 
-        if ($user->is_admin || $user->is_sekben) {
+        if ($user->is_admin || $user->punya('anggota')) {
             $tambah(Member::where('status', 'aktif')->whereRelation('user', 'harus_ganti_sandi', true)->count(), 'anggota belum mengganti sandi sementara', 'Lihat', AnggotaResource::getUrl('index', ['filters' => ['sandi_sementara' => ['isActive' => true]]]));
         }
 
@@ -109,7 +109,7 @@ class Dasbor extends Dashboard
             $tambah(Post::where('status', 'draft')->count(), 'tulisan belum diterbitkan', 'Lanjutkan', TulisanResource::getUrl());
         }
 
-        if ($user->can('create', Jabatan::class)) {
+        if ($user->can('tata', Jabatan::class)) {
             $tambah(Jabatan::whereRelation('periode', 'aktif', true)->whereNull('user_id')->whereNull('nama_pemegang')->count(), 'jabatan belum ada orangnya', 'Isi', JabatanResource::getUrl());
             $tambah(Ranting::whereNull('jadwal_latihan')->count(), 'ranting belum punya jadwal latihan', 'Isi', RantingResource::getUrl());
         }
@@ -161,8 +161,9 @@ class Dasbor extends Dashboard
     private function yangBisaDiubah(User $user): Collection
     {
         $anggota = match (true) {
-            $user->is_guru_besar, $user->is_sekben => 'Setujui pendaftar, ubah sabuk, tingkat, ranting, dan status',
+            $user->is_guru_besar, $user->punya('anggota') => 'Setujui pendaftar, ubah sabuk, tingkat, ranting, dan status',
             $user->is_admin => 'Betulkan nama, atur hak akses, dan reset sandi',
+            $user->punya('tingkat') => 'Ubah tingkat dan sabuk',
             default => null,
         };
 
@@ -171,7 +172,7 @@ class Dasbor extends Dashboard
                 [AnggotaResource::class, 'Data anggota', $anggota],
             ],
             // Guru Besar hanya membaca kas, jadi bagiannya cukup ringkasan di atas.
-            'Kas' => $user->is_sekben ? [
+            'Kas' => $user->punya('tagihan') || $user->punya('kas') ? [
                 [VerifikasiResource::class, 'Periksa pembayaran', 'Setujui atau tolak bukti transfer'],
                 [TagihanResource::class, 'Tagihan', 'Catat bayar tunai dan hapus denda'],
                 [BukuKasResource::class, 'Buku kas', 'Catat uang masuk dan keluar'],

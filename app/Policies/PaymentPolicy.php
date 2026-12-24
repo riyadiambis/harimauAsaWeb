@@ -6,14 +6,14 @@ use App\Models\Payment;
 use App\Models\User;
 
 /**
- * Verifikasi pembayaran: `is_sekben` saja, sama seperti C-12. Guru Besar dan
+ * Verifikasi pembayaran: hak `tagihan` saja, sama seperti C-12. Guru Besar dan
  * Admin tidak, kecuali mereka juga memegang bendera itu.
  */
 class PaymentPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_sekben;
+        return $user->punya('tagihan');
     }
 
     /**
@@ -21,7 +21,7 @@ class PaymentPolicy
      */
     public function view(User $user, Payment $payment): bool
     {
-        return $user->is_sekben || $payment->invoice?->user_id === $user->getKey();
+        return $user->punya('tagihan') || $payment->invoice?->user_id === $user->getKey();
     }
 
     public function create(User $user): bool
@@ -43,11 +43,11 @@ class PaymentPolicy
     /** Membatalkan persetujuan yang keliru. Sekben saja, alasannya wajib. */
     public function batalkan(User $user, Payment $payment): bool
     {
-        return $user->is_sekben && $payment->status === 'disetujui';
+        return $user->punya('tagihan') && $payment->status === 'disetujui';
     }
 
     public function putuskan(User $user, Payment $payment): bool
     {
-        return $user->is_sekben && $payment->status === 'menunggu';
+        return $user->punya('tagihan') && $payment->status === 'menunggu';
     }
 }

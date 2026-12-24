@@ -12,7 +12,7 @@ class KumpulanPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_sekben || $user->is_guru_besar;
+        return $user->is_guru_besar || $user->punya('tagihan') || $user->punya('kas') || $user->punya('lihat_kas');
     }
 
     public function view(User $user, Kumpulan $kumpulan): bool
@@ -22,23 +22,23 @@ class KumpulanPolicy
 
     public function create(User $user): bool
     {
-        return $user->is_sekben;
+        return $user->punya('tagihan');
     }
 
     /** Hanya selama draf. Sesudah ditagihkan, jumlahnya terkunci di model juga. */
     public function update(User $user, Kumpulan $kumpulan): bool
     {
-        return $user->is_sekben && $kumpulan->status === 'draft';
+        return $user->punya('tagihan') && $kumpulan->status === 'draft';
     }
 
     public function delete(User $user, Kumpulan $kumpulan): bool
     {
-        return $user->is_sekben && $kumpulan->status === 'draft';
+        return $user->punya('tagihan') && $kumpulan->status === 'draft';
     }
 
     /** Menagihkan, menutup, dan membatalkan. */
     public function jalankan(User $user, Kumpulan $kumpulan): bool
     {
-        return $user->is_sekben && $kumpulan->status !== 'ditutup';
+        return $user->punya('tagihan') && $kumpulan->status !== 'ditutup';
     }
 }

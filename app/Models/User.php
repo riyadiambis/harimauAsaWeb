@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Exceptions\HakAdminException;
 use App\Models\Concerns\MencatatAudit;
+use App\Support\Hak;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -11,15 +12,17 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
-// Kolom hak akses (is_editor, is_guru_besar, is_sekben, is_admin) dan
+// Kolom hak akses (is_guru_besar, is_admin, hak, hak_dari_jabatan) dan
 // harus_ganti_sandi sengaja tidak fillable — hanya Admin yang boleh mengubahnya
 // (B-6), jadi jangan sampai tertembus mass-assignment dari form pendaftaran.
 #[Fillable(['nama', 'username', 'email', 'no_hp', 'password'])]
@@ -37,11 +40,8 @@ class User extends Authenticatable implements FilamentUser, HasName
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'is_editor' => false,
         'is_guru_besar' => false,
-        'is_sekben' => false,
         'is_admin' => false,
-        'is_pelatih' => false,
         'harus_ganti_sandi' => false,
     ];
 
@@ -57,7 +57,7 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     public function kolomDiaudit(): array
     {
-        return ['nama', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin', 'is_pelatih', 'harus_ganti_sandi', 'dua_langkah_sejak', 'google_sejak'];
+        return ['nama', 'is_guru_besar', 'is_admin', 'hak', 'hak_dari_jabatan', 'harus_ganti_sandi', 'dua_langkah_sejak', 'google_sejak'];
     }
 
     /**
@@ -72,11 +72,9 @@ class User extends Authenticatable implements FilamentUser, HasName
             'dua_langkah_sejak' => 'datetime',
             'google_sejak' => 'datetime',
             'password' => 'hashed',
-            'is_editor' => 'boolean',
             'is_guru_besar' => 'boolean',
-            'is_sekben' => 'boolean',
             'is_admin' => 'boolean',
-            'is_pelatih' => 'boolean',
+            'hak' => 'array',
             'hak_dari_jabatan' => 'array',
             'harus_ganti_sandi' => 'boolean',
         ];
@@ -99,7 +97,7 @@ class User extends Authenticatable implements FilamentUser, HasName
                 return;
             }
 
-            if (auth()->id() === $user->getKey()) {
+            if (auth()->id() === $user->getKey() && ! $user->adminLewatJabatan) {
                 throw HakAdminException::cabutSendiri();
             }
 
@@ -131,9 +129,8 @@ class User extends Authenticatable implements FilamentUser, HasName
     /**
      * B-15: gerbang masuk panel pengelola.
      *
-     * Yang boleh membuka /admin adalah pengguna dengan minimal satu dari empat
-     * kolom hak akses bernilai true. Anggota biasa — yang tidak memegang satu
-     * pun — ditolak di pintu.
+     * Yang boleh membuka /admin adalah pengguna dengan minimal satu hak akses.
+     * Anggota biasa, yang tidak memegang satu pun, ditolak di pintu.
      *
      * Ini gerbang masuk saja. Apa yang boleh dilakukan di dalamnya tetap
      * ditentukan policy B-2, B-4, B-5, dan B-6; seorang Editor yang lolos ke
@@ -174,71 +171,165 @@ class User extends Authenticatable implements FilamentUser, HasName
         $this->forceFill(['google_id' => $id, 'google_email' => $id === null ? null : $email, 'google_sejak' => $id === null ? null : now()])->save();
     }
 
-    /**
-     * Nama hak akses yang dipegang, untuk ditampilkan ke pengurus.
-     */
-    public function daftarHakAkses(): string
+    /** Diisi HakJabatan: pergantian Admin lewat jabatannya boleh melepas milik sendiri. */
+    private bool $adminLewatJabatan = false;
+
+    /** @var EloquentCollection<int, Jabatan>|null */
+    private ?EloquentCollection $jabatanBerlaku = null;
+
+    public function lepasAdminLewatJabatan(): void
     {
-        return collect([
-            'is_pelatih' => 'Pelatih',
-            'is_editor' => 'Editor',
-            'is_guru_besar' => 'Guru Besar',
-            'is_sekben' => 'Sekben Umum',
-            'is_admin' => 'Admin',
-        ])->filter(fn (string $label, string $kolom): bool => (bool) $this->{$kolom})
-            ->values()
-            ->implode(', ');
+        $this->adminLewatJabatan = true;
+        $this->is_admin = false;
     }
 
     /**
-     * BR-49: hak yang boleh diberikan orang ini. Admin semuanya. Guru Besar
-     * tidak bisa mengangkat Admin atau Guru Besar lain.
+     * BR-52: semua hak rinci yang sedang dipegang, langsung maupun dari jabatan.
      *
-     * @return array<int, string>
+     * @return list<string>
+     */
+    public function semuaHak(): array
+    {
+        return array_values(array_diff(Hak::rapikan([...($this->hak ?? []), ...($this->hak_dari_jabatan ?? [])]), [Hak::ADMIN]));
+    }
+
+    /**
+     * Memegang satu hak. Kalau anggotanya disebut, wilayahnya ikut diperiksa.
+     */
+    public function punya(string $hak, ?Member $anggota = null): bool
+    {
+        if (! in_array($hak, $this->semuaHak(), true)) {
+            return false;
+        }
+
+        if ($anggota === null) {
+            return true;
+        }
+
+        $wilayah = $this->cakupan($hak);
+
+        return $wilayah === null || in_array($anggota->ranting_id, $wilayah, true);
+    }
+
+    /**
+     * Ranting yang dicakup satu hak. Null berarti semuanya. Hak yang diberikan
+     * langsung ke orangnya tidak dibatasi wilayah.
+     *
+     * @return list<int>|null
+     */
+    public function cakupan(string $hak): ?array
+    {
+        if (in_array($hak, $this->hak ?? [], true)) {
+            return null;
+        }
+
+        $ranting = [];
+
+        foreach ($this->jabatanBerlaku() as $jabatan) {
+            if (! in_array($hak, $jabatan->hak ?? [], true)) {
+                continue;
+            }
+
+            if (($isi = $jabatan->cakupan()) === null) {
+                return null;
+            }
+
+            $ranting = [...$ranting, ...$isi];
+        }
+
+        return array_values(array_unique($ranting));
+    }
+
+    /**
+     * Jabatan di masa yang aktif, termasuk yang sedang diserahterimakan.
+     *
+     * @return EloquentCollection<int, Jabatan>
+     */
+    public function jabatanBerlaku(): EloquentCollection
+    {
+        return $this->jabatanBerlaku ??= Jabatan::whereRelation('periode', 'aktif', true)
+            ->where(fn ($q) => $q->where('user_id', $this->id)->orWhere(fn ($q) => $q->where('serah_user_id', $this->id)->whereDate('serah_sampai', '>=', today())))
+            ->orderBy('id')->get();
+    }
+
+    /**
+     * Untuk ditampilkan ke pengurus: nama jabatannya, lalu hak yang diberikan
+     * langsung.
+     */
+    public function daftarHakAkses(): string
+    {
+        return collect($this->hak_dari_jabatan ? $this->jabatanBerlaku()->filter(fn (Jabatan $j): bool => filled($j->hak))->pluck('nama_jabatan') : [])
+            ->when($this->is_guru_besar, fn (Collection $c) => $c->push('Guru Besar'))
+            ->when($this->is_admin, fn (Collection $c) => $c->push('Admin'))
+            ->push(...Hak::ringkas(array_values(array_diff($this->hak ?? [], $this->hak_dari_jabatan ?? []))))
+            ->unique()->implode(', ');
+    }
+
+    /**
+     * BR-49: hak yang boleh diberikan langsung ke orang. Pemberi hak lain
+     * melakukannya lewat jabatan (BR-53).
+     *
+     * @return list<string>
      */
     public function hakYangBolehDiberi(): array
     {
-        return match (true) {
-            (bool) $this->is_admin => ['is_pelatih', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin'],
-            (bool) $this->is_guru_besar => ['is_pelatih', 'is_editor', 'is_sekben'],
-            default => [],
-        };
+        return $this->is_admin || $this->is_guru_besar ? array_keys(Hak::RINCI) : [];
     }
 
     /**
      * Ranting yang absensinya boleh diisi. Null berarti semuanya.
      *
-     * @return array<int, int>|null
+     * @return list<int>|null
      */
     public function rantingAbsensi(): ?array
     {
-        if ($this->is_guru_besar || $this->is_sekben) {
+        if ($this->is_guru_besar) {
             return null;
         }
 
-        if (! $this->is_pelatih) {
+        if (! $this->punya('absensi')) {
             return [];
         }
 
-        return $this->jabatan()->whereRelation('periode', 'aktif', true)->whereNotNull('ranting_id')->pluck('ranting_id')
+        // Yang mengurus semua anggota juga mengisi semua absensi.
+        if ($this->punya('anggota') && $this->cakupan('anggota') === null) {
+            return null;
+        }
+
+        // Pelatih tanpa wilayah di jabatannya: rantingnya sendiri saja.
+        return $this->jabatanBerlaku()->flatMap(fn (Jabatan $j): array => $j->cakupan() ?? [])
             ->push($this->member?->ranting_id)->filter()->unique()->values()->all();
     }
 
     /**
-     * Apakah dia memegang minimal satu dari empat bendera hak akses (B-15).
+     * Memegang minimal satu hak akses (B-15).
      *
      * Dipisah dari canAccessPanel() supaya tampilan bisa menanyakan hal yang
-     * sama tanpa perlu memegang objek Panel — tautan "Panel pengelola" di
-     * halaman depan memakai metode ini. Satu sumber kebenaran: tautan dan pintu
+     * sama tanpa perlu memegang objek Panel. Satu sumber: tautan dan pintu
      * panel tidak mungkin berbeda pendapat.
      */
     public function punyaHakAkses(): bool
     {
-        return $this->is_editor
-            || $this->is_pelatih
-            || $this->is_guru_besar
-            || $this->is_sekben
-            || $this->is_admin;
+        return $this->is_guru_besar || $this->is_admin || $this->semuaHak() !== [];
+    }
+
+    /**
+     * Nama lama untuk sekumpulan hak, dipakai perintah pembuat akun dan akun
+     * uji. Aturan di aplikasi memeriksa punya(), bukan ini.
+     */
+    protected function isSekben(): Attribute
+    {
+        return Hak::atributPaket($this, 'is_sekben');
+    }
+
+    protected function isEditor(): Attribute
+    {
+        return Hak::atributPaket($this, 'is_editor');
+    }
+
+    protected function isPelatih(): Attribute
+    {
+        return Hak::atributPaket($this, 'is_pelatih');
     }
 
     /**

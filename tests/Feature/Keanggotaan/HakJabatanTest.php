@@ -12,6 +12,7 @@ use App\Models\Member;
 use App\Models\PeriodeKepengurusan;
 use App\Models\Ranting;
 use App\Models\User;
+use App\Support\Hak;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -42,14 +43,14 @@ class HakJabatanTest extends TestCase
     public function test_hak_menyala_untuk_pemegangnya_dan_pindah_saat_diganti(): void
     {
         [$a, $b] = [$this->orang(), $this->orang()];
-        $j = Jabatan::factory()->create(['periode_id' => $this->periode()->id, 'user_id' => $a->id, 'hak' => ['is_editor', 'is_pelatih']]);
+        $j = Jabatan::factory()->create(['periode_id' => $this->periode()->id, 'user_id' => $a->id, 'hak' => ['absensi', 'kabar', 'galeri']]);
         $this->assertTrue($a->fresh()->is_editor && $a->fresh()->is_pelatih);
 
         $j->update(['user_id' => $b->id]);
         $this->assertFalse($a->fresh()->punyaHakAkses());
         $this->assertTrue($b->fresh()->is_editor);
 
-        $j->update(['hak' => ['is_pelatih']]);
+        $j->update(['hak' => ['absensi']]);
         $this->assertFalse($b->fresh()->is_editor);
         $j->delete();
         $this->assertFalse($b->fresh()->punyaHakAkses());
@@ -60,8 +61,8 @@ class HakJabatanTest extends TestCase
     {
         $a = $this->orang('is_editor');
         $periode = $this->periode();
-        $satu = Jabatan::factory()->create(['periode_id' => $periode->id, 'user_id' => $a->id, 'hak' => ['is_editor', 'is_pelatih']]);
-        $dua = Jabatan::factory()->create(['periode_id' => $periode->id, 'user_id' => $a->id, 'hak' => ['is_pelatih']]);
+        $satu = Jabatan::factory()->create(['periode_id' => $periode->id, 'user_id' => $a->id, 'hak' => ['absensi', 'kabar', 'galeri']]);
+        $dua = Jabatan::factory()->create(['periode_id' => $periode->id, 'user_id' => $a->id, 'hak' => ['absensi']]);
 
         $satu->delete();
         $this->assertTrue($a->fresh()->is_editor);
@@ -74,7 +75,7 @@ class HakJabatanTest extends TestCase
     {
         $a = $this->orang();
         $lama = $this->periode();
-        Jabatan::factory()->create(['periode_id' => $lama->id, 'user_id' => $a->id, 'hak' => ['is_sekben']]);
+        Jabatan::factory()->create(['periode_id' => $lama->id, 'user_id' => $a->id, 'hak' => Hak::PAKET['is_sekben']]);
         $baru = $this->periode(false);
         $this->assertTrue($a->fresh()->is_sekben);
 
@@ -82,10 +83,10 @@ class HakJabatanTest extends TestCase
         $this->assertFalse($a->fresh()->is_sekben);
     }
 
-    public function test_hak_admin_dan_guru_besar_tidak_bisa_dititipkan(): void
+    public function test_hak_yang_tidak_dikenal_tidak_pernah_menyala(): void
     {
         $a = $this->orang();
-        Jabatan::factory()->create(['periode_id' => $this->periode()->id, 'user_id' => $a->id, 'hak' => ['is_admin', 'is_guru_besar']]);
+        Jabatan::factory()->create(['periode_id' => $this->periode()->id, 'user_id' => $a->id, 'hak' => ['is_admin', 'is_guru_besar', 'ngawur']]);
         $this->assertFalse($a->fresh()->punyaHakAkses());
     }
 
@@ -93,7 +94,7 @@ class HakJabatanTest extends TestCase
     {
         $periode = $this->periode();
         [$a, $guru, $sekben] = [$this->orang(), $this->orang('is_guru_besar'), $this->orang('is_sekben')];
-        $isi = ['periode_id' => $periode->id, 'nama_jabatan' => 'Humas', 'urutan' => 1, 'user_id' => $a->id, 'hak' => ['is_editor']];
+        $isi = ['periode_id' => $periode->id, 'nama_jabatan' => 'Humas', 'urutan' => 1, 'user_id' => $a->id, 'hak' => ['kabar', 'galeri']];
 
         // Sekben: kolomnya tidak ada, dan yang dipaksakan tidak tersimpan.
         $this->actingAs($sekben);
@@ -102,13 +103,13 @@ class HakJabatanTest extends TestCase
         $this->assertFalse($a->fresh()->is_editor);
 
         $this->actingAs($guru);
-        Livewire::test(EditJabatan::class, ['record' => Jabatan::first()->id])->fillForm(['hak' => ['is_editor']])->call('save')->assertHasNoFormErrors();
+        Livewire::test(EditJabatan::class, ['record' => Jabatan::first()->id])->fillForm(['hak' => ['kabar', 'galeri']])->call('save')->assertHasNoFormErrors();
         $this->assertTrue($a->fresh()->is_editor);
         $this->assertFalse($sekben->can('update', Jabatan::first()));
         $this->assertFalse($sekben->can('delete', Jabatan::first()));
 
         // Bukan untuk dirinya sendiri.
-        Livewire::test(EditJabatan::class, ['record' => Jabatan::first()->id])->fillForm(['user_id' => $guru->id, 'hak' => ['is_sekben']])->call('save')->assertHasFormErrors(['hak']);
+        Livewire::test(EditJabatan::class, ['record' => Jabatan::first()->id])->fillForm(['user_id' => $guru->id, 'hak' => Hak::PAKET['is_sekben']])->call('save')->assertHasFormErrors(['hak']);
         $this->assertFalse($guru->fresh()->is_sekben);
     }
 
@@ -117,7 +118,7 @@ class HakJabatanTest extends TestCase
         $target = $this->orang();
         $this->actingAs($this->orang('is_guru_besar'));
 
-        Livewire::test(ListAnggota::class)->callAction(TestAction::make('ubahHakAkses')->table($target->member), ['is_editor' => true, 'is_pelatih' => false, 'is_sekben' => false, 'is_admin' => true, 'is_guru_besar' => true]);
+        Livewire::test(ListAnggota::class)->callAction(TestAction::make('ubahHakAkses')->table($target->member), ['hak' => ['kabar', 'galeri'], 'is_admin' => true, 'is_guru_besar' => true]);
         $target->refresh();
         $this->assertSame([true, false, false], [$target->is_editor, $target->is_admin, $target->is_guru_besar]);
 

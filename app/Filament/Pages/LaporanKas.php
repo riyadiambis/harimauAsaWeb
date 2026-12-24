@@ -98,7 +98,7 @@ class LaporanKas extends Page
             'pencocokan' => AuditLog::where('aksi', 'cocokkan_saldo')->with('actor')->latest('id')->limit(5)->get(),
             'tahunAda' => Laporan::tahunAda(),
             // Nomor HP hanya untuk yang bertugas menagih.
-            'bolehMenagih' => (bool) auth()->user()->is_sekben,
+            'bolehMenagih' => auth()->user()->punya('tagihan'),
         ];
     }
 

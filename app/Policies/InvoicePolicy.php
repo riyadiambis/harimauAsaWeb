@@ -9,7 +9,7 @@ use App\Models\User;
  * Siapa yang boleh MEMBACA daftar tagihan: Guru Besar dan Sekben Umum.
  *
  * Tidak ada aturan bernomor yang mengaturnya — C-12 mengatur siapa boleh
- * MENGELOLA periode kas (is_sekben saja), bukan siapa boleh membaca tagihan.
+ * MENGELOLA periode kas (hak tagihan saja), bukan siapa boleh membaca tagihan.
  * Keputusan ini diambil sadar oleh pemilik produk pada sesi fitur 03, mengikuti
  * pola B-2/B-4/B-5: Guru Besar boleh melihat keadaan kas tanpa bisa menyentuh
  * periodenya. Admin dan Editor tidak.
@@ -69,7 +69,7 @@ class InvoicePolicy
     /** Tanda terima: pemiliknya, dan Sekben kalau diminta mencetakkan. */
     public function kuitansi(User $user, Invoice $invoice): bool
     {
-        return $this->bayar($user, $invoice) || $user->is_sekben;
+        return $this->bayar($user, $invoice) || $user->punya('tagihan');
     }
 
     /**
@@ -77,7 +77,7 @@ class InvoicePolicy
      */
     public function bebaskanDenda(User $user, Invoice $invoice): bool
     {
-        return $user->is_sekben && ! in_array($invoice->status, ['lunas', 'dibatalkan'], true);
+        return $user->punya('tagihan') && ! in_array($invoice->status, ['lunas', 'dibatalkan'], true);
     }
 
     /**
@@ -85,11 +85,11 @@ class InvoicePolicy
      */
     public function catatPembayaran(User $user, Invoice $invoice): bool
     {
-        return $user->is_sekben && $invoice->status === 'pending';
+        return $user->punya('tagihan') && $invoice->status === 'pending';
     }
 
     private function baca(User $user): bool
     {
-        return $user->is_guru_besar || $user->is_sekben;
+        return $user->is_guru_besar || $user->punya('tagihan') || $user->punya('kas') || $user->punya('lihat_kas');
     }
 }

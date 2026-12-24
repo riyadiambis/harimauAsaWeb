@@ -7,10 +7,9 @@ use App\Models\User;
 class UserPolicy
 {
     /**
-     * B-6: memberi dan mencabut hak akses (is_editor, is_guru_besar, is_sekben,
-     * is_admin, is_pelatih).
+     * B-6: memberi dan mencabut hak akses langsung ke orangnya.
      *
-     * BR-49: Guru Besar boleh mengangkat Pelatih, Editor, dan Sekben, tetapi
+     * BR-49: Guru Besar boleh mengangkat semua hak rinci, tetapi
      * bukan untuk dirinya sendiri dan tidak menyentuh Admin atau Guru Besar.
      * Yang boleh diubahnya dibatasi User::hakYangBolehDiberi().
      */
@@ -59,6 +58,6 @@ class UserPolicy
             return $user->is_admin;
         }
 
-        return $user->is_guru_besar || $user->is_sekben || $user->is_admin;
+        return $user->is_guru_besar || $user->is_admin || $user->punya('anggota', $target->member);
     }
 }

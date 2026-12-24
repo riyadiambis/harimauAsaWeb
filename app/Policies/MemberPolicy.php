@@ -31,9 +31,9 @@ class MemberPolicy
      * bendera Guru Besar / Sekben, dia lolos lewat bendera itu — bukan lewat
      * status adminnya.
      */
-    public function ubahTingkatDanSabuk(User $user): bool
+    public function ubahTingkatDanSabuk(User $user, ?Member $member = null): bool
     {
-        return $user->is_guru_besar || $user->is_sekben;
+        return $user->is_guru_besar || $user->punya('tingkat', $member);
     }
 
     /**
@@ -51,7 +51,7 @@ class MemberPolicy
         }
 
         return $user->getKey() === $member->user_id
-            || $this->ubahTingkatDanSabuk($user);
+            || $this->ubahTingkatDanSabuk($user, $member);
     }
 
     /**
@@ -66,7 +66,7 @@ class MemberPolicy
      */
     public function ubahRanting(User $user, Member $member): bool
     {
-        if ($this->ubahTingkatDanSabuk($user)) {
+        if ($user->is_guru_besar || $user->punya('anggota', $member)) {
             return true;
         }
 
@@ -84,7 +84,7 @@ class MemberPolicy
             return false;
         }
 
-        return $user->is_guru_besar || $user->is_sekben;
+        return $user->is_guru_besar || $user->punya('anggota', $member);
     }
 
     /**
@@ -92,7 +92,7 @@ class MemberPolicy
      */
     public function setujui(User $user, Member $member): bool
     {
-        return $this->ubahStatus($user) && $member->status === 'pending';
+        return $this->ubahStatus($user, $member) && $member->status === 'pending';
     }
 
     /**
@@ -101,7 +101,7 @@ class MemberPolicy
      */
     public function ubahData(User $user, Member $member): bool
     {
-        return $user->is_guru_besar || $user->is_sekben || $user->is_admin;
+        return $user->is_guru_besar || $user->is_admin || $user->punya('anggota', $member);
     }
 
     /**

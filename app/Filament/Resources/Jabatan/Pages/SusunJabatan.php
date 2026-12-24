@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Jabatan\Pages;
 
+use App\Exceptions\HakAdminException;
 use App\Exceptions\SiklusAtasanException;
 use App\Filament\Resources\Jabatan\JabatanResource;
 use App\Filament\Resources\Jabatan\Schemas\JabatanForm;
@@ -79,7 +80,7 @@ class SusunJabatan extends Page
             ->authorize(fn (?Jabatan $record): bool => $record !== null && Gate::allows('update', $record))
             ->modalHeading(fn (?Jabatan $record): string => $record->nama_jabatan ?? '')
             ->modalSubmitActionLabel('Simpan')
-            ->fillForm(fn (?Jabatan $record): array => $record?->only(['user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'pendamping', 'ranting_id', 'hak']) ?? [])
+            ->fillForm(fn (?Jabatan $record): array => $record?->only(['user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'pendamping', 'ranting_id', 'wilayah_id', 'hak', 'boleh_beri']) ?? [])
             ->action(fn (Jabatan $record, array $data) => $this->simpan($record, $data, 'disimpan'))
             ->extraModalFooterActions(fn (Action $action): array => [
                 Action::make('hapus')
@@ -103,7 +104,7 @@ class SusunJabatan extends Page
     #[Renderless]
     public function simpanLetak(array $letak): void
     {
-        abort_unless(Gate::allows('create', Jabatan::class), 403);
+        abort_unless(Gate::allows('tata', Jabatan::class), 403);
         $semua = Jabatan::where('periode_id', $this->periode)->get(['id', 'parent_id'])->keyBy('id');
         $sah = collect($letak)
             ->filter(fn (mixed $k, int|string $id): bool => $semua->has($id) && is_array($k) && is_numeric($k['x'] ?? null) && is_numeric($k['y'] ?? null))
@@ -125,7 +126,7 @@ class SusunJabatan extends Page
     /** Letaknya kembali dihitung otomatis. */
     public function rapikan(): void
     {
-        abort_unless(Gate::allows('create', Jabatan::class), 403);
+        abort_unless(Gate::allows('tata', Jabatan::class), 403);
         Jabatan::where('periode_id', $this->periode)->toBase()->update(['pos_x' => null, 'pos_y' => null]);
         $this->kabariBagan();
     }
@@ -234,7 +235,7 @@ class SusunJabatan extends Page
                     ->placeholder('Tidak terikat ranting')
                     ->options(fn (): array => Ranting::orderBy('nama')->pluck('nama', 'id')->all()),
 
-                JabatanForm::hak(),
+                ...JabatanForm::hak(),
             ]);
     }
 
@@ -243,23 +244,19 @@ class SusunJabatan extends Page
      */
     private function simpan(Jabatan $jabatan, array $data, string $hasil): void
     {
-        // Orang yang punya akun memakai nama akunnya.
-        if (filled($data['user_id'] ?? null)) {
-            $data['nama_pemegang'] = null;
+        try {
+            $alasan = JabatanForm::isi($jabatan, $data);
+
+            if ($alasan === null) {
+                $jabatan->save();
+            }
+        } catch (SiklusAtasanException|HakAdminException $e) {
+            $alasan = $e->getMessage();
         }
 
-        try {
-            $jabatan->fill($data);
-
-            // Ganti jenis: carikan tempat baru di samping atau di bawah atasannya.
-            if ($jabatan->exists && $jabatan->isDirty('pendamping')) {
-                $jabatan->forceFill(['pos_x' => null, 'pos_y' => null]);
-            }
-
-            $jabatan->save();
-        } catch (SiklusAtasanException $e) {
+        if ($alasan !== null) {
             $this->kabariBagan();
-            Notification::make()->danger()->title('Tidak bisa dipindah')->body($e->getMessage())->send();
+            Notification::make()->danger()->title('Tidak jadi disimpan')->body($alasan)->persistent()->send();
 
             return;
         }

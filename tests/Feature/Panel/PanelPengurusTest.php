@@ -413,7 +413,7 @@ class PanelPengurusTest extends TestCase
             ->assertSee('Anggota: '.$anggota->user->nama)
             ->assertSee('Sabuk: Hitam polos menjadi Kuning')
             ->assertSee('Denda menyala: tidak menjadi ya')
-            ->assertSee('Hak Editor: tidak menjadi ya');
+            ->assertSee('Hak akses: kosong menjadi Kabar, Galeri');
 
         $uji->mountAction(TestAction::make('rincian')->table(AuditLog::where('aksi', 'pengaturan')->sole()))
             ->assertSee('Denda menyala');

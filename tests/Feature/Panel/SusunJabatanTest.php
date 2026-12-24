@@ -51,7 +51,7 @@ class SusunJabatanTest extends TestCase
         $this->actingAs($guru);
 
         Livewire::test(SusunJabatan::class)->assertSee('Tanpa Akun')
-            ->callAction('ubah', ['user_id' => $orang->id, 'hak' => ['is_editor']], ['id' => $atas->id])->assertHasNoActionErrors()
+            ->callAction('ubah', ['user_id' => $orang->id, 'hak' => ['kabar', 'galeri']], ['id' => $atas->id])->assertHasNoActionErrors()
             ->assertSee($orang->nama)
             ->callAction('tambah', ['nama_jabatan' => 'Humas'], ['atasan' => $atas->id])->assertHasNoActionErrors();
 
@@ -78,7 +78,7 @@ class SusunJabatanTest extends TestCase
         $this->assertSame($b->id, $anak->fresh()->parent_id);
 
         // Atasan tidak bisa ditarik ke bawahannya sendiri.
-        $hal->call('pindah', $puncak->id, $anak->id)->assertNotified('Tidak bisa dipindah');
+        $hal->call('pindah', $puncak->id, $anak->id)->assertNotified('Tidak jadi disimpan');
         $this->assertNull($puncak->fresh()->parent_id);
 
         // Dihapus: bawahannya naik ke atasan di atasnya.
@@ -92,7 +92,7 @@ class SusunJabatanTest extends TestCase
     {
         $orang = $this->orang();
         $puncak = $this->jabatan('Puncak');
-        $j = $this->jabatan('Humas', $puncak, isi: ['user_id' => $orang->id, 'hak' => ['is_editor']]);
+        $j = $this->jabatan('Humas', $puncak, isi: ['user_id' => $orang->id, 'hak' => ['kabar', 'galeri']]);
         $this->jabatan('Lain', $puncak, 2);
         $this->actingAs($sekben = $this->orang('is_sekben'));
 
@@ -102,7 +102,7 @@ class SusunJabatanTest extends TestCase
         $this->assertFalse($sekben->fresh()->is_editor);
     }
 
-    public function test_masa_lain_tidak_tersentuh_dan_admin_ditolak(): void
+    public function test_masa_lain_tidak_tersentuh_dan_editor_ditolak(): void
     {
         $lain = PeriodeKepengurusan::factory()->create(['aktif' => false]);
         $jauh = Jabatan::factory()->create(['periode_id' => $lain->id, 'nama_jabatan' => 'Arsip']);
@@ -112,7 +112,7 @@ class SusunJabatanTest extends TestCase
         Livewire::test(SusunJabatan::class)->assertDontSee('Arsip')->call('pindah', $jauh->id, $sini->id)->set('periode', $lain->id)->assertSee('Arsip');
         $this->assertNull($jauh->fresh()->parent_id);
 
-        $this->actingAs($this->orang('is_admin'))->get('/admin/jabatan')->assertForbidden();
+        $this->actingAs($this->orang('is_editor'))->get('/admin/jabatan')->assertForbidden();
     }
 
     public function test_letak_kotak_tersimpan_dan_terpakai_di_halaman_umum(): void

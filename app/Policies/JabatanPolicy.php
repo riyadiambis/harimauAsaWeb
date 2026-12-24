@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Jabatan;
 use App\Models\User;
+use App\Support\WewenangJabatan;
 
 /**
  * B-4: yang berhak mengisi/mengubah jabatan hanya Guru Besar dan Sekben Umum.
@@ -20,23 +21,25 @@ class JabatanPolicy
         return $this->create($user);
     }
 
+    /**
+     * Melihat dan mengatur bagan. Yang boleh disimpan tiap orang diperiksa lagi
+     * per kotak (BR-53).
+     */
     public function create(User $user): bool
     {
-        return $user->is_guru_besar || $user->is_sekben;
+        return $user->is_guru_besar || $user->is_admin || $user->punya('struktur')
+            || $user->jabatanBerlaku()->contains(fn (Jabatan $j): bool => filled($j->boleh_beri));
     }
 
-    /**
-     * BR-50: jabatan yang membawa hak akses hanya diurus Guru Besar. Kalau
-     * tidak, Sekben bisa mengangkat pengurus dengan mengganti pemegangnya.
-     */
     public function update(User $user, Jabatan $jabatan): bool
     {
-        return $this->create($user) && (blank($jabatan->hak) || $this->aturHak($user));
+        return WewenangJabatan::bolehUbah($user, $jabatan->exists ? $jabatan->tersimpan() : $jabatan);
     }
 
-    public function aturHak(User $user): bool
+    /** Menggeser kotak dan merapikan bagan. Hanya tampilan. */
+    public function tata(User $user): bool
     {
-        return $user->is_guru_besar || ($user->is_admin && $this->create($user));
+        return $user->is_guru_besar || $user->is_admin || $user->punya('struktur');
     }
 
     public function delete(User $user, Jabatan $jabatan): bool

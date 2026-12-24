@@ -58,7 +58,7 @@ class Absensi extends Page
         $user = auth()->user();
 
         // Pelatih tanpa ranting tetap boleh membuka, supaya tahu apa yang kurang.
-        return (bool) ($user?->is_guru_besar || $user?->is_sekben || $user?->is_pelatih);
+        return (bool) ($user?->is_guru_besar || $user?->punya('absensi'));
     }
 
     public function mount(): void

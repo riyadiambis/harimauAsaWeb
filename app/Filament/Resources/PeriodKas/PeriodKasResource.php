@@ -12,7 +12,7 @@ use Filament\Tables\Table;
 use UnitEnum;
 
 /**
- * Hak kelolanya C-12, ditegakkan PeriodPolicy: `is_sekben` SAJA — berbeda dari
+ * Hak kelolanya C-12, ditegakkan PeriodPolicy: hak `tagihan` SAJA — berbeda dari
  * resource tetangganya yang memberi wewenang ke Guru Besar dan Sekben bersama.
  *
  * Slug-nya `periode-kas`, bukan `periode`: /admin/periode sudah dipakai periode

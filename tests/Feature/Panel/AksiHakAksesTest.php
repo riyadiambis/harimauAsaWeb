@@ -7,6 +7,7 @@ use App\Filament\Resources\Anggota\Pages\ListAnggota;
 use App\Models\AuditLog;
 use App\Models\Member;
 use App\Models\User;
+use App\Support\Hak;
 use Filament\Actions\Testing\TestAction;
 use Filament\Notifications\Livewire\Notifications;
 use Filament\Notifications\NotificationMailbox;
@@ -53,14 +54,13 @@ class AksiHakAksesTest extends TestCase
     }
 
     /**
-     * @return array<string, bool>
+     * @return array<string, mixed>
      */
     private function bendera(bool $editor = false, bool $guruBesar = false, bool $sekben = false, bool $admin = false): array
     {
         return [
-            'is_editor' => $editor,
+            'hak' => [...($editor ? Hak::PAKET['is_editor'] : []), ...($sekben ? Hak::PAKET['is_sekben'] : [])],
             'is_guru_besar' => $guruBesar,
-            'is_sekben' => $sekben,
             'is_admin' => $admin,
         ];
     }
@@ -174,9 +174,8 @@ class AksiHakAksesTest extends TestCase
         Livewire::test(ListAnggota::class)
             ->mountAction($this->aksi($anggota))
             ->assertSchemaStateSet([
-                'is_editor' => false,
+                'hak' => [],
                 'is_guru_besar' => true,
-                'is_sekben' => false,
                 'is_admin' => false,
             ]);
     }
@@ -277,8 +276,8 @@ class AksiHakAksesTest extends TestCase
 
         $this->assertNotNull($baris, 'perubahan hak akses tidak tercatat');
         $this->assertSame($admin->id, $baris->actor_id);
-        $this->assertFalse($baris->before['is_sekben']);
-        $this->assertTrue($baris->after['is_sekben']);
+        $this->assertNull($baris->before['hak']);
+        $this->assertSame(Hak::PAKET['is_sekben'], $baris->after['hak']);
     }
 
     /** Penolakan B-14 tidak boleh meninggalkan jejak seolah perubahan terjadi. */

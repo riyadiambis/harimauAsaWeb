@@ -2,35 +2,130 @@
 
 namespace App\Filament\Resources\Jabatan\Schemas;
 
+use App\Exceptions\HakAdminException;
 use App\Models\Jabatan;
-use App\Support\HakJabatan;
-use Closure;
+use App\Models\Wilayah;
+use App\Support\Hak;
+use App\Support\WewenangJabatan;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
 
 class JabatanForm
 {
-    /** BR-50. Dipakai formulir ini dan bagan. */
-    public static function hak(): CheckboxList
-    {
-        return CheckboxList::make('hak')
-            ->label('Hak akses yang ikut jabatan ini')
-            ->options(HakJabatan::PILIHAN)
-            ->visible(fn (): bool => auth()->user()?->can('aturHak', Jabatan::class) ?? false)
-            ->helperText('Menyala otomatis untuk pemegangnya selama masa jabatannya aktif, dan dicabut begitu diganti. Kosongkan kalau hanya untuk ditampilkan di bagan.')
-            ->rules([fn (callable $get): Closure => function (string $kolom, mixed $isi, Closure $gagal) use ($get): void {
-                $aku = auth()->user();
+    /** BR-54. */
+    private const HARI_SERAH = 7;
 
-                if (filled($isi) && ! $aku->is_admin && (int) $get('user_id') === $aku->id) {
-                    $gagal('Hak akses untuk dirimu sendiri hanya bisa diberikan Admin.');
-                }
-            }])
-            ->dehydrateStateUsing(fn (?array $state): ?array => $state ?: null)
-            ->columnSpanFull();
+    /**
+     * BR-50 sampai BR-54. Dipakai formulir ini dan bagan.
+     *
+     * Yang tampil hanya yang boleh dicentang orangnya, dan daftar yang sama
+     * diperiksa lagi saat disimpan.
+     *
+     * @return array<int, mixed>
+     */
+    public static function hak(): array
+    {
+        $bisa = fn (?Jabatan $record, callable $get): array => WewenangJabatan::bisaDiberi(auth()->user(), $record, ((int) $get('parent_id')) ?: null);
+        $pilihan = fn (array $hak): array => collect($hak)->mapWithKeys(fn (string $h): array => [$h => Hak::label($h)])->all();
+
+        return [
+            Select::make('wilayah_id')
+                ->label('Cabang yang diurus')
+                ->placeholder('Semua cabang')
+                ->helperText('Membatasi hak data anggota, tingkat, dan absensi. Kalau rantingnya diisi, dibatasi ke ranting itu saja.')
+                ->options(fn (): array => Wilayah::orderBy('nama')->pluck('nama', 'id')->all()),
+
+            CheckboxList::make('hak')
+                ->label('Hak akses yang ikut jabatan ini')
+                ->options(fn (?Jabatan $record, callable $get): array => $pilihan($bisa($record, $get)))
+                ->descriptions(Hak::keterangan())
+                ->visible(fn (?Jabatan $record, callable $get): bool => $bisa($record, $get) !== [])
+                ->helperText('Menyala otomatis untuk pemegangnya dan dicabut begitu orangnya diganti.')
+                ->columns(['sm' => 2])
+                ->columnSpanFull(),
+
+            Section::make('Boleh memberi hak ke bawahannya')
+                ->description('Pemegangnya bisa mengangkat orang di bawah jabatan ini, hanya dengan hak yang dicentang.')
+                ->visible(fn (?Jabatan $record, callable $get): bool => $bisa($record, $get) !== [])
+                ->collapsed(fn (?Jabatan $record): bool => blank($record?->boleh_beri))
+                ->columnSpanFull()
+                ->schema([
+                    CheckboxList::make('boleh_beri')
+                        ->hiddenLabel()
+                        ->options(fn (?Jabatan $record, callable $get): array => $pilihan(array_values(array_diff($bisa($record, $get), [Hak::ADMIN]))))
+                        ->columns(['sm' => 2]),
+                ]),
+
+            Toggle::make('serah_terima')
+                ->label(fn (): string => 'Serah terima '.self::HARI_SERAH.' hari')
+                ->helperText(fn (?Jabatan $record): string => ($record?->user?->nama ?? 'Pemegang lama').' masih bisa membuka menunya sampai '.today()->addDays(self::HARI_SERAH)->translatedFormat('j F').', supaya sempat menyerahkan pekerjaannya.')
+                ->visible(fn (?Jabatan $record, callable $get): bool => $record?->user_id !== null && filled($record->hak) && filled($get('user_id')) && (int) $get('user_id') !== $record->user_id)
+                ->columnSpanFull(),
+        ];
+    }
+
+    /**
+     * Mengisi jabatan dari formulir, lalu memeriksa wewenangnya. Belum disimpan.
+     *
+     * @param  array<string, mixed>  $data
+     * @return string|null alasan ditolak
+     */
+    public static function isi(Jabatan $jabatan, array $data): ?string
+    {
+        $serah = (bool) ($data['serah_terima'] ?? false);
+        unset($data['serah_terima']);
+
+        foreach (array_intersect(['hak', 'boleh_beri'], array_keys($data)) as $kolom) {
+            $data[$kolom] = Hak::rapikan($data[$kolom]) ?: null;
+        }
+
+        // Orang yang punya akun memakai nama akunnya.
+        if (filled($data['user_id'] ?? null)) {
+            $data['nama_pemegang'] = null;
+        }
+
+        $lama = $jabatan->user_id;
+        $jabatan->fill($data);
+
+        if ($jabatan->isDirty('user_id')) {
+            $jabatan->serah_user_id = $serah && $jabatan->user_id !== null ? $lama : null;
+            $jabatan->serah_sampai = $jabatan->serah_user_id === null ? null : today()->addDays(self::HARI_SERAH);
+        }
+
+        // Ganti jenis: carikan tempat baru di samping atau di bawah atasannya.
+        if ($jabatan->exists && $jabatan->isDirty('pendamping')) {
+            $jabatan->forceFill(['pos_x' => null, 'pos_y' => null]);
+        }
+
+        return WewenangJabatan::alasanDitolak(auth()->user(), $jabatan);
+    }
+
+    /**
+     * Untuk halaman tabel: ditolak berarti galat di bawah kolomnya.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function simpan(Jabatan $jabatan, array $data): Jabatan
+    {
+        try {
+            $alasan = self::isi($jabatan, $data);
+
+            if ($alasan === null) {
+                $jabatan->save();
+
+                return $jabatan;
+            }
+        } catch (HakAdminException $e) {
+            $alasan = $e->getMessage();
+        }
+
+        throw ValidationException::withMessages(['data.hak' => $alasan]);
     }
 
     /** BR-51. Dipakai formulir ini dan bagan. */
@@ -109,7 +204,7 @@ class JabatanForm
                 ->searchable()
                 ->preload(),
 
-            self::hak(),
+            ...self::hak(),
 
             TextInput::make('urutan')
                 ->label('Urutan tampil')

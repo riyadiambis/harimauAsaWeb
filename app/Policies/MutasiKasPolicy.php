@@ -14,7 +14,7 @@ class MutasiKasPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_sekben || $user->is_guru_besar;
+        return $user->is_guru_besar || $user->punya('tagihan') || $user->punya('kas') || $user->punya('lihat_kas');
     }
 
     public function view(User $user, MutasiKas $mutasi): bool
@@ -24,7 +24,7 @@ class MutasiKasPolicy
 
     public function create(User $user): bool
     {
-        return $user->is_sekben;
+        return $user->punya('kas');
     }
 
     /** Catatan keliru dibatalkan dengan alasan, tidak disunting. */
@@ -35,6 +35,6 @@ class MutasiKasPolicy
 
     public function delete(User $user, MutasiKas $mutasi): bool
     {
-        return $user->is_sekben;
+        return $user->punya('kas');
     }
 }

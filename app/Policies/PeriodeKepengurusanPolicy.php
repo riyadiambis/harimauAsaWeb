@@ -43,6 +43,6 @@ class PeriodeKepengurusanPolicy
 
     private function kelola(User $user): bool
     {
-        return $user->is_guru_besar || $user->is_sekben;
+        return $user->is_guru_besar || $user->punya('struktur');
     }
 }

@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Jabatan\Tables;
 
 use App\Models\Jabatan;
-use App\Support\HakJabatan;
+use App\Support\Hak;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
@@ -53,7 +53,7 @@ class JabatanTable
 
                 TextColumn::make('hak')
                     ->label('Hak akses')
-                    ->formatStateUsing(fn (string $state): string => strtok(HakJabatan::PILIHAN[$state] ?? $state, ','))
+                    ->formatStateUsing(fn (string $state): string => Hak::label($state))
                     ->badge()
                     ->placeholder('Tidak ada'),
 

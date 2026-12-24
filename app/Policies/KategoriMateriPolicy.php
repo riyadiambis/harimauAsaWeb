@@ -38,6 +38,6 @@ class KategoriMateriPolicy
 
     private function kelola(User $user): bool
     {
-        return $user->is_guru_besar || $user->is_sekben || $user->is_admin;
+        return $user->is_guru_besar || $user->punya('materi') || $user->is_admin;
     }
 }

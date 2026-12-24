@@ -57,7 +57,12 @@ class UraianAudit
     /** @var array<string, string> */
     private const KOLOM = [
         'is_pelatih' => 'Hak Pelatih',
-        'hak' => 'Hak akses jabatan',
+        'hak' => 'Hak akses',
+        'hak_dari_jabatan' => 'Hak akses dari jabatan',
+        'boleh_beri' => 'Hak yang boleh diberikan',
+        'serah_user_id' => 'Serah terima dari nomor akun',
+        'serah_sampai' => 'Serah terima sampai',
+        'wilayah_id' => 'Nomor cabang',
         'pendamping' => 'Pendamping atasan',
         'is_editor' => 'Hak Editor',
         'is_guru_besar' => 'Hak Guru Besar',
@@ -147,7 +152,7 @@ class UraianAudit
             $nilai === null, $nilai === '' => 'kosong',
             is_numeric($nilai) && preg_match('/^(nominal|saldo|selisih|denda_nominal)/', $kolom) === 1 => ($nilai < 0 ? '-' : '').'Rp'.number_format(abs((int) $nilai), 0, ',', '.'),
             is_string($nilai) && str_ends_with($nilai, ' 00:00:00') => Carbon::parse($nilai)->translatedFormat('j F Y'),
-            is_array($nilai) => implode(', ', $nilai),
+            is_array($nilai) => implode(', ', array_map(fn (mixed $isi): string => Hak::label((string) $isi), $nilai)) ?: 'kosong',
             default => self::NILAI[$kolom][$nilai] ?? str_replace('_', ' ', (string) $nilai),
         };
     }

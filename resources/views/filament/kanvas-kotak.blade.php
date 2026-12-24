@@ -8,7 +8,7 @@
     <button type="button" class="kanvas-teks" x-on:keydown="tombol($event, {{ $j->id }})" @if ($boleh) x-on:click="buka({{ $j->id }})" @endif aria-label="{{ $boleh ? 'Ubah ' : '' }}{{ $j->nama_jabatan }}, {{ $orang ?? 'belum diisi' }}. Tombol panah menggeser kotaknya.">
         <span>{{ $j->nama_jabatan }}</span>
         <strong @class(['susun-hampa' => $orang === null])>{{ $orang ?? ($boleh ? 'Pilih orangnya' : 'Belum diisi') }}</strong>
-        @if ($j->hak)<span class="kanvas-hak">Hak: {{ collect($j->hak)->map(fn (string $h): string => strtok(App\Support\HakJabatan::PILIHAN[$h] ?? $h, ','))->join(', ') }}</span>@endif
+        @if ($j->hak)<span class="kanvas-hak">Hak: {{ implode(', ', App\Support\Hak::ringkas($j->hak)) }}</span>@endif
     </button>
     <button type="button" class="kanvas-tambah" x-on:pointerdown="mulaiSambung($event, {{ $j->id }})" x-on:click="tambah({{ $j->id }})" title="Klik: tambah bawahan. Tarik ke kotak lain: jadikan bawahan" aria-label="Tambah bawahan {{ $j->nama_jabatan }}"><x-filament::icon icon="heroicon-o-plus" /></button>
 </div>

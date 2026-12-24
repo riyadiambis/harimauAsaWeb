@@ -13,26 +13,26 @@ class PostPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_editor;
+        return $user->punya('kabar');
     }
 
     public function view(User $user, Post $post): bool
     {
-        return $user->is_editor;
+        return $user->punya('kabar');
     }
 
     public function create(User $user): bool
     {
-        return $user->is_editor;
+        return $user->punya('kabar');
     }
 
     public function update(User $user, Post $post): bool
     {
-        return $user->is_editor;
+        return $user->punya('kabar');
     }
 
     public function delete(User $user, Post $post): bool
     {
-        return $user->is_editor;
+        return $user->punya('kabar');
     }
 }

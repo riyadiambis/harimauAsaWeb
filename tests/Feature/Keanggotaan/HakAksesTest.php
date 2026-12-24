@@ -5,6 +5,7 @@ namespace Tests\Feature\Keanggotaan;
 use App\Models\Jabatan;
 use App\Models\Member;
 use App\Models\User;
+use App\Support\Hak;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -80,7 +81,7 @@ class HakAksesTest extends TestCase
 
     // --- B-4: jabatan --------------------------------------------------------
 
-    public function test_hanya_guru_besar_dan_sekben_boleh_kelola_jabatan(): void
+    public function test_editor_tidak_boleh_kelola_jabatan(): void
     {
         $jabatan = Jabatan::factory()->create();
 
@@ -91,10 +92,10 @@ class HakAksesTest extends TestCase
             $this->assertTrue($user->can('delete', $jabatan), $bendera);
         }
 
-        $admin = $this->pengguna('is_admin');
-        $this->assertFalse($admin->can('create', Jabatan::class));
-        $this->assertFalse($admin->can('update', $jabatan));
-        $this->assertFalse($admin->can('delete', $jabatan));
+        $editor = $this->pengguna('is_editor');
+        $this->assertFalse($editor->can('create', Jabatan::class));
+        $this->assertFalse($editor->can('update', $jabatan));
+        $this->assertFalse($editor->can('delete', $jabatan));
     }
 
     // --- B-6: hak akses ------------------------------------------------------
@@ -109,7 +110,7 @@ class HakAksesTest extends TestCase
         $this->assertFalse($guruBesar->can('ubahHakAkses', $this->pengguna('is_admin')));
         $this->assertFalse($guruBesar->can('ubahHakAkses', $this->pengguna('is_guru_besar')));
         $this->assertFalse($guruBesar->can('cabutHakAdmin', $this->pengguna('is_admin')));
-        $this->assertSame(['is_pelatih', 'is_editor', 'is_sekben'], $guruBesar->hakYangBolehDiberi());
+        $this->assertSame(array_keys(Hak::RINCI), $guruBesar->hakYangBolehDiberi());
     }
 
     public function test_sekben_dan_editor_tidak_boleh_ubah_hak_akses(): void

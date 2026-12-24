@@ -54,15 +54,15 @@ class StrukturPanelTest extends TestCase
         $this->actingAs($this->penggunaDengan([$bendera]));
 
         $this->assertSame($terlihat, PeriodeResource::canViewAny(), "periode / {$bendera}");
-        $this->assertSame($terlihat, JabatanResource::canViewAny(), "jabatan / {$bendera}");
+        // Admin mengurus bagan karena jabatan Admin diserahkan di sana (BR-54).
+        $this->assertSame($terlihat || $bendera === 'is_admin', JabatanResource::canViewAny(), "jabatan / {$bendera}");
     }
 
-    public function test_admin_ditolak_di_halaman_periode_dan_jabatan(): void
+    public function test_admin_ditolak_di_halaman_periode(): void
     {
         $admin = $this->penggunaDengan(['is_admin']);
 
         $this->actingAs($admin)->get(PeriodeResource::getUrl('index'))->assertForbidden();
-        $this->actingAs($admin)->get(JabatanResource::getUrl('index'))->assertForbidden();
     }
 
     public function test_guru_besar_bisa_membuka_keduanya(): void
@@ -377,10 +377,9 @@ class StrukturPanelTest extends TestCase
         $this->assertStringContainsString('Paling atas', $html);
     }
 
-    /** Admin tidak boleh menemukan satu pun kontrol pengubah struktur. */
-    public function test_halaman_struktur_tidak_terender_untuk_admin(): void
+    public function test_halaman_struktur_tidak_terender_untuk_editor(): void
     {
-        $admin = $this->penggunaDengan(['is_admin']);
+        $admin = $this->penggunaDengan(['is_editor']);
         PeriodeKepengurusan::factory()->create();
 
         $this->actingAs($admin)->get(PeriodeResource::getUrl('index'))->assertForbidden();

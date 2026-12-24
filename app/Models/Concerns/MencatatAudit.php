@@ -49,6 +49,13 @@ trait MencatatAudit
 
             $sesudah = $model->nilaiDiaudit($model->getChanges());
 
+            // getChanges() memberi JSON mentah, sedangkan getOriginal() sudah jadi larik.
+            foreach ($sesudah as $kolom => $isi) {
+                if (is_string($isi) && $model->hasCast($kolom, 'array')) {
+                    $sesudah[$kolom] = json_decode($isi, true);
+                }
+            }
+
             // Perubahan di kolom yang tidak diawasi tidak menghasilkan baris.
             if ($sesudah === []) {
                 return;

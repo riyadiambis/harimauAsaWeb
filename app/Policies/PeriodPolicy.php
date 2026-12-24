@@ -6,11 +6,11 @@ use App\Models\Period;
 use App\Models\User;
 
 /**
- * C-12: yang berhak mengelola periode kas **`is_sekben` saja**.
+ * C-12: yang berhak mengelola periode kas **hak `tagihan` saja**.
  *
  * PERHATIKAN: ini berbeda dari semua policy lain di panel. B-2, B-4, B-5, dan
  * B-16 semuanya memberi wewenang ke Guru Besar DAN Sekben bersama; di sini Guru
- * Besar tidak ikut, kecuali ia kebetulan juga memegang `is_sekben`. Admin juga
+ * Besar tidak ikut, kecuali ia kebetulan juga memegang hak `tagihan`. Admin juga
  * tidak — sama seperti B-2, status admin bukan jalan masuk ke urusan isi.
  *
  * Turunannya PRD bagian 5.2: seluruh urusan kas ada pada Sekben Umum. Jangan
@@ -57,11 +57,11 @@ class PeriodPolicy
     }
 
     /**
-     * C-12. Satu-satunya bendera yang dibaca. Guru Besar yang juga Sekben lolos
-     * lewat `is_sekben`-nya, bukan lewat status Guru Besar-nya.
+     * C-12. Satu-satunya hak yang dibaca. Guru Besar yang juga Sekben lolos
+     * lewat hak `tagihan`-nya, bukan lewat status Guru Besar-nya.
      */
     private function kelola(User $user): bool
     {
-        return (bool) $user->is_sekben;
+        return $user->punya('tagihan');
     }
 }

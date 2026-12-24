@@ -6,11 +6,13 @@ use App\Exceptions\HakAdminException;
 use App\Models\Member;
 use App\Models\Ranting;
 use App\Support\DuaLangkah;
+use App\Support\Hak;
 use App\Support\SandiSementara;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -47,19 +49,21 @@ class AnggotaTable
         return array_diff_key(Member::LABEL_STATUS, ['pending' => null, 'ditolak' => null]);
     }
 
-    private static function bolehMengubah(): bool
+    /** Tanpa baris: apakah ia mengurus hal ini sama sekali. Dengan baris: untuk orang itu. */
+    private static function boleh(string $aturan, ?Member $record = null): bool
     {
-        return auth()->user()?->can('ubahTingkatDanSabuk', Member::class) ?? false;
+        return auth()->user()?->can($aturan, $record ?? Member::class) ?? false;
     }
 
     /** BR-41: yang berhak mengubah memilih langsung di barisnya, yang lain hanya membaca. */
     private static function kolomTingkat(): Column
     {
-        if (self::bolehMengubah()) {
+        if (self::boleh('ubahTingkatDanSabuk')) {
             return self::pilihan('tingkat_keanggotaan', 'Tingkat')
                 ->options(Member::LABEL_TINGKAT_KEANGGOTAAN)
                 ->selectablePlaceholder(false)
                 ->rules(['required'])
+                ->disabled(fn (Member $record): bool => ! self::boleh('ubahTingkatDanSabuk', $record))
                 ->extraInputAttributes(fn (Member $record): array => self::tanya($record, 'Tingkat', $record->tingkat_keanggotaan === 'warga'
                     ? ['anggota' => "Turunkan {$record->user->nama} ke Anggota? Nomor warga dan tanggal naik warganya ikut dikosongkan."]
                     : ['warga' => "Naikkan {$record->user->nama} ke Warga? Sesudah ini ia ikut membayar kas."]))
@@ -77,7 +81,7 @@ class AnggotaTable
 
     private static function kolomStatus(): Column
     {
-        if (self::bolehMengubah()) {
+        if (self::boleh('ubahStatus')) {
             return self::pilihan('status', 'Status')
                 // Menunggu dan Ditolak tidak bisa dipilih kembali (B-5, B-18).
                 ->options(fn (Member $record): array => match ($record->status) {
@@ -117,12 +121,13 @@ class AnggotaTable
 
     private static function kolomRanting(): Column
     {
-        if (self::bolehMengubah()) {
+        if (self::boleh('ubahStatus')) {
             // Sekali baca untuk semua baris.
             $ranting = once(fn (): array => Ranting::orderBy('nama')->pluck('nama', 'id')->all());
 
             return self::pilihan('ranting_id', 'Ranting')
                 ->options($ranting)
+                ->disabled(fn (Member $record): bool => ! self::boleh('ubahRanting', $record))
                 ->placeholder('Belum ditentukan')
                 ->extraInputAttributes(fn (Member $record): array => self::tanya($record, 'Ranting', []))
                 ->afterStateUpdated(fn (Member $record) => self::kabari($record, 'Ranting', $ranting[$record->ranting_id] ?? 'belum ditentukan'))
@@ -171,7 +176,7 @@ class AnggotaTable
     {
         return $table
             ->stackedOnMobile()
-            ->description(fn (): ?string => ! self::bolehMengubah() && auth()->user()?->is_admin ? 'Tingkat, status, dan ranting diubah oleh Guru Besar atau Sekben.' : null)
+            ->description(fn (): ?string => ! self::boleh('ubahStatus') && auth()->user()?->is_admin ? 'Tingkat, status, dan ranting diubah oleh Guru Besar atau Sekretaris.' : null)
             // Skenario uji 2: urutan bawaan memakai tingkatan_urutan, BUKAN enum
             // `tingkatan`. Kolom itu ada persis untuk ini — mengurutkan enum di
             // MySQL mengikuti urutan deklarasi, yang tidak dijamin sama dengan
@@ -367,7 +372,7 @@ class AnggotaTable
                     Action::make('ubahTingkatSabuk')
                         ->label('Tingkat dan sabuk')
                         ->icon(Heroicon::OutlinedAcademicCap)
-                        ->visible(fn (): bool => auth()->user()?->can('ubahTingkatDanSabuk', Member::class) ?? false)
+                        ->visible(fn (Member $record): bool => self::boleh('ubahTingkatDanSabuk', $record))
                         ->modalHeading('Ubah tingkat keanggotaan & sabuk')
                         ->modalSubmitActionLabel('Simpan')
                         ->fillForm(fn (Member $record): array => [
@@ -414,7 +419,7 @@ class AnggotaTable
                     Action::make('riwayatSabuk')
                         ->label('Riwayat sabuk')
                         ->icon(Heroicon::OutlinedCalendarDays)
-                        ->visible(fn (): bool => self::bolehMengubah())
+                        ->visible(fn (Member $record): bool => self::boleh('ubahTingkatDanSabuk', $record))
                         ->modalHeading(fn (Member $record): string => 'Riwayat sabuk '.$record->user->nama)
                         ->modalDescription('Kenaikan berikutnya tercatat sendiri saat sabuknya diubah. Di sini untuk mengisi yang lama atau membetulkan tanggal.')
                         ->modalSubmitActionLabel('Simpan')
@@ -512,13 +517,16 @@ class AnggotaTable
                         ->visible(fn (Member $record): bool => auth()->user()?->can('ubahHakAkses', $record->user) ?? false)
                         ->modalHeading(fn (Member $record): string => 'Hak akses '.$record->user->nama)
                         ->modalSubmitActionLabel('Simpan')
-                        ->fillForm(fn (Member $record): array => $record->user->only(
-                            'is_pelatih', 'is_editor', 'is_guru_besar', 'is_sekben', 'is_admin',
-                        ))
+                        ->modalDescription(fn (Member $record): ?string => $record->user->hak_dari_jabatan
+                            ? 'Dari jabatannya sudah: '.implode(', ', Hak::ringkas($record->user->hak_dari_jabatan)).'. Yang itu diubah di Susunan pengurus.'
+                            : 'Untuk pengurus, sebaiknya haknya dititipkan ke jabatannya di Susunan pengurus.')
+                        ->fillForm(fn (Member $record): array => $record->user->only('hak', 'is_guru_besar', 'is_admin'))
                         ->schema([
-                            Toggle::make('is_pelatih')->label('Pelatih')->helperText('Mengisi absensi latihan di rantingnya.'),
-                            Toggle::make('is_editor')->label('Editor')->helperText('Mengurus kabar dan galeri.'),
-                            Toggle::make('is_sekben')->label('Sekben Umum')->helperText('Mengurus anggota, susunan pengurus, dan semua urusan kas.'),
+                            CheckboxList::make('hak')
+                                ->label('Hak yang diberikan langsung')
+                                ->options(Hak::pilihan())
+                                ->descriptions(Hak::keterangan())
+                                ->columns(['sm' => 2]),
                             Toggle::make('is_guru_besar')->label('Guru Besar')->helperText('Mengurus anggota, jabatan, dan mengangkat pengurus.')
                                 ->visible(fn (): bool => (bool) auth()->user()?->is_admin),
                             Toggle::make('is_admin')
@@ -528,9 +536,12 @@ class AnggotaTable
                         ])
                         ->action(function (Member $record, array $data): void {
                             $user = $record->user;
+                            $user->hak = Hak::rapikan(array_intersect($data['hak'] ?? [], auth()->user()->hakYangBolehDiberi())) ?: null;
 
-                            foreach (auth()->user()->hakYangBolehDiberi() as $kolom) {
-                                $user->{$kolom} = (bool) ($data[$kolom] ?? $user->{$kolom});
+                            // Dua ini hanya milik Admin, apa pun yang dikirim browser.
+                            if (auth()->user()->is_admin) {
+                                $user->is_guru_besar = (bool) ($data['is_guru_besar'] ?? $user->is_guru_besar);
+                                $user->is_admin = (bool) ($data['is_admin'] ?? $user->is_admin);
                             }
 
                             try {

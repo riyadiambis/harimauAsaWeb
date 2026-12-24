@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Exceptions\HakAdminException;
 use App\Exceptions\SiklusAtasanException;
 use App\Models\Concerns\MencatatAudit;
+use App\Support\Hak;
 use App\Support\HakJabatan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -12,11 +14,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 // B-3: nama_jabatan teks bebas — tidak ada enum, tidak ada daftar tetap, dan
 // tidak divalidasi terhadap apa pun.
 #[Table('jabatan')]
-#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan', 'hak', 'pendamping'])]
+#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'wilayah_id', 'urutan', 'hak', 'boleh_beri', 'pendamping', 'serah_user_id', 'serah_sampai'])]
 class Jabatan extends Model
 {
     use HasFactory, MencatatAudit;
@@ -26,7 +29,7 @@ class Jabatan extends Model
      */
     protected function casts(): array
     {
-        return ['hak' => 'array', 'pendamping' => 'boolean'];
+        return ['hak' => 'array', 'boleh_beri' => 'array', 'pendamping' => 'boolean', 'serah_sampai' => 'date'];
     }
 
     /**
@@ -37,7 +40,7 @@ class Jabatan extends Model
      */
     public function kolomDiaudit(): array
     {
-        return ['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'urutan', 'hak', 'pendamping'];
+        return ['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'wilayah_id', 'urutan', 'hak', 'boleh_beri', 'pendamping', 'serah_user_id', 'serah_sampai'];
     }
 
     /**
@@ -60,6 +63,19 @@ class Jabatan extends Model
     {
         static::saved(fn () => HakJabatan::sinkronkan());
         static::deleted(fn () => HakJabatan::sinkronkan());
+
+        // Admin tidak boleh diserahkan ke orang yang belum bisa masuk.
+        static::saving(function (self $jabatan): void {
+            if (! in_array(Hak::ADMIN, $jabatan->hak ?? [], true) || ! $jabatan->isDirty(['hak', 'user_id'])) {
+                return;
+            }
+
+            $calon = $jabatan->user_id === null ? null : User::with('member')->find($jabatan->user_id);
+
+            if ($calon === null || $calon->harus_ganti_sandi || $calon->member?->status !== 'aktif') {
+                throw HakAdminException::penggantiBelumSiap();
+            }
+        });
 
         static::saving(function (self $jabatan): void {
             if ($jabatan->parent_id === null || ! $jabatan->isDirty('parent_id')) {
@@ -85,6 +101,73 @@ class Jabatan extends Model
                 }
             }
         });
+    }
+
+    /**
+     * Pergantian orang dan haknya jadi satu: kalau salah satunya gagal, batal
+     * semua.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public function save(array $options = []): bool
+    {
+        return DB::transaction(fn (): bool => parent::save($options));
+    }
+
+    /** Isinya yang tersimpan, tanpa perubahan yang belum disimpan. */
+    public function tersimpan(): self
+    {
+        return (new self)->newFromBuilder($this->getRawOriginal());
+    }
+
+    /**
+     * Pemegangnya, dan pemegang lama selama serah terima belum berakhir.
+     *
+     * @return list<int>
+     */
+    public function idPemegangBerlaku(): array
+    {
+        return array_values(array_filter([$this->user_id, $this->sedangSerahTerima() ? $this->serah_user_id : null]));
+    }
+
+    public function sedangSerahTerima(): bool
+    {
+        return $this->serah_user_id !== null && $this->serah_sampai?->gte(today());
+    }
+
+    /**
+     * Ranting yang diurus jabatan ini. Null berarti tidak dibatasi.
+     *
+     * @return list<int>|null
+     */
+    public function cakupan(): ?array
+    {
+        return match (true) {
+            $this->ranting_id !== null => [$this->ranting_id],
+            $this->wilayah_id !== null => Ranting::where('wilayah_id', $this->wilayah_id)->pluck('id')->all(),
+            default => null,
+        };
+    }
+
+    /**
+     * Semua kotak di bawahnya.
+     *
+     * @return \Illuminate\Support\Collection<int, self>
+     */
+    public function keturunan(): \Illuminate\Support\Collection
+    {
+        $semua = static::where('periode_id', $this->periode_id)->get()->groupBy('parent_id');
+        $hasil = collect();
+        $antre = [$this->id];
+
+        while ($antre !== [] && $hasil->count() < 1000) {
+            foreach ($semua->get(array_shift($antre), []) as $anak) {
+                $hasil->push($anak);
+                $antre[] = $anak->id;
+            }
+        }
+
+        return $hasil;
     }
 
     /**

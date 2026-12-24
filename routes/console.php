@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Setting;
+use App\Support\HakJabatan;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -22,6 +23,12 @@ Schedule::command('kas:terbitkan-tagihan')
 // BR-25: sesudah penerbitan, supaya tagihan yang baru ditambal ikut dihitung.
 Schedule::command('kas:terapkan-denda')
     ->dailyAt('00:10')
+    ->timezone('Asia/Makassar');
+
+// BR-54: serah terima jabatan yang berakhir kemarin.
+Schedule::call(fn () => HakJabatan::sinkronkan())
+    ->name('hak-jabatan')
+    ->dailyAt('00:02')
     ->timezone('Asia/Makassar');
 
 Schedule::command('kas:periksa-qris')
