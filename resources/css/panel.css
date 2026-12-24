@@ -531,6 +531,11 @@
         padding: 0 12px;
     }
 
+    /* Jarak antarkotak tidak ikut melebarkan induknya, supaya garisnya segaris. */
+    .susun ul ul {
+        margin: 0 -12px;
+    }
+
     .susun ul > li::before,
     .susun ul > li::after {
         content: '';
