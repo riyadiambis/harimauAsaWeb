@@ -186,7 +186,7 @@ class Dasbor extends Dashboard
             ] : [],
             'Struktur' => [
                 [JabatanResource::class, 'Susunan pengurus', 'Ganti jabatan dan orangnya'],
-                [Persetujuan::class, 'Jabatan pusat', 'Guru Besar, Ketua Perguruan, Admin, dan pergantiannya'],
+                [Persetujuan::class, 'Jabatan pusat', 'Guru Besar, Ketua Perguruan, Wakil Ketua, dan pergantiannya'],
                 [PeriodeResource::class, 'Masa jabatan', 'Mulai masa kepengurusan baru'],
                 [RantingResource::class, 'Ranting', 'Ubah nama, jadwal, dan tempat latihan'],
                 [WilayahResource::class, 'Cabang', 'Tambah atau ubah cabang'],

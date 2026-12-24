@@ -258,4 +258,19 @@ class PucukTest extends TestCase
         $this->assertTrue($ketua->can('ubahHakAkses', $this->calon));
         $this->assertFalse($ketua->can('ubahHakAkses', $this->guru->fresh()) || $ketua->can('ubahHakAkses', $ketua));
     }
+
+    public function test_wakil_ketua_yang_dirangkap_tidak_punya_kotak_sendiri(): void
+    {
+        $sekben = Jabatan::factory()->create(['periode_id' => $this->periode->id, 'nama_jabatan' => 'Sekben Umum', 'user_id' => $this->admin->id, 'parent_id' => $this->kotak['ketua']->id, 'ranting_id' => null]);
+        $this->assertSame('Wakil Ketua, Sekben Umum', $this->admin->fresh()->daftarHakAkses().', Sekben Umum');
+        $this->get('/struktur')->assertSee('Sekben Umum')->assertDontSee('Wakil Ketua');
+        $this->actingAs($this->guru->fresh());
+        Livewire::test(SusunJabatan::class)->assertSee('Merangkap Wakil Ketua');
+        $this->assertTrue($this->admin->fresh()->is_admin);
+
+        // Begitu dipegang orang lain, kotaknya muncul dan Sekben tetap Sekben.
+        Pucuk::putuskan($this->ketua->fresh(), Pucuk::usulkan($this->guru->fresh(), $this->kotak['admin']->fresh(), $this->calon), true);
+        $this->get('/struktur')->assertSee('Wakil Ketua');
+        $this->assertSame([$this->admin->id, false], [$sekben->fresh()->user_id, $this->admin->fresh()->is_admin]);
+    }
 }

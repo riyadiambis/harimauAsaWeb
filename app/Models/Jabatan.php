@@ -24,6 +24,9 @@ class Jabatan extends Model
 {
     use HasFactory, MencatatAudit;
 
+    /** Diisi pohon(): nama jabatan pusat yang dirangkap pemegangnya. */
+    public ?string $merangkap = null;
+
     /** Dinyalakan App\Support\Pucuk sesudah semua pihak setuju. */
     public bool $lewatPersetujuan = false;
 
@@ -196,6 +199,18 @@ class Jabatan extends Model
             ->with(['user:id,nama', 'ranting:id,nama'])
             ->orderByDesc('pendamping')->orderBy('urutan')->orderBy('id')
             ->get();
+
+        // Wakil Ketua yang dirangkap pengurus lain tidak punya kotak sendiri.
+        // Kotaknya muncul begitu dipegang orang yang khusus.
+        foreach ($semua->where('pucuk', 'admin')->whereNotNull('user_id') as $wakil) {
+            $utama = $semua->first(fn (self $j): bool => $j->user_id === $wakil->user_id && ! $j->is($wakil));
+
+            if ($utama !== null && $semua->doesntContain('parent_id', $wakil->id)) {
+                $utama->merangkap = $wakil->nama_jabatan;
+                $semua = $semua->reject(fn (self $j): bool => $j->is($wakil))->values();
+            }
+        }
+
         $perAtasan = $semua->groupBy(fn (self $j): int => $j->parent_id ?? 0);
 
         $semua->each(fn (self $j) => $j->setRelation('children', $perAtasan->get($j->id, new Collection)));

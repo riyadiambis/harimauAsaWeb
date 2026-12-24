@@ -11,12 +11,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * BR-55: Guru Besar, Ketua Perguruan, dan Admin sejajar. Mengganti salah satunya
- * perlu persetujuan dua lainnya.
+ * BR-55: Guru Besar, Ketua Perguruan, dan Wakil Ketua sejajar. Mengganti salah
+ * satunya perlu persetujuan dua lainnya. Wakil Ketua yang memegang urusan Admin
+ * web, jadi kuncinya tetap `admin`.
  */
 class Pucuk
 {
-    public const NAMA = ['guru_besar' => 'Guru Besar', 'ketua' => 'Ketua Perguruan', 'admin' => 'Admin'];
+    public const NAMA = ['guru_besar' => 'Guru Besar', 'ketua' => 'Ketua Perguruan', 'admin' => 'Wakil Ketua'];
 
     /** Kolom di users yang dinyalakan jabatannya. Ketua memakai hak rinci. */
     public const KOLOM = ['admin' => 'is_admin', 'guru_besar' => 'is_guru_besar'];
@@ -86,7 +87,7 @@ class Pucuk
     public static function usulkan(User $pengusul, Jabatan $jabatan, User $calon, bool $serahTerima = false): ?UsulanJabatan
     {
         if (! $pengusul->pucuk()) {
-            throw new PucukException('Yang bisa mengusulkan hanya Guru Besar, Ketua Perguruan, dan Admin.');
+            throw new PucukException('Yang bisa mengusulkan hanya Guru Besar, Ketua Perguruan, dan Wakil Ketua.');
         }
 
         if ($calon->member?->status !== 'aktif') {
@@ -98,7 +99,7 @@ class Pucuk
         }
 
         if ($jabatan->pucuk === 'admin' && ! self::siap($calon)) {
-            throw new PucukException("{$calon->nama} harus masuk dan mengganti sandi sementaranya dulu sebelum menjadi Admin.");
+            throw new PucukException("{$calon->nama} harus masuk dan mengganti sandi sementaranya dulu sebelum menjadi {$jabatan->nama_jabatan}.");
         }
 
         if ($jabatan->user_id === null && $jabatan->pucuk !== 'admin' && self::sama($jabatan->nama_pemegang, $calon->nama)) {

@@ -262,13 +262,14 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function daftarHakAkses(): string
     {
         return collect($this->hak_dari_jabatan ? $this->jabatanBerlaku()->filter(fn (Jabatan $j): bool => filled($j->hak) || $j->pucuk !== null)->pluck('nama_jabatan') : [])
-            ->when($this->is_guru_besar, fn (Collection $c) => $c->push('Guru Besar'))
-            ->when($this->is_admin, fn (Collection $c) => $c->push('Admin'))
+            // Yang dari jabatan sudah tertulis nama jabatannya.
+            ->when($this->is_guru_besar && ! in_array('guru_besar', $this->hak_dari_jabatan ?? [], true), fn (Collection $c) => $c->push('Guru Besar'))
+            ->when($this->is_admin && ! in_array('admin', $this->hak_dari_jabatan ?? [], true), fn (Collection $c) => $c->push('Admin'))
             ->push(...Hak::ringkas(array_values(array_diff($this->hak ?? [], $this->hak_dari_jabatan ?? []))))
             ->unique()->implode(', ');
     }
 
-    /** BR-55: Guru Besar, Ketua Perguruan, atau Admin. */
+    /** BR-55: Guru Besar, Ketua Perguruan, atau Wakil Ketua. */
     public function pucuk(): bool
     {
         return $this->is_admin || $this->is_guru_besar || Pucuk::dipegang($this) !== null;
