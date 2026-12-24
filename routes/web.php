@@ -75,7 +75,10 @@ Route::get('/masuk/google/kembali', [GoogleController::class, 'kembali'])->middl
 // Di luar grup guest: halaman konfirmasi setelah daftar (A-4, tanpa auto-login).
 Route::get('/daftar/selesai', [DaftarController::class, 'selesai'])->name('daftar.selesai');
 
+// Tanpa sesi: kalau jalan bersamaan dengan kiriman formulirnya, ia ikut
+// menghabiskan pesan galat yang seharusnya dibaca pendaftar.
 Route::get('/cek-username', CekUsernameController::class)
+    ->withoutMiddleware('web')
     ->middleware('throttle:cek-username')
     ->name('cek-username');
 

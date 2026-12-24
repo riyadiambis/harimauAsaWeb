@@ -144,4 +144,12 @@ class DaftarTest extends TestCase
         $this->assertFalse($user->is_guru_besar);
         $this->assertFalse($user->harus_ganti_sandi);
     }
+
+    /** Pemeriksa username yang jalan di belakang tidak boleh menyentuh sesi. */
+    public function test_cek_username_tidak_menghabiskan_pesan_galat(): void
+    {
+        $this->from('/daftar')->post('/daftar', $this->isian(['password' => '12345678']))->assertSessionHasErrors('password');
+        $this->get('/cek-username?username=coba_nama')->assertOk()->assertJson(['tersedia' => true])->assertCookieMissing(config('session.cookie'));
+        $this->get('/daftar')->assertSee('hanya angka');
+    }
 }
