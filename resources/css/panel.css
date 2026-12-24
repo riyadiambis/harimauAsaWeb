@@ -326,3 +326,239 @@
 .sel-status select:is([data-nilai='non_aktif'], [data-nilai='ditolak']) {
     color: #b91c1c;
 }
+
+/* Bagan susunan pengurus yang bisa diubah langsung. HP: menjorok. Komputer: pohon. */
+.susun-atas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.susun-atas label {
+    display: grid;
+    gap: 0.375rem;
+    font-weight: 600;
+}
+
+.susun-atas select {
+    min-height: 3rem;
+    padding: 0 2.5rem 0 1rem;
+    border: 1px solid var(--color-line-kontrol);
+    border-radius: 12px;
+    background-color: var(--color-surface);
+}
+
+.susun-kosong {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+}
+
+.susun-tarik {
+    display: none;
+}
+
+.susun ul {
+    margin: 0.625rem 0 0 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--color-line-kontrol);
+}
+
+.susun li + li {
+    margin-top: 0.625rem;
+}
+
+.susun-kotak {
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--color-surface-alt);
+    color: var(--color-malam);
+}
+
+.susun-t0 {
+    background: var(--color-action);
+}
+
+.susun-t1 {
+    background: var(--color-nila);
+    color: var(--color-surface);
+}
+
+.susun-t2 {
+    background: var(--color-persik);
+}
+
+.susun-isi {
+    display: grid;
+    width: 100%;
+    min-height: 4.5rem;
+    align-content: center;
+    padding: 0.875rem 1.25rem 0.375rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.susun-isi:disabled {
+    cursor: default;
+}
+
+.susun-isi strong {
+    font-size: 1.1875rem;
+    line-height: 1.35;
+}
+
+.susun-isi:not(:disabled):hover strong,
+.susun-hampa {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.susun-hak {
+    margin-top: 0.25rem;
+}
+
+.susun-alat {
+    display: flex;
+    padding: 0 0.5rem 0.25rem;
+}
+
+.susun-alat button {
+    display: inline-flex;
+    min-width: 3rem;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.susun-alat button:hover {
+    background: rgb(255 255 255 / 0.25);
+}
+
+.susun-alat svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* Di HP kotaknya bersusun ke bawah, jadi panahnya naik dan turun. */
+@media (max-width: 1023px) {
+    .susun-tambah {
+        order: -1;
+        margin-right: auto;
+    }
+
+    .susun-geser svg {
+        rotate: 90deg;
+    }
+}
+
+.susun-bawa {
+    opacity: 0.5;
+}
+
+.susun-tuju {
+    outline: 3px dashed var(--color-malam);
+    outline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+    .susun-tarik {
+        display: inline;
+    }
+
+    .susun-wadah {
+        overflow-x: auto;
+        padding: 0.5rem 0.5rem 1rem;
+    }
+
+    .susun-kotak {
+        width: 230px;
+        cursor: grab;
+    }
+
+    .susun-isi {
+        text-align: center;
+    }
+
+    .susun-alat {
+        justify-content: center;
+    }
+
+    .susun,
+    .susun ul {
+        display: flex;
+        justify-content: center;
+        margin: 0;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .susun {
+        width: max-content;
+        min-width: 100%;
+        gap: 2rem;
+    }
+
+    .susun ul {
+        position: relative;
+        padding-top: 36px;
+    }
+
+    .susun ul::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        height: 18px;
+        border-left: 2px solid var(--color-line-kontrol);
+    }
+
+    .susun li,
+    .susun li + li {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0;
+    }
+
+    .susun ul > li {
+        padding: 0 12px;
+    }
+
+    .susun ul > li::before,
+    .susun ul > li::after {
+        content: '';
+        position: absolute;
+        top: -18px;
+    }
+
+    .susun ul > li::before {
+        left: 50%;
+        height: 18px;
+        border-left: 2px solid var(--color-line-kontrol);
+    }
+
+    .susun ul > li::after {
+        right: 0;
+        left: 0;
+        border-top: 2px solid var(--color-line-kontrol);
+    }
+
+    .susun ul > li:first-child::after {
+        left: 50%;
+    }
+
+    .susun ul > li:last-child::after {
+        right: 50%;
+    }
+
+    .susun ul > li:only-child::after {
+        display: none;
+    }
+}

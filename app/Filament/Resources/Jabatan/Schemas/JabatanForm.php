@@ -13,6 +13,25 @@ use Illuminate\Database\Eloquent\Builder;
 
 class JabatanForm
 {
+    /** BR-50. Dipakai formulir ini dan bagan. */
+    public static function hak(): CheckboxList
+    {
+        return CheckboxList::make('hak')
+            ->label('Hak akses yang ikut jabatan ini')
+            ->options(HakJabatan::PILIHAN)
+            ->visible(fn (): bool => auth()->user()?->can('aturHak', Jabatan::class) ?? false)
+            ->helperText('Menyala otomatis untuk pemegangnya selama masa jabatannya aktif, dan dicabut begitu diganti. Kosongkan kalau hanya untuk ditampilkan di bagan.')
+            ->rules([fn (callable $get): Closure => function (string $kolom, mixed $isi, Closure $gagal) use ($get): void {
+                $aku = auth()->user();
+
+                if (filled($isi) && ! $aku->is_admin && (int) $get('user_id') === $aku->id) {
+                    $gagal('Hak akses untuk dirimu sendiri hanya bisa diberikan Admin.');
+                }
+            }])
+            ->dehydrateStateUsing(fn (?array $state): ?array => $state ?: null)
+            ->columnSpanFull();
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
@@ -75,20 +94,7 @@ class JabatanForm
                 ->searchable()
                 ->preload(),
 
-            CheckboxList::make('hak')
-                ->label('Hak akses yang ikut jabatan ini')
-                ->options(HakJabatan::PILIHAN)
-                ->visible(fn (): bool => auth()->user()?->can('aturHak', Jabatan::class) ?? false)
-                ->helperText('Menyala otomatis untuk pemegangnya selama masa jabatannya aktif, dan dicabut begitu diganti. Kosongkan kalau hanya untuk ditampilkan di bagan.')
-                ->rules([fn (callable $get): Closure => function (string $kolom, mixed $isi, Closure $gagal) use ($get): void {
-                    $aku = auth()->user();
-
-                    if (filled($isi) && ! $aku->is_admin && (int) $get('user_id') === $aku->id) {
-                        $gagal('Hak akses untuk dirimu sendiri hanya bisa diberikan Admin.');
-                    }
-                }])
-                ->dehydrateStateUsing(fn (?array $state): ?array => $state ?: null)
-                ->columnSpanFull(),
+            self::hak(),
 
             TextInput::make('urutan')
                 ->label('Urutan tampil')

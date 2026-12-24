@@ -370,7 +370,7 @@ class StrukturPanelTest extends TestCase
             'parent_id' => $akar->id,
         ]);
 
-        $html = $this->actingAs($gb)->get(JabatanResource::getUrl('index'))->getContent();
+        $html = $this->actingAs($gb)->get(JabatanResource::getUrl('tabel'))->getContent();
 
         $this->assertStringContainsString('Ketua Wilayah Kutai Barat', $html);
         // Baris akar menampilkan penanda puncak, bukan sel kosong.

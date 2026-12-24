@@ -7,6 +7,7 @@ use App\Models\Concerns\MencatatAudit;
 use App\Support\HakJabatan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -84,6 +85,25 @@ class Jabatan extends Model
                 }
             }
         });
+    }
+
+    /**
+     * Bagan satu masa kepengurusan. Semuanya diambil sekali lalu dirangkai di
+     * memori, jadi kedalamannya tidak menambah query.
+     *
+     * @return Collection<int, self>
+     */
+    public static function pohon(int $periodeId): Collection
+    {
+        $semua = static::where('periode_id', $periodeId)
+            ->with(['user:id,nama', 'ranting:id,nama'])
+            ->orderBy('urutan')->orderBy('id')
+            ->get();
+        $perAtasan = $semua->groupBy(fn (self $j): int => $j->parent_id ?? 0);
+
+        $semua->each(fn (self $j) => $j->setRelation('children', $perAtasan->get($j->id, new Collection)));
+
+        return $perAtasan->get(0, new Collection);
     }
 
     /**

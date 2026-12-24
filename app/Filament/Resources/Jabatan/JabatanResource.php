@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Jabatan;
 use App\Filament\Resources\Jabatan\Pages\CreateJabatan;
 use App\Filament\Resources\Jabatan\Pages\EditJabatan;
 use App\Filament\Resources\Jabatan\Pages\ListJabatan;
+use App\Filament\Resources\Jabatan\Pages\SusunJabatan;
 use App\Filament\Resources\Jabatan\Schemas\JabatanForm;
 use App\Filament\Resources\Jabatan\Tables\JabatanTable;
 use App\Models\Jabatan;
@@ -49,7 +50,8 @@ class JabatanResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListJabatan::route('/'),
+            'index' => SusunJabatan::route('/'),
+            'tabel' => ListJabatan::route('/tabel'),
             'create' => CreateJabatan::route('/create'),
             'edit' => EditJabatan::route('/{record}/edit'),
         ];

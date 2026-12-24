@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Filament\Resources\Jabatan\Pages;
+
+use App\Exceptions\SiklusAtasanException;
+use App\Filament\Resources\Jabatan\JabatanResource;
+use App\Filament\Resources\Jabatan\Schemas\JabatanForm;
+use App\Models\Jabatan;
+use App\Models\PeriodeKepengurusan;
+use App\Models\Ranting;
+use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\Page;
+use Filament\Support\Enums\Width;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Url;
+
+/**
+ * BR-51: susunan pengurus diubah langsung di bagannya.
+ *
+ * Semua perubahan tetap lewat model dan JabatanPolicy, jadi pagar lingkaran
+ * atasan (B-19), riwayat, dan hak akses jabatan (BR-50) berlaku seperti biasa.
+ */
+class SusunJabatan extends Page
+{
+    protected static string $resource = JabatanResource::class;
+
+    protected static ?string $title = 'Susunan pengurus';
+
+    protected string $view = 'filament.susun-jabatan';
+
+    #[Url]
+    public int|string|null $periode = null;
+
+    public function mount(): void
+    {
+        Gate::authorize('viewAny', Jabatan::class);
+        $this->periode = PeriodeKepengurusan::find($this->periode)?->id
+            ?? PeriodeKepengurusan::orderByDesc('aktif')->orderByDesc('tahun_mulai')->value('id');
+    }
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('tabel')->label('Lihat sebagai tabel')->color('gray')->url(JabatanResource::getUrl('tabel')),
+        ];
+    }
+
+    public function tambahAction(): Action
+    {
+        return $this->formulir(Action::make('tambah'))
+            ->modalHeading(fn (array $arguments): string => ($atasan = $this->cari($arguments['atasan'] ?? null)) ? 'Tambah bawahan '.$atasan->nama_jabatan : 'Tambah jabatan paling atas')
+            ->modalSubmitActionLabel('Tambah')
+            ->fillForm(fn (array $arguments): array => ['parent_id' => $arguments['atasan'] ?? null, 'ranting_id' => $this->cari($arguments['atasan'] ?? null)?->ranting_id])
+            ->authorize(fn (): bool => Gate::allows('create', Jabatan::class))
+            ->action(function (array $data): void {
+                if ($this->periode === null) {
+                    return;
+                }
+
+                $jabatan = new Jabatan(['periode_id' => $this->periode, 'urutan' => (int) Jabatan::where('periode_id', $this->periode)->where('parent_id', $data['parent_id'] ?? null)->max('urutan') + 1]);
+                $this->simpan($jabatan, $data, 'ditambahkan');
+            });
+    }
+
+    public function ubahAction(): Action
+    {
+        return $this->formulir(Action::make('ubah'))
+            ->record(fn (array $arguments): ?Jabatan => $this->cari($arguments['id'] ?? null))
+            ->authorize(fn (?Jabatan $record): bool => $record !== null && Gate::allows('update', $record))
+            ->modalHeading(fn (?Jabatan $record): string => $record->nama_jabatan ?? '')
+            ->modalSubmitActionLabel('Simpan')
+            ->fillForm(fn (?Jabatan $record): array => $record?->only(['user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'hak']) ?? [])
+            ->action(fn (Jabatan $record, array $data) => $this->simpan($record, $data, 'disimpan'))
+            ->extraModalFooterActions(fn (Action $action): array => [
+                Action::make('hapus')
+                    ->label('Hapus jabatan')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (): string => 'Hapus '.$action->getRecord()?->nama_jabatan.'?')
+                    ->modalDescription('Orangnya tetap menjadi anggota. Kalau ada bawahannya, mereka naik ke atasan di atasnya.')
+                    ->modalSubmitActionLabel('Hapus')
+                    ->cancelParentActions()
+                    ->action(fn () => $this->hapus($action->getRecord())),
+            ]);
+    }
+
+    /** Menarik satu kotak ke atasan lain. */
+    public function pindah(int $id, int $atasan): void
+    {
+        $jabatan = $this->cari($id);
+        $tujuan = $this->cari($atasan);
+
+        if ($jabatan === null || $tujuan === null || $jabatan->parent_id === $tujuan->id || $jabatan->is($tujuan)) {
+            return;
+        }
+
+        $this->pastikanBoleh($jabatan);
+        $jabatan->urutan = (int) $tujuan->children()->max('urutan') + 1;
+        $this->simpan($jabatan, ['parent_id' => $tujuan->id], 'dipindah ke bawah '.$tujuan->nama_jabatan);
+    }
+
+    /** Menukar tempat dengan kotak di sebelahnya. */
+    public function geser(int $id, int $arah): void
+    {
+        $jabatan = $this->cari($id);
+
+        if ($jabatan === null) {
+            return;
+        }
+
+        $this->pastikanBoleh($jabatan);
+        $sejajar = Jabatan::where('periode_id', $jabatan->periode_id)->where('parent_id', $jabatan->parent_id)->orderBy('urutan')->orderBy('id')->pluck('id')->all();
+        $dari = array_search($jabatan->id, $sejajar, true);
+        $ke = $dari + ($arah < 0 ? -1 : 1);
+
+        if (! isset($sejajar[$ke])) {
+            return;
+        }
+
+        [$sejajar[$dari], $sejajar[$ke]] = [$sejajar[$ke], $sejajar[$dari]];
+
+        // Hanya urutan tampil, jadi tidak perlu memenuhi riwayat perubahan.
+        DB::transaction(function () use ($sejajar): void {
+            foreach ($sejajar as $i => $satu) {
+                Jabatan::whereKey($satu)->toBase()->update(['urutan' => $i + 1]);
+            }
+        });
+    }
+
+    private function formulir(Action $aksi): Action
+    {
+        return $aksi
+            ->model(Jabatan::class)
+            ->modalWidth(Width::Large)
+            ->schema([
+                Select::make('user_id')
+                    ->label('Dipegang oleh')
+                    ->options(fn (): array => User::whereRelation('member', 'status', 'aktif')->orderBy('nama')->pluck('nama', 'id')->all())
+                    ->placeholder('Belum ada, atau belum punya akun')
+                    ->searchable()
+                    ->live(),
+
+                TextInput::make('nama_pemegang')
+                    ->label('Nama, kalau belum punya akun')
+                    ->visible(fn (callable $get): bool => blank($get('user_id')))
+                    ->maxLength(150),
+
+                TextInput::make('nama_jabatan')
+                    ->label('Nama jabatan')
+                    ->required()
+                    ->maxLength(255),
+
+                Select::make('parent_id')
+                    ->label('Di bawah')
+                    ->placeholder('Tidak ada, paling atas')
+                    ->options(fn (?Jabatan $record): array => Jabatan::where('periode_id', $this->periode)
+                        ->when($record?->exists, fn ($q) => $q->whereIn('id', $record->idCalonAtasan()))
+                        ->orderBy('urutan')->pluck('nama_jabatan', 'id')->all())
+                    ->searchable(),
+
+                Select::make('ranting_id')
+                    ->label('Ranting')
+                    ->placeholder('Tidak terikat ranting')
+                    ->options(fn (): array => Ranting::orderBy('nama')->pluck('nama', 'id')->all()),
+
+                JabatanForm::hak(),
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function simpan(Jabatan $jabatan, array $data, string $hasil): void
+    {
+        // Orang yang punya akun memakai nama akunnya.
+        if (filled($data['user_id'] ?? null)) {
+            $data['nama_pemegang'] = null;
+        }
+
+        try {
+            $jabatan->fill($data)->save();
+        } catch (SiklusAtasanException $e) {
+            Notification::make()->danger()->title('Tidak bisa dipindah')->body($e->getMessage())->send();
+
+            return;
+        }
+
+        Notification::make()->success()->title("{$jabatan->nama_jabatan} {$hasil}")->send();
+    }
+
+    private function hapus(?Jabatan $jabatan): void
+    {
+        abort_unless($jabatan !== null && Gate::allows('delete', $jabatan), 403);
+
+        DB::transaction(function () use ($jabatan): void {
+            $jabatan->children()->get()->each(fn (Jabatan $anak) => $anak->update(['parent_id' => $jabatan->parent_id]));
+            $jabatan->delete();
+        });
+
+        Notification::make()->success()->title("{$jabatan->nama_jabatan} dihapus")->send();
+    }
+
+    private function pastikanBoleh(Jabatan $jabatan): void
+    {
+        abort_unless(Gate::allows('update', $jabatan), 403);
+    }
+
+    /** Hanya jabatan di masa kepengurusan yang sedang dibuka. */
+    private function cari(mixed $id): ?Jabatan
+    {
+        return $id === null ? null : Jabatan::where('periode_id', $this->periode)->find((int) $id);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
+    {
+        return [
+            'semuaPeriode' => PeriodeKepengurusan::orderByDesc('aktif')->orderByDesc('tahun_mulai')->get(),
+            'bagan' => $this->periode === null ? collect() : Jabatan::pohon((int) $this->periode),
+        ];
+    }
+}

@@ -1,0 +1,116 @@
+<?php
+
+namespace Tests\Feature\Panel;
+
+use App\Filament\Resources\Jabatan\Pages\SusunJabatan;
+use App\Models\AuditLog;
+use App\Models\Jabatan;
+use App\Models\Member;
+use App\Models\PeriodeKepengurusan;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/** BR-51. */
+class SusunJabatanTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private PeriodeKepengurusan $periode;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->periode = PeriodeKepengurusan::factory()->create(['aktif' => true]);
+    }
+
+    private function orang(string $hak = ''): User
+    {
+        $user = User::factory()->create();
+        if ($hak !== '') {
+            $user->{$hak} = true;
+            $user->save();
+        }
+        Member::factory()->create(['user_id' => $user->id, 'status' => 'aktif']);
+
+        return $user->fresh();
+    }
+
+    private function jabatan(string $nama, ?Jabatan $atasan = null, int $urutan = 1, array $isi = []): Jabatan
+    {
+        return Jabatan::factory()->create(['periode_id' => $this->periode->id, 'nama_jabatan' => $nama, 'parent_id' => $atasan?->id, 'urutan' => $urutan, 'user_id' => null, ...$isi]);
+    }
+
+    public function test_mengganti_orang_dan_menambah_bawahan_dari_bagan(): void
+    {
+        $guru = $this->orang('is_guru_besar');
+        $orang = $this->orang();
+        $atas = $this->jabatan('Ketua', isi: ['nama_pemegang' => 'Tanpa Akun']);
+        $this->actingAs($guru);
+
+        Livewire::test(SusunJabatan::class)->assertSee('Tanpa Akun')
+            ->callAction('ubah', ['user_id' => $orang->id, 'hak' => ['is_editor']], ['id' => $atas->id])->assertHasNoActionErrors()
+            ->assertSee($orang->nama)
+            ->callAction('tambah', ['nama_jabatan' => 'Humas'], ['atasan' => $atas->id])->assertHasNoActionErrors();
+
+        $this->assertSame([$orang->id, null], [$atas->fresh()->user_id, $atas->fresh()->nama_pemegang]);
+        $this->assertTrue($orang->fresh()->is_editor);
+        $baru = Jabatan::firstWhere('nama_jabatan', 'Humas');
+        $this->assertSame([$atas->id, $this->periode->id], [$baru->parent_id, $baru->periode_id]);
+        $this->assertTrue(AuditLog::where('subject_type', $atas->getMorphClass())->where('subject_id', $atas->id)->exists());
+    }
+
+    public function test_memindah_menggeser_dan_menghapus(): void
+    {
+        $this->actingAs($this->orang('is_sekben'));
+        $puncak = $this->jabatan('Puncak');
+        [$a, $b] = [$this->jabatan('A', $puncak, 1), $this->jabatan('B', $puncak, 1)];
+        $anak = $this->jabatan('Anak', $a);
+
+        $hal = Livewire::test(SusunJabatan::class)->call('geser', $b->id, -1);
+        $this->assertSame(['B', 'A'], $puncak->children()->orderBy('urutan')->pluck('nama_jabatan')->all());
+        $hal->call('geser', $b->id, -1);
+        $this->assertSame(['B', 'A'], $puncak->children()->orderBy('urutan')->pluck('nama_jabatan')->all());
+
+        $hal->call('pindah', $anak->id, $b->id);
+        $this->assertSame($b->id, $anak->fresh()->parent_id);
+
+        // Atasan tidak bisa ditarik ke bawahannya sendiri.
+        $hal->call('pindah', $puncak->id, $anak->id)->assertNotified('Tidak bisa dipindah');
+        $this->assertNull($puncak->fresh()->parent_id);
+
+        // Dihapus: bawahannya naik ke atasan di atasnya.
+        $hal->mountAction('ubah', ['id' => $b->id])->callMountedAction();
+        Livewire::test(SusunJabatan::class)->callAction([['name' => 'ubah', 'arguments' => ['id' => $b->id]], ['name' => 'hapus']]);
+        $this->assertModelMissing($b);
+        $this->assertSame($puncak->id, $anak->fresh()->parent_id);
+    }
+
+    public function test_sekben_tidak_bisa_menyentuh_jabatan_yang_membawa_hak(): void
+    {
+        $orang = $this->orang();
+        $puncak = $this->jabatan('Puncak');
+        $j = $this->jabatan('Humas', $puncak, isi: ['user_id' => $orang->id, 'hak' => ['is_editor']]);
+        $this->jabatan('Lain', $puncak, 2);
+        $this->actingAs($sekben = $this->orang('is_sekben'));
+
+        Livewire::test(SusunJabatan::class)->assertActionHidden('ubah', ['id' => $j->id])->call('geser', $j->id, 1)->assertForbidden();
+        Livewire::test(SusunJabatan::class)->call('pindah', $j->id, Jabatan::firstWhere('nama_jabatan', 'Lain')->id)->assertForbidden();
+        $this->assertSame([$orang->id, $puncak->id], [$j->fresh()->user_id, $j->fresh()->parent_id]);
+        $this->assertFalse($sekben->fresh()->is_editor);
+    }
+
+    public function test_masa_lain_tidak_tersentuh_dan_admin_ditolak(): void
+    {
+        $lain = PeriodeKepengurusan::factory()->create(['aktif' => false]);
+        $jauh = Jabatan::factory()->create(['periode_id' => $lain->id, 'nama_jabatan' => 'Arsip']);
+        $sini = $this->jabatan('Sini');
+        $this->actingAs($this->orang('is_guru_besar'));
+
+        Livewire::test(SusunJabatan::class)->assertDontSee('Arsip')->call('pindah', $jauh->id, $sini->id)->set('periode', $lain->id)->assertSee('Arsip');
+        $this->assertNull($jauh->fresh()->parent_id);
+
+        $this->actingAs($this->orang('is_admin'))->get('/admin/jabatan')->assertForbidden();
+    }
+}
