@@ -1,13 +1,15 @@
 <x-filament-panels::page>
     <div class="flex flex-col gap-8">
-        <p class="max-w-[46rem] text-isi">Ketiga jabatan ini sejajar. Kalau salah satunya mau diganti, dua yang lain harus setuju. Usulannya dibuat dari kotak jabatannya di Susunan pengurus.</p>
+        <p class="max-w-[46rem] text-isi">Tiga jabatan ini diangkat, sejajar, dan memegang semua hak. Nama dan haknya tetap, yang berganti hanya orangnya.</p>
 
         <ul class="grid gap-4 md:grid-cols-3">
-            @foreach ($pucuk as $p)
-                <li class="rounded-kartu bg-surface p-6">
-                    <span class="block text-label">{{ $p['nama'] }}</span>
-                    <span class="block text-[21px] leading-snug font-bold">{{ $p['orang'] ?? 'Kosong' }}</span>
-                    <span class="mt-2 block text-label font-semibold {{ $p['siap'] ? 'text-state-paid' : 'text-state-late' }}">{{ $p['keadaan'] }}</span>
+            @foreach ($pucuk as $kunci => $p)
+                <li class="flex flex-col rounded-kartu bg-surface p-6">
+                    <span class="text-label">{{ $p['nama'] }}</span>
+                    <span class="text-[21px] leading-snug font-bold">{{ $p['kotak']?->pemegang() ?? 'Kosong' }}</span>
+                    @if ($p['kotak']?->diangkat_pada)<span class="text-label text-ink-muted">Diangkat {{ $p['kotak']->diangkat_pada->translatedFormat('j F Y') }}</span>@endif
+                    <span class="mt-2 mb-5 text-label font-semibold {{ $p['halangan'] === null ? 'text-state-paid' : 'text-state-late' }}">{{ $p['halangan'] ?? 'Bisa memberi suara' }}</span>
+                    @if ($p['kotak'])<span class="mt-auto">{{ ($this->usulkanAction)(['pucuk' => $kunci]) }}</span>@endif
                 </li>
             @endforeach
         </ul>
@@ -34,6 +36,7 @@
                                 </li>
                             @endforeach
                         </ul>
+                        @if ($penyetuju->count() < App\Support\Pucuk::SUARA_MINIMAL)<p class="font-semibold text-state-late">Belum bisa disahkan, karena yang bisa memberi suara baru {{ $penyetuju->count() }} orang.</p>@endif
                         <div class="flex flex-wrap gap-3">
                             @if ($penyetuju->contains('id', auth()->id()) && ! in_array(auth()->id(), $u->suara ?? [], true))
                                 {{ ($this->setujuiAction)(['id' => $u->id]) }}
@@ -46,6 +49,18 @@
             @empty
                 <p class="rounded-kartu bg-surface p-6 text-isi">Tidak ada usulan yang menunggu.</p>
             @endforelse
+        </section>
+
+        <section aria-labelledby="judul-aturan" class="rounded-kartu bg-surface-alt p-6 lg:p-8">
+            <h2 id="judul-aturan" class="font-judul text-[24px] leading-tight font-bold">Aturan suara</h2>
+            <ul class="mt-3 grid list-disc gap-x-10 gap-y-2 pl-5 lg:grid-cols-2">
+                <li>Mengganti satu orang perlu persetujuan dua jabatan pusat lainnya.</li>
+                <li>Kalau salah satunya belum bisa bersuara, pemegang yang sekarang ikut ditanya.</li>
+                <li>Selalu butuh dua suara dari dua orang. Satu orang tidak pernah cukup.</li>
+                <li>Satu penolakan menghentikan usulannya, dan alasannya tercatat.</li>
+                <li>Usulan berlaku {{ App\Support\Pucuk::HARI_USULAN }} hari.</li>
+                <li>Sandi yang direset orang lain membekukan suaranya {{ App\Support\Pucuk::HARI_BEKU }} hari.</li>
+            </ul>
         </section>
 
         @if ($selesai->isNotEmpty())

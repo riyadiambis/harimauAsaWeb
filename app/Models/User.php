@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Exceptions\HakAdminException;
 use App\Models\Concerns\MencatatAudit;
 use App\Support\Hak;
+use App\Support\Pucuk;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -71,6 +72,7 @@ class User extends Authenticatable implements FilamentUser, HasName
             'dua_langkah_kunci' => 'encrypted',
             'dua_langkah_sejak' => 'datetime',
             'google_sejak' => 'datetime',
+            'sandi_direset_pada' => 'datetime',
             'password' => 'hashed',
             'is_guru_besar' => 'boolean',
             'is_admin' => 'boolean',
@@ -158,6 +160,7 @@ class User extends Authenticatable implements FilamentUser, HasName
     {
         $this->password = $sandiSementara;
         $this->harus_ganti_sandi = true;
+        $this->sandi_direset_pada = now();
         // Kalau akunnya sempat dikuasai orang, pintu Google-nya ikut ditutup.
         $this->forceFill(['google_id' => null, 'google_email' => null, 'google_sejak' => null]);
         // "Ingat saya" di perangkat lama ikut mati. Sesinya diakhiri AuthenticateSession.
@@ -226,7 +229,7 @@ class User extends Authenticatable implements FilamentUser, HasName
         $ranting = [];
 
         foreach ($this->jabatanBerlaku() as $jabatan) {
-            if (! in_array($hak, $jabatan->hak ?? [], true)) {
+            if (! in_array($hak, $jabatan->hakBerlaku(), true)) {
                 continue;
             }
 
@@ -265,6 +268,12 @@ class User extends Authenticatable implements FilamentUser, HasName
             ->unique()->implode(', ');
     }
 
+    /** BR-55: Guru Besar, Ketua Perguruan, atau Admin. */
+    public function pucuk(): bool
+    {
+        return $this->is_admin || $this->is_guru_besar || Pucuk::dipegang($this) !== null;
+    }
+
     /**
      * BR-49: hak yang boleh diberikan langsung ke orang. Pemberi hak lain
      * melakukannya lewat jabatan (BR-53).
@@ -273,7 +282,7 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     public function hakYangBolehDiberi(): array
     {
-        return $this->is_admin || $this->is_guru_besar ? array_keys(Hak::RINCI) : [];
+        return $this->pucuk() ? array_keys(Hak::RINCI) : [];
     }
 
     /**

@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 /**
  * BR-53: siapa boleh memberi hak apa, ke jabatan yang mana.
  *
- * Admin dan Guru Besar bebas. Pemegang jabatan pucuk diatur Pucuk (BR-55).
+ * Ketiga pucuk bebas. Jabatan pucuknya sendiri diatur Pucuk (BR-55).
  * Selain itu, pemberi hak hanya mengurus kotak di bawah jabatannya sendiri,
  * hanya hak yang tercantum di "boleh diberikan", dan hanya di wilayahnya.
  */
@@ -23,7 +23,7 @@ class WewenangJabatan
     public static function bisaDiberi(User $aktor, ?Jabatan $jabatan, ?int $atasan = null): array
     {
         return match (true) {
-            $aktor->is_admin, $aktor->is_guru_besar => array_keys(Hak::RINCI),
+            $aktor->pucuk() => array_keys(Hak::RINCI),
             default => Hak::rapikan(self::pemberi($aktor, $jabatan?->exists ? $jabatan : Jabatan::find($atasan), $jabatan?->exists !== true)->flatMap(fn (Jabatan $j): array => $j->boleh_beri ?? [])),
         };
     }
@@ -33,13 +33,12 @@ class WewenangJabatan
     {
         $membawa = [...($jabatan->hak ?? []), ...($jabatan->boleh_beri ?? [])];
 
-        if ($aktor->is_admin || $aktor->is_guru_besar) {
+        if ($aktor->pucuk()) {
             return true;
         }
 
-        // Ketua boleh membukanya untuk mengusulkan pergantian (BR-55).
         if ($jabatan->pucuk !== null) {
-            return Pucuk::dipegang($aktor) !== null;
+            return false;
         }
 
         if ($membawa === [] && $aktor->punya('struktur')) {
@@ -65,17 +64,13 @@ class WewenangJabatan
             return 'Jabatan ini hanya bisa diubah oleh yang memberi haknya.';
         }
 
-        if ($jabatan->pucuk !== null && ! $aktor->is_guru_besar) {
-            return $jabatan->isDirty() ? 'Untuk jabatan pucuk, kamu hanya bisa mengusulkan pemegangnya.' : null;
-        }
-
         $mengangkat = ($hak !== [] || $beri !== []) && (! $jabatan->exists || $jabatan->isDirty(['hak', 'boleh_beri', 'user_id', 'ranting_id', 'wilayah_id', 'parent_id']));
 
         if ($mengangkat && (int) $jabatan->user_id === $aktor->id) {
             return 'Hak akses untuk dirimu sendiri hanya bisa diberikan Admin.';
         }
 
-        if ($aktor->is_guru_besar) {
+        if ($aktor->pucuk()) {
             return null;
         }
 

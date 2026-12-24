@@ -32,13 +32,14 @@ class JabatanForm
      */
     public static function hak(): array
     {
-        $bisa = fn (?Jabatan $record, callable $get): array => WewenangJabatan::bisaDiberi(auth()->user(), $record, ((int) $get('parent_id')) ?: null);
+        $bisa = fn (?Jabatan $record, callable $get): array => $record?->pucuk !== null ? [] : WewenangJabatan::bisaDiberi(auth()->user(), $record, ((int) $get('parent_id')) ?: null);
         $pilihan = fn (array $hak): array => collect($hak)->mapWithKeys(fn (string $h): array => [$h => Hak::label($h)])->all();
 
         return [
             Select::make('wilayah_id')
                 ->label('Cabang yang diurus')
                 ->placeholder('Semua cabang')
+                ->visible(fn (?Jabatan $record): bool => $record?->pucuk === null)
                 ->helperText('Membatasi hak data anggota, tingkat, dan absensi. Kalau rantingnya diisi, dibatasi ke ranting itu saja.')
                 ->options(fn (): array => Wilayah::orderBy('nama')->pluck('nama', 'id')->all()),
 
@@ -100,7 +101,8 @@ class JabatanForm
         $calon = (int) ($data['user_id'] ?? $jabatan->user_id);
         $serah = (bool) ($data['serah_terima'] ?? false);
         $kosong = array_key_exists('user_id', $data) && blank($data['user_id']) && $jabatan->user_id !== null;
-        unset($data['user_id'], $data['nama_pemegang'], $data['serah_terima']);
+        // Nama, tempat, dan hak jabatan pucuk pasti, apa pun yang dikirim browser.
+        $data = [];
 
         if ($kosong) {
             throw new PucukException("Jabatan {$jabatan->nama_jabatan} tidak bisa dikosongkan. Pilih penggantinya.");
@@ -188,7 +190,7 @@ class JabatanForm
         return Toggle::make('pendamping')
             ->label('Pendamping atasannya')
             ->helperText('Untuk Sekretaris atau Bendahara: kotaknya di samping atasan, tidak sebaris dengan bawahan lain.')
-            ->visible(fn (callable $get): bool => filled($get('parent_id')))
+            ->visible(fn (callable $get, ?Jabatan $record): bool => filled($get('parent_id')) && $record?->pucuk === null)
             ->dehydratedWhenHidden()
             ->dehydrateStateUsing(fn (mixed $state, callable $get): bool => $state && filled($get('parent_id')));
     }
@@ -227,12 +229,14 @@ class JabatanForm
             // B-3: teks bebas. Tidak ada enum, daftar pilihan, maupun validasi
             // terhadap daftar apa pun — hanya panjang maksimum kolomnya.
             TextInput::make('nama_jabatan')
+                ->disabled(fn (?Jabatan $record): bool => $record?->pucuk !== null)
                 ->label('Nama jabatan')
                 ->placeholder('Ketua Ranting Melak Ulu')
                 ->required()
                 ->maxLength(255),
 
             Select::make('parent_id')
+                ->disabled(fn (?Jabatan $record): bool => $record?->pucuk !== null)
                 ->key('parent_id')
                 ->label('Atasan di bagan')
                 ->placeholder('Tanpa atasan (akar bagan)')

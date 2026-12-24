@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Jabatan;
 use App\Models\User;
-use App\Support\Pucuk;
 use App\Support\WewenangJabatan;
 
 /**
@@ -14,7 +13,7 @@ class JabatanPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $this->create($user) || Pucuk::dipegang($user) !== null;
+        return $this->create($user);
     }
 
     public function view(User $user, Jabatan $jabatan): bool
@@ -28,7 +27,7 @@ class JabatanPolicy
      */
     public function create(User $user): bool
     {
-        return $user->is_guru_besar || $user->is_admin || $user->punya('struktur')
+        return $user->pucuk() || $user->punya('struktur')
             || $user->jabatanBerlaku()->contains(fn (Jabatan $j): bool => filled($j->boleh_beri));
     }
 
@@ -40,7 +39,7 @@ class JabatanPolicy
     /** Menggeser kotak dan merapikan bagan. Hanya tampilan. */
     public function tata(User $user): bool
     {
-        return $user->is_guru_besar || $user->is_admin || $user->punya('struktur');
+        return $user->pucuk() || $user->punya('struktur');
     }
 
     public function delete(User $user, Jabatan $jabatan): bool

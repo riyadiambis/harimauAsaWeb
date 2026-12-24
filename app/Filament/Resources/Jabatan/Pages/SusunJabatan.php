@@ -153,6 +153,14 @@ class SusunJabatan extends Page
         }
 
         $this->pastikanBoleh($jabatan);
+
+        if ($jabatan->pucuk !== null) {
+            $this->kabariBagan();
+            Notification::make()->warning()->title("{$jabatan->nama_jabatan} jabatan pusat, tempatnya tetap")->send();
+
+            return;
+        }
+
         $jabatan->urutan = (int) $tujuan->children()->max('urutan') + 1;
         $this->simpan($jabatan, ['parent_id' => $tujuan->id], 'sekarang di bawah '.$tujuan->nama_jabatan);
     }
@@ -207,7 +215,7 @@ class SusunJabatan extends Page
                     ->label('Dipegang oleh')
                     ->options(fn (): array => User::whereRelation('member', 'status', 'aktif')->orderBy('nama')->pluck('nama', 'id')->all())
                     ->placeholder('Belum ada, atau belum punya akun')
-                    ->helperText(fn (?Jabatan $record): ?string => $record?->pucuk === null ? null : 'Pergantiannya perlu disetujui '.Pucuk::penyetuju($record)->pluck('nama')->join(', ', ' dan ').'.')
+                    ->helperText(fn (?Jabatan $record): ?string => $record?->pucuk === null ? null : 'Jabatan pusat memegang semua hak dan namanya tetap. Yang bisa diganti hanya orangnya, dengan persetujuan '.(Pucuk::penyetuju($record)->pluck('nama')->join(' dan ') ?: 'dua jabatan pusat lainnya').'.')
                     ->searchable()
                     ->live(),
 
@@ -218,11 +226,13 @@ class SusunJabatan extends Page
 
                 TextInput::make('nama_jabatan')
                     ->label('Nama jabatan')
+                    ->visible(fn (?Jabatan $record): bool => $record?->pucuk === null)
                     ->required()
                     ->maxLength(255),
 
                 Select::make('parent_id')
                     ->label('Di bawah')
+                    ->visible(fn (?Jabatan $record): bool => $record?->pucuk === null)
                     ->placeholder('Tidak ada, paling atas')
                     ->options(fn (?Jabatan $record): array => Jabatan::where('periode_id', $this->periode)
                         ->when($record?->exists, fn ($q) => $q->whereIn('id', $record->idCalonAtasan()))
@@ -234,6 +244,7 @@ class SusunJabatan extends Page
 
                 Select::make('ranting_id')
                     ->label('Ranting')
+                    ->visible(fn (?Jabatan $record): bool => $record?->pucuk === null)
                     ->placeholder('Tidak terikat ranting')
                     ->options(fn (): array => Ranting::orderBy('nama')->pluck('nama', 'id')->all()),
 
@@ -260,6 +271,12 @@ class SusunJabatan extends Page
         }
 
         $this->kabariBagan();
+
+        // Untuk jabatan pusat, kabarnya sudah disampaikan lewat usulannya.
+        if ($jabatan->pucuk !== null) {
+            return;
+        }
+
         Notification::make()->success()->title("{$jabatan->nama_jabatan} {$hasil}")->send();
     }
 

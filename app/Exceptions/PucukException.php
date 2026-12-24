@@ -9,7 +9,7 @@ class PucukException extends RuntimeException
 {
     public static function harusDisetujui(string $jabatan): self
     {
-        return new self("Pergantian {$jabatan} harus lewat persetujuan pucuk lainnya.");
+        return new self("Pergantian {$jabatan} harus lewat persetujuan jabatan pusat lainnya.");
     }
 
     public static function tidakBisaDihapus(string $jabatan): self

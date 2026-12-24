@@ -25,7 +25,7 @@ class HakJabatan
 
             foreach (Jabatan::whereRelation('periode', 'aktif', true)->where(fn ($q) => $q->whereNotNull('hak')->orWhereNotNull('pucuk'))->get() as $j) {
                 foreach ($j->idPemegangBerlaku() as $id) {
-                    $seharusnya[$id] = [...($seharusnya[$id] ?? []), ...($j->hak ?? []), ...(isset(Pucuk::KOLOM[$j->pucuk]) ? [$j->pucuk] : [])];
+                    $seharusnya[$id] = [...($seharusnya[$id] ?? []), ...$j->hakBerlaku(), ...(isset(Pucuk::KOLOM[$j->pucuk]) ? [$j->pucuk] : [])];
                 }
             }
 

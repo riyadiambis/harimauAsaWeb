@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Exceptions\PucukException;
 use App\Exceptions\SiklusAtasanException;
 use App\Models\Concerns\MencatatAudit;
+use App\Support\Hak;
 use App\Support\HakJabatan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 // B-3: nama_jabatan teks bebas — tidak ada enum, tidak ada daftar tetap, dan
 // tidak divalidasi terhadap apa pun.
 #[Table('jabatan')]
-#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'wilayah_id', 'urutan', 'hak', 'boleh_beri', 'pendamping', 'serah_user_id', 'serah_sampai', 'pucuk'])]
+#[Fillable(['periode_id', 'user_id', 'nama_pemegang', 'nama_jabatan', 'parent_id', 'ranting_id', 'wilayah_id', 'urutan', 'hak', 'boleh_beri', 'pendamping', 'serah_user_id', 'serah_sampai', 'pucuk', 'diangkat_pada'])]
 class Jabatan extends Model
 {
     use HasFactory, MencatatAudit;
@@ -31,7 +32,7 @@ class Jabatan extends Model
      */
     protected function casts(): array
     {
-        return ['hak' => 'array', 'boleh_beri' => 'array', 'pendamping' => 'boolean', 'serah_sampai' => 'date'];
+        return ['hak' => 'array', 'boleh_beri' => 'array', 'pendamping' => 'boolean', 'serah_sampai' => 'date', 'diangkat_pada' => 'date'];
     }
 
     /**
@@ -114,6 +115,17 @@ class Jabatan extends Model
     public function save(array $options = []): bool
     {
         return DB::transaction(fn (): bool => parent::save($options));
+    }
+
+    /**
+     * Hak yang benar-benar berlaku. Jabatan pucuk selalu semua hak (BR-55),
+     * tidak dari centang.
+     *
+     * @return list<string>
+     */
+    public function hakBerlaku(): array
+    {
+        return $this->pucuk === null ? ($this->hak ?? []) : array_keys(Hak::RINCI);
     }
 
     /** Isinya yang tersimpan, tanpa perubahan yang belum disimpan. */

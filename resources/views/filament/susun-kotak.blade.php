@@ -8,7 +8,8 @@
             <span>{{ $j->nama_jabatan }}</span>
             <strong @class(['susun-hampa' => $orang === null])>{{ $orang ?? 'Pilih orangnya' }}</strong>
             @if ($usulan->has($j->id))<span class="susun-hak">Diusulkan: {{ $usulan[$j->id]->calon->nama }}</span>@endif
-            @if ($j->hak)<span class="susun-hak">Hak: {{ implode(', ', App\Support\Hak::ringkas($j->hak)) }}</span>@endif
+            @if ($j->pucuk)<span class="susun-hak">Jabatan pusat</span>
+        @elseif ($j->hak)<span class="susun-hak">Hak: {{ implode(', ', App\Support\Hak::ringkas($j->hak)) }}</span>@endif
         </button>
         <div class="susun-alat">
             @if ($boleh && ! $sejajar->first()->is($j))<button type="button" class="susun-geser" wire:click="geser({{ $j->id }}, -1)" aria-label="Geser {{ $j->nama_jabatan }} lebih dulu"><x-filament::icon icon="heroicon-o-chevron-left" /></button>@endif

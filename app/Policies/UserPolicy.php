@@ -16,7 +16,7 @@ class UserPolicy
     public function ubahHakAkses(User $user, User $target): bool
     {
         return $user->is_admin
-            || ($user->is_guru_besar && ! $user->is($target) && ! $target->is_admin && ! $target->is_guru_besar);
+            || ($user->pucuk() && ! $user->is($target) && ! $target->pucuk());
     }
 
     /**

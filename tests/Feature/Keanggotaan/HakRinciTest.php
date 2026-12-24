@@ -69,12 +69,11 @@ class HakRinciTest extends TestCase
         }
     }
 
-    public function test_satu_orang_tiga_jabatan_lalu_bendahara_diserahkan(): void
+    public function test_satu_orang_rangkap_jabatan_lalu_bendahara_diserahkan(): void
     {
         [$aku, $baru] = [$this->orang(['is_admin' => true]), $this->orang()];
         $this->jabatan('Sekretaris Umum', $aku, isi: ['hak' => ['anggota', 'kabar']]);
         $bendahara = $this->jabatan('Bendahara Umum', $aku, isi: ['hak' => ['tagihan', 'kas']]);
-        $this->jabatan('Admin', $aku, isi: ['pucuk' => 'admin']);
         $this->assertSame(['anggota', 'kabar', 'tagihan', 'kas'], $aku->fresh()->semuaHak());
         $this->assertSame('Sekretaris Umum, Bendahara Umum, Admin', $aku->fresh()->daftarHakAkses());
 
