@@ -243,6 +243,17 @@ class User extends Authenticatable implements FilamentUser, HasName
         return array_values(array_unique($ranting));
     }
 
+    /** Jabatan yang dipakainya menerima siswa ini. Yang paling dekat dengan rantingnya didahulukan. */
+    public function jabatanPenerima(Member $siswa): ?string
+    {
+        return $this->jabatanBerlaku()
+            ->filter(fn (Jabatan $j): bool => in_array('anggota', $j->hakBerlaku(), true) && (($isi = $j->cakupan()) === null || in_array($siswa->ranting_id, $isi, true)))
+            ->sortBy(fn (Jabatan $j): int => match (true) {
+                $j->pucuk !== null => 0, $j->ranting_id !== null => 1, $j->wilayah_id !== null => 2, default => 3
+            })
+            ->first()?->nama_jabatan;
+    }
+
     /**
      * Jabatan di masa yang aktif, termasuk yang sedang diserahterimakan.
      *

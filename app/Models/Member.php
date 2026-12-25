@@ -144,6 +144,8 @@ class Member extends Model
             'tanggal_gabung' => 'date',
             'tanggal_naik_warga' => 'date',
             'disahkan_pada' => 'datetime',
+            'dipindai_terakhir' => 'datetime',
+            'diterima_pada' => 'datetime',
             'tingkatan_urutan' => 'integer',
         ];
     }
@@ -170,6 +172,17 @@ class Member extends Model
             $member->nia = PenomoranNia::berikutnya(
                 ($member->tanggal_gabung ?? now())->year
             );
+        });
+
+        // BR-65: siapa yang menerima pendaftarnya, untuk ditunjukkan saat QR siswa dipindai.
+        static::updating(function (self $member): void {
+            $penerima = auth()->user();
+
+            if ($penerima instanceof User && $member->getOriginal('status') === 'pending' && $member->status === 'aktif') {
+                $member->diterima_oleh = $penerima->nama;
+                $member->diterima_sebagai = $penerima->jabatanPenerima($member);
+                $member->diterima_pada = now();
+            }
         });
 
         // B-7: naik ke tingkat `warga` mengisi `tanggal_naik_warga`.
@@ -300,10 +313,16 @@ class Member extends Model
             ])->values()->toBase();
     }
 
+    /** BR-65: datanya boleh diperiksa lewat QR. Siswa hanya lewat QR yang masih hidup. */
+    public function bisaDiperiksa(): bool
+    {
+        return $this->status === 'aktif' && $this->nia !== null && $this->user !== null;
+    }
+
     /** BR-63: hanya Warga aktif. Siswa cukup bernomor, supaya tidak dikira Warga. */
     public function berhakKartu(): bool
     {
-        return $this->berkartuWarga() && $this->status === 'aktif' && $this->nia !== null && $this->user !== null;
+        return $this->berkartuWarga() && $this->bisaDiperiksa();
     }
 
     /** BR-61: sabuk merah ke atas berarti Warga, jadi tingkatnya tidak dipilih terpisah. */

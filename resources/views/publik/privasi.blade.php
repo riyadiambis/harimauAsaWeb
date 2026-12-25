@@ -19,7 +19,7 @@
         'Siapa yang bisa melihat' => [
             'Nomor WhatsApp dan urusan kas hanya dilihat kamu dan pengurus yang bertugas.',
             'Nama dan sabuk anggota aktif bisa tampil di halaman Struktur, sesuai keputusan pengurus.',
-            'Orang yang memindai QR di Kartu Tanda Warga melihat nama, nomor warga, kedudukan, dan rantingmu. Siswa tidak berkartu.',
+            'Orang yang memindai QR di Kartu Tanda Warga melihat nama, nomor warga, kedudukan, dan rantingmu. Web mencatat berapa kali QR-nya dipindai dan kapan terakhir, tanpa mencatat siapa yang memindai. Siswa tidak berkartu. QR siswa hanya berlaku sebentar, dan yang memindainya melihat nama, nomor siswa, sabuk, ranting, dan siapa yang menerimanya.',
             'Data tidak dijual dan tidak dipakai untuk iklan.',
         ],
         'Layanan lain yang terlibat' => [

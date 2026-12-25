@@ -2,14 +2,21 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Dasbor;
 use App\Filament\Pages\Pedoman as HalamanPedoman;
 use App\Filament\Pages\PengesahanWarga;
+use App\Filament\Resources\Anggota\Pages\ListAnggota;
 use App\Filament\Resources\Jabatan\JabatanResource;
 use App\Filament\Resources\Periode\PeriodeResource;
+use App\Models\Jabatan;
 use App\Models\Member;
+use App\Models\PeriodeKepengurusan;
+use App\Models\Ranting;
 use App\Models\User;
+use App\Support\KodeLangsung;
 use App\Support\Pedoman;
 use App\Support\Pengesahan;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -53,7 +60,9 @@ class KartuWargaTest extends TestCase
         $kode = $siswa->kodeKartu();
         $this->actingAs($siswa->user)->get(route('kartu'))->assertNotFound();
         $this->post(route('kartu.foto.pasang', $siswa), ['foto' => UploadedFile::fake()->image('a.jpg', 600, 900)])->assertNotFound();
-        $this->get(route('kartu.periksa', $kode))->assertNotFound()->assertDontSee($siswa->user->nama);
+        $this->get(route('kartu.periksa', $kode))->assertOk()->assertSee($siswa->user->nama);
+        $this->actingAs($this->biasa()->user)->get(route('kartu.periksa', $kode))->assertOk()->assertSee('sudah lewat waktunya')->assertDontSee($siswa->user->nama);
+        $this->actingAs($siswa->user);
         $this->get(route('dasbor'))->assertOk()->assertSee('Siswa, belum Warga')->assertSee('Nomor siswa')->assertSee($siswa->nia)
             ->assertDontSee('data:image/svg+xml', false)->assertDontSee('Unduh kartu')->assertDontSee('Kartu Siswa');
     }
@@ -232,5 +241,94 @@ class KartuWargaTest extends TestCase
         $m->save();
         $this->assertFalse(Pengesahan::sahkan($m->fresh(), $gb->fresh()));
         $this->assertFalse(Pengesahan::sahkan($this->biasa(), $gb->fresh()));
+    }
+
+    public function test_qr_langsung_hanya_berlaku_sebentar(): void
+    {
+        $m = $this->warga();
+        $this->actingAs($m->user)->getJson(route('kartu.langsung'))->assertNotFound();
+        $this->get(route('dasbor'))->assertDontSee('Tunjukkan QR');
+
+        $this->assertTrue(Pengesahan::sahkan($m, $this->guruBesar()));
+        $this->actingAs($m->user->fresh())->getJson(route('kartu.langsung'))->assertOk()->assertJsonStructure(['qr', 'detik']);
+        $this->get(route('dasbor'))->assertSee('Tunjukkan QR');
+
+        $m->refresh();
+        $alamat = KodeLangsung::alamat($m);
+        auth()->logout();
+        $this->get($alamat)->assertOk()->assertSee('Dibuka langsung dari akunnya');
+        $this->get(route('kartu.periksa', $m->kode_kartu))->assertSee('QR dari gambar atau cetakan');
+        $this->get(route('kartu.periksa', ['kode' => $m->kode_kartu, 'l' => (now()->getTimestamp() + 5).'.abc']))->assertSee('sudah lewat waktunya');
+        $this->get(route('kartu.periksa', ['kode' => $m->kode_kartu, 'l' => ['x']]))->assertOk();
+
+        $this->travel(2)->minutes();
+        $this->get($alamat)->assertOk()->assertSee('sudah lewat waktunya')->assertDontSee('Dibuka langsung');
+        $this->getJson(route('kartu.langsung'))->assertRedirect(route('masuk'));
+    }
+
+    public function test_pelatih_memindai_kartu_untuk_mencatat_hadir(): void
+    {
+        $m = $this->warga();
+        $m->ranting_id = Ranting::factory()->create()->id;
+        $m->save();
+        $kode = $m->kodeKartu();
+
+        $this->get(route('kartu.periksa', $kode))->assertOk()->assertDontSee('Catat hadir');
+        $this->post(route('kartu.hadir', $kode))->assertRedirect(route('masuk'));
+        $this->actingAs($this->biasa()->user)->post(route('kartu.hadir', $kode))->assertForbidden();
+        $this->actingAs($m->user)->post(route('kartu.hadir', $kode))->assertForbidden();
+
+        $gb = $this->guruBesar();
+        $this->actingAs($gb)->get(route('kartu.periksa', $kode))->assertSee('Catat hadir hari ini');
+        $this->post(route('kartu.hadir', $kode))->assertRedirect(route('kartu.periksa', $kode));
+        $this->post(route('kartu.hadir', $kode));
+        $this->get(route('kartu.periksa', $kode))->assertSee('Sudah tercatat hadir');
+        $this->assertDatabaseCount('kehadiran', 1);
+        $this->assertDatabaseHas('latihan', ['ranting_id' => $m->ranting_id, 'dicatat_oleh' => $gb->id]);
+    }
+
+    public function test_pemilik_melihat_berapa_kali_kartunya_dipindai(): void
+    {
+        $m = $this->warga();
+        $kode = $m->kodeKartu();
+        $this->get(route('kartu.periksa', $kode));
+        $this->get(route('kartu.periksa', $kode));
+        $this->assertSame(1, $m->fresh()->dipindai_kali);
+
+        $this->actingAs($m->user)->get(route('kartu.periksa', $kode));
+        $this->assertSame(1, $m->fresh()->dipindai_kali);
+        $this->get(route('kartu'))->assertSee('Sudah dipindai 1 kali');
+
+        $this->post(route('kartu.ganti'));
+        $this->assertSame(0, $m->fresh()->dipindai_kali);
+    }
+
+    public function test_qr_siswa_menampilkan_ketua_ranting_yang_menerimanya(): void
+    {
+        [$ranting, $lain] = Ranting::factory()->count(2)->create();
+        $ketua = $this->biasa()->user;
+        Jabatan::factory()->create(['nama_jabatan' => 'Ketua Ranting Uji', 'user_id' => $ketua->id, 'hak' => ['anggota', 'absensi'], 'ranting_id' => $ranting->id, 'periode_id' => PeriodeKepengurusan::factory()->create(['aktif' => true])->id]);
+        [$siswa, $luar] = [Member::factory()->create(['status' => 'pending', 'ranting_id' => $ranting->id]), Member::factory()->create(['status' => 'pending', 'ranting_id' => $lain->id])];
+
+        $this->actingAs($ketua->fresh());
+        $this->assertFalse($ketua->fresh()->can('setujui', $luar));
+        // Yang dihitung hanya pendaftar di rantingnya.
+        Livewire::test(Dasbor::class)->assertViewHas('tugas', fn (array $t): bool => collect($t)->firstWhere('judul', 'pendaftar menunggu persetujuan')['jumlah'] === 1);
+        Livewire::test(ListAnggota::class)->callAction(TestAction::make('setujui')->table($siswa))->assertHasNoActionErrors();
+        $siswa->refresh();
+        $this->assertSame([$ketua->nama, 'Ketua Ranting Uji'], [$siswa->diterima_oleh, $siswa->diterima_sebagai]);
+        $siswa->kodeKartu();
+
+        $this->actingAs($siswa->user->fresh())->get(route('dasbor'))->assertSee('Tunjukkan QR')->assertSee('Ketua Ranting Uji');
+        $this->getJson(route('kartu.langsung'))->assertOk();
+        $alamat = KodeLangsung::alamat($siswa);
+
+        auth()->logout();
+        $this->get($alamat)->assertOk()->assertSee('Siswa aktif, belum Warga')->assertSee($siswa->nia)->assertSee('Ketua Ranting Uji')->assertDontSee('Warga sah')->assertDontSee('Diparaf');
+        $this->travel(2)->minutes();
+        $this->get($alamat)->assertSee('sudah lewat waktunya')->assertDontSee($siswa->user->nama);
+
+        // Ketua rantingnya tetap bisa mencatat hadir walau QR-nya sudah lewat.
+        $this->actingAs($ketua->fresh())->get($alamat)->assertSee($siswa->user->nama)->assertSee('Catat hadir hari ini');
     }
 }

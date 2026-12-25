@@ -109,6 +109,8 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
     Route::get('/latihan', LatihanSayaController::class)->name('latihan');
     Route::get('/pedoman', [MateriController::class, 'pedoman'])->name('pedoman');
     Route::get('/kartu', [KartuController::class, 'punyaku'])->name('kartu');
+    Route::get('/kartu/langsung', [KartuController::class, 'langsung'])->middleware('throttle:30,1')->name('kartu.langsung');
+    Route::post('/kartu/{kode}/hadir', [KartuController::class, 'hadir'])->where('kode', '[A-Za-z0-9]{32}')->middleware('throttle:60,1')->name('kartu.hadir');
     Route::post('/kartu', [KartuController::class, 'ganti'])->middleware('throttle:6,1')->name('kartu.ganti');
 
     // BR-57: Kartu Tanda Warga. Fotonya di disk privat.

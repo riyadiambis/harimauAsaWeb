@@ -175,3 +175,53 @@ export function unduhKartu(nama) {
         },
     };
 }
+
+// BR-64: QR berumur pendek. Diganti selama layarnya terbuka, dan layarnya dijaga tetap menyala.
+export function qrLangsung(alamat) {
+    return {
+        qr: '',
+        galat: '',
+        jam: null,
+        nyala: null,
+
+        async buka() {
+            this.$refs.layar.showModal();
+            this.nyala = await navigator.wakeLock?.request('screen').catch(() => null);
+            this.muat();
+        },
+
+        async muat() {
+            clearTimeout(this.jam);
+
+            if (!this.$refs.layar.open) {
+                return;
+            }
+
+            let detik = 5;
+
+            try {
+                const jawab = await fetch(alamat, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+
+                if (!jawab.ok) {
+                    throw new Error(jawab.status);
+                }
+
+                ({ qr: this.qr, detik } = await jawab.json());
+                this.galat = '';
+                this.$refs.sisa.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: detik * 1000, fill: 'forwards' });
+            } catch {
+                this.qr = '';
+                this.galat = 'QR tidak bisa dimuat. Periksa internetmu, nanti dicoba lagi sendiri.';
+            }
+
+            this.jam = setTimeout(() => this.muat(), detik * 1000);
+        },
+
+        tutup() {
+            clearTimeout(this.jam);
+            this.qr = '';
+            this.nyala?.release();
+            this.nyala = null;
+        },
+    };
+}

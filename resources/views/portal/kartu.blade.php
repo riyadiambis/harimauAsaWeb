@@ -1,5 +1,5 @@
 <x-layout.portal judul="Kartu Tanda Warga" aktif="saya">
-    <x-kepala-portal judul="Kartu Tanda Warga" :pengantar="$milikku ? 'Tunjukkan dari HP. Yang memindai QR-nya melihat kartumu masih berlaku atau tidak.' : 'Milik '.$member->user->nama.'.'" :kembali="$milikku ? route('dasbor') : url('/admin/anggota')" />
+    <x-kepala-portal judul="Kartu Tanda Warga" :pengantar="$milikku ? 'Yang memindai QR-nya melihat kartumu masih berlaku atau tidak.' : 'Milik '.$member->user->nama.'.'" :kembali="$milikku ? route('dasbor') : url('/admin/anggota')" />
 
     <x-lembar class="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-7">
         @if (session('status'))
@@ -60,7 +60,8 @@
             <section aria-labelledby="judul-qr" class="rounded-kartu bg-surface-alt p-6">
                 <h2 id="judul-qr" class="font-judul text-[24px] font-bold">Yang terlihat saat dipindai</h2>
                 <p class="mt-2">Nama, NIW, kedudukan, ranting, dan paraf Guru Besar. Nomor HP dan urusan kas tidak ikut.</p>
-                <p class="mt-3">Kalau gambar kartumu tersebar, ganti kodenya.</p>
+                <p class="mt-3 font-semibold">{{ $member->dipindai_kali > 0 ? "Sudah dipindai {$member->dipindai_kali} kali, terakhir ".$member->dipindai_terakhir->translatedFormat('j F Y, H.i').'.' : 'Belum pernah dipindai orang lain.' }}</p>
+                <p class="mt-3">Kalau gambar kartumu tersebar, ganti kodenya. Yang sudah dicetak ikut tidak berlaku.</p>
                 <form method="POST" action="{{ route('kartu.ganti') }}" class="mt-5">
                     @csrf
                     <x-tombol jenis="gelap">Ganti kode QR</x-tombol>

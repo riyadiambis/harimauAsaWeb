@@ -98,7 +98,8 @@ class Dasbor extends Dashboard
         }
 
         if ($user->can('ubahStatus', Member::class)) {
-            $tambah(Member::where('status', 'pending')->count(), 'pendaftar menunggu persetujuan', 'Tinjau', AnggotaResource::getUrl('index', ['filters' => ['status' => ['value' => 'pending']]]));
+            $wilayah = $user->is_guru_besar ? null : $user->cakupan('anggota');
+            $tambah(Member::where('status', 'pending')->when($wilayah !== null, fn ($q) => $q->whereIn('ranting_id', $wilayah))->count(), 'pendaftar menunggu persetujuan', 'Tinjau', AnggotaResource::getUrl('index', ['filters' => ['status' => ['value' => 'pending']]]));
         }
 
         if ($user->is_admin || $user->punya('anggota')) {

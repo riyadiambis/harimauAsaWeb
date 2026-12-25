@@ -1,10 +1,11 @@
 import Alpine from 'alpinejs';
 import { pasangGerak } from './gerak.js';
-import { fotoKartu, unduhKartu } from './kartu.js';
+import { fotoKartu, qrLangsung, unduhKartu } from './kartu.js';
 
 window.Alpine = Alpine;
 Alpine.data('fotoKartu', fotoKartu);
 Alpine.data('unduhKartu', unduhKartu);
+Alpine.data('qrLangsung', qrLangsung);
 
 // Gerak dimatikan bila perangkat memintanya, kecuali pengunjung sudah menekan
 // "Putar animasi". Pilihannya diingat di browser itu saja.

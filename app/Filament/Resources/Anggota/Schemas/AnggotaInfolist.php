@@ -110,6 +110,11 @@ class AnggotaInfolist
                         ->date('j F Y')
                         ->placeholder('Belum naik warga'),
 
+                    TextEntry::make('diterima_oleh')
+                        ->label('Diterima oleh')
+                        ->getStateUsing(fn (Member $record): ?string => $record->diterima_oleh === null ? null : implode(', ', array_filter([$record->diterima_oleh, $record->diterima_sebagai, $record->diterima_pada?->translatedFormat('j F Y')])))
+                        ->placeholder('Tidak tercatat'),
+
                     TextEntry::make('disahkan_oleh')
                         ->label('Pengesahan kartu')
                         ->getStateUsing(fn (Member $record): ?string => Pengesahan::sah($record) ? "{$record->disahkan_oleh}, {$record->disahkan_pada->translatedFormat('j F Y')}" : null)

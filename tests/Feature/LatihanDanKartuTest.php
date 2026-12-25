@@ -129,7 +129,7 @@ class LatihanDanKartuTest extends TestCase
             ->assertDontSee('081234567890')->assertDontSee($m->user->username)->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
         $this->actingAs($m->user->fresh())->post('/kartu')->assertRedirect('/kartu');
-        $this->get("/kartu/{$lama}")->assertNotFound()->assertSee('Kartu tidak berlaku');
+        $this->get("/kartu/{$lama}")->assertNotFound()->assertSee('QR tidak berlaku');
 
         $baru = $m->fresh()->kode_kartu;
         $m->fresh()->update(['status' => 'alumni']);

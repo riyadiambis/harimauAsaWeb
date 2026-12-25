@@ -18,19 +18,21 @@
         @if ($qr)
             <section aria-label="Kartumu" class="flex flex-col gap-3">
                 <div data-kilau class="kilau"><x-kartu-silat :$member :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" /></div>
+                @if (App\Support\Pengesahan::sah($member))<x-tunjukkan-qr :$member />@endif
                 <a href="{{ route('kartu') }}" class="tekan flex min-h-14 items-center justify-between gap-2 rounded-kontrol bg-surface px-5 font-bold">{{ $member->foto_kartu ? 'Unduh kartu atau ganti foto' : 'Pasang foto di kartumu' }}<x-ikon nama="lanjut" class="size-5 flex-none" /></a>
             </section>
         @elseif ($member?->status === 'aktif' && ! $warga)
-            {{-- BR-63: siswa tidak berkartu. Tanpa lambang, foto, dan QR, supaya tangkapan layarnya tidak dikira kartu. --}}
+            {{-- BR-63: siswa tidak berkartu. Tanpa lambang dan foto, dan QR-nya hanya hidup sebentar, supaya tangkapan layarnya tidak dikira kartu. --}}
             @php($sabuk = App\Support\Sabuk::ke($member->tingkatan_urutan))
             <section aria-labelledby="judul-siswa" class="rounded-kartu bg-surface p-7">
                 <h2 id="judul-siswa" class="font-judul text-[24px] font-bold">Siswa, belum Warga</h2>
                 <div data-ikat aria-hidden="true" class="mt-4"><div><span class="block h-7 w-full rounded-[6px] border-2 border-malam {{ $sabuk['warna'] }}"></span></div></div>
                 <dl class="mt-3">
-                    @foreach (['Nomor siswa' => $member->nia ?? 'Belum terbit', 'Sabuk' => $sabuk['nama'], 'Ranting' => $member->ranting?->nama ?? 'Belum diisi'] as $nama => $isi)
+                    @foreach (['Nomor siswa' => $member->nia ?? 'Belum terbit', 'Sabuk' => $sabuk['nama'], 'Ranting' => $member->ranting?->nama ?? 'Belum diisi', ...($member->diterima_oleh ? ['Diterima oleh' => implode(', ', array_filter([$member->diterima_oleh, $member->diterima_sebagai]))] : [])] as $nama => $isi)
                         <div class="flex justify-between gap-4 border-line py-3 not-last:border-b"><dt class="flex-none text-ink-muted">{{ $nama }}</dt><dd class="min-w-0 text-right font-bold tabular-nums">{{ $isi }}</dd></div>
                     @endforeach
                 </dl>
+                @if ($member->bisaDiperiksa())<div class="mt-3"><x-tunjukkan-qr :$member /></div>@endif
             </section>
         @else
             <p class="rounded-kartu bg-surface p-6">Datamu muncul di sini sesudah keanggotaanmu aktif.</p>
