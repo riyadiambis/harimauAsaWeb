@@ -28,6 +28,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -216,6 +217,15 @@ class AnggotaTable
                     ->description(fn (Member $record): ?string => $record->user?->harus_ganti_sandi && (auth()->user()?->can('resetSandi', $record->user) ?? false) ? 'Sandi masih sementara' : null)
                     ->searchable()
                     ->sortable(),
+
+                ViewColumn::make('ringkas')
+                    ->label('')
+                    ->view('filament.ringkas-anggota')
+                    ->state(fn (): bool => true)
+                    ->disabledClick()
+                    ->extraCellAttributes(['class' => 'sel-ringkas'])
+                    ->hiddenFrom('sm')
+                    ->visible(fn (): bool => self::boleh('ubahStatus') || self::boleh('ubahTingkatDanSabuk')),
 
                 TextColumn::make('nia')
                     ->label('NIA')

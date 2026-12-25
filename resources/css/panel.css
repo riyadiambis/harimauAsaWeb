@@ -1047,6 +1047,61 @@
     }
 }
 
+/* Laptop kecil: kolom Ranting tidak tertutup tombol Setujui dan Ubah. */
+@media (min-width: 40rem) and (max-width: 89.99rem) {
+    .sel-pilihan .fi-ta-select {
+        padding-inline: 0.5rem;
+    }
+
+    .sel-pilihan .fi-ta-select {
+        min-width: 6.5rem;
+    }
+
+    .sel-tingkatan .fi-ta-select {
+        min-width: 11rem;
+    }
+
+    /* NIA tetap ada di layar lebar dan di Lihat data. */
+    .fi-ta-table:has(.sel-pilihan) :is(.fi-ta-header-cell-nia, .fi-ta-cell-nia) {
+        display: none;
+    }
+
+    .sel-ranting_id .fi-ta-select {
+        min-width: 8.5rem;
+    }
+}
+
+/* Anggota di HP: ringkas dulu, pilihannya muncul sesudah diketuk. */
+.sel-ringkas-isi label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sel-ringkas-isi input {
+    width: 1.35rem;
+    height: 1.35rem;
+    accent-color: var(--color-malam, #101f55);
+}
+
+@media (max-width: 39.99rem) {
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell.sel-ringkas {
+        display: block !important;
+    }
+
+    .sel-ringkas > .fi-ta-cell-label {
+        display: none !important;
+    }
+
+    tr:has(.sel-ringkas):not(:has(.sel-buka:checked)) > :is(.sel-tingkatan, .sel-ranting_id),
+    tr:has(.sel-ringkas):not(:has(.sel-buka:checked)) > .sel-status:not(:has([data-nilai='pending'])) {
+        display: none !important;
+    }
+}
+
 /* Kolom kosong di HP tidak ditulis. */
 @media (max-width: 39.99rem) {
     .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:has(> .fi-ta-cell-label):not(:has(.fi-ta-text-item, .fi-ta-placeholder, .fi-badge, input, select, button, svg, img)) {
