@@ -2,15 +2,14 @@
 
 namespace App\Filament\Resources\Anggota;
 
+use App\Filament\Concerns\SatuMenu;
 use App\Filament\Resources\Anggota\Pages\LihatAnggota;
 use App\Filament\Resources\Anggota\Pages\ListAnggota;
 use App\Filament\Resources\Anggota\Schemas\AnggotaInfolist;
 use App\Filament\Resources\Anggota\Tables\AnggotaTable;
 use App\Models\Member;
-use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
@@ -32,11 +31,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AnggotaResource extends Resource
 {
+    use SatuMenu;
+
     protected static ?string $model = Member::class;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
-
-    protected static ?int $navigationSort = 0;
 
     /** Spek menyebut /admin/anggota, bukan /admin/members. */
     protected static ?string $slug = 'anggota';

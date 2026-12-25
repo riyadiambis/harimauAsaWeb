@@ -2,8 +2,9 @@
     @php($terbuka = collect($tab['lain'])->firstWhere('aktif', true))
     <nav aria-label="Halaman sejenis" class="tab-menu">
         <div class="tab-utama">
-            @foreach ($tab['utama'] as $t)
-                <a {{ Filament\Support\generate_href_html($t['alamat']) }} @if ($t['aktif']) aria-current="page" @endif>{{ $t['tulisan'] }}@if ($t['jumlah'])<span class="tab-jumlah">{{ $t['jumlah'] }}<span class="sr-only"> menunggu</span></span>@endif</a>
+            {{-- Di laptop semuanya muat, jadi "Lainnya" hanya ada di layar kecil. --}}
+            @foreach ([...$tab['utama'], ...$tab['lain']] as $t)
+                <a {{ Filament\Support\generate_href_html($t['alamat']) }} @if ($t['aktif']) aria-current="page" @endif @class(['tab-lebar' => $loop->index >= count($tab['utama'])])>{{ $t['tulisan'] }}@if ($t['jumlah'])<span class="tab-jumlah">{{ $t['jumlah'] }}<span class="sr-only"> menunggu</span></span>@endif</a>
             @endforeach
         </div>
         @if ($tab['lain'])

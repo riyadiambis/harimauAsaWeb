@@ -3,14 +3,13 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Pedoman as HalamanPedoman;
-use App\Filament\Resources\Anggota\Pages\ListAnggota;
+use App\Filament\Pages\PengesahanWarga;
 use App\Filament\Resources\Jabatan\JabatanResource;
 use App\Filament\Resources\Periode\PeriodeResource;
 use App\Models\Member;
 use App\Models\User;
 use App\Support\Pedoman;
 use App\Support\Pengesahan;
-use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -166,7 +165,8 @@ class KartuWargaTest extends TestCase
 
         $gb = $this->guruBesar();
         $this->actingAs($gb)->get('/admin')->assertSee('Warga menunggu pengesahanmu');
-        Livewire::test(ListAnggota::class)->callAction(TestAction::make('sahkan')->table($m))->assertHasNoActionErrors();
+        $this->get('/admin/pengesahan')->assertOk()->assertSee($m->user->nama)->assertSee('Halaman sejenis');
+        Livewire::test(PengesahanWarga::class)->callAction('sahkan', arguments: ['id' => $m->id])->assertHasNoActionErrors()->assertSee(Pengesahan::kode($m->fresh()));
 
         $m->refresh();
         $this->assertTrue(Pengesahan::sah($m));
@@ -187,7 +187,7 @@ class KartuWargaTest extends TestCase
         $gb = $this->guruBesar();
         $semua = collect([$this->warga(), $this->warga('merah_warga_2', '00000913')]);
         $this->actingAs($gb);
-        Livewire::test(ListAnggota::class)->selectTableRecords($semua->pluck('id')->all())->callAction(TestAction::make('sahkanTerpilih')->table()->bulk())->assertHasNoActionErrors();
+        Livewire::test(PengesahanWarga::class)->callAction('sahkanSemua')->assertHasNoActionErrors();
         $semua->each(fn (Member $m) => $this->assertTrue(Pengesahan::sah($m->fresh())));
     }
 
@@ -217,7 +217,9 @@ class KartuWargaTest extends TestCase
         $admin->forceFill(['is_admin' => true, 'hak' => ['anggota', 'tingkat']])->save();
         $this->assertFalse(Pengesahan::sahkan($m, $admin->fresh()));
         $this->actingAs($admin->fresh());
-        Livewire::test(ListAnggota::class)->assertActionHidden(TestAction::make('sahkan')->table($m));
+        Livewire::test(PengesahanWarga::class)->assertSee($m->user->nama)->assertSee('Hanya Guru Besar yang bisa mengesahkan')
+            ->assertActionHidden('sahkanSemua')->call('mountAction', 'sahkan', ['id' => $m->id]);
+        $this->assertFalse(Pengesahan::sah($m->fresh()));
 
         // Sandi Guru Besar baru direset orang lain: ditahan dulu.
         $gb = $this->guruBesar();

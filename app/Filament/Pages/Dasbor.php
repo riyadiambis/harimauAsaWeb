@@ -86,7 +86,7 @@ class Dasbor extends Dashboard
         }
 
         if ($user->can('sahkan', Member::class)) {
-            $tambah(Pengesahan::menunggu()->count(), 'Warga menunggu pengesahanmu', 'Sahkan', AnggotaResource::getUrl('index', ['filters' => ['belum_disahkan' => ['isActive' => true]]]));
+            $tambah(Pengesahan::menunggu()->count(), 'Warga menunggu pengesahanmu', 'Sahkan', PengesahanWarga::getUrl());
         }
 
         if ($user->can('viewAny', Payment::class)) {

@@ -6,7 +6,9 @@ use App\Filament\Pages\Absensi;
 use App\Filament\Pages\LaporanKas;
 use App\Filament\Pages\Pedoman as HalamanPedoman;
 use App\Filament\Pages\Pengaturan;
+use App\Filament\Pages\PengesahanWarga;
 use App\Filament\Pages\Persetujuan;
+use App\Filament\Resources\Anggota\AnggotaResource;
 use App\Filament\Resources\BukuKas\BukuKasResource;
 use App\Filament\Resources\Galeri\GaleriResource;
 use App\Filament\Resources\Jabatan\JabatanResource;
@@ -27,12 +29,16 @@ use Filament\Support\Icons\Heroicon;
 
 /**
  * BR-58: semua halaman pengelola dikumpulkan ke beberapa menu saja. Halaman yang
- * semenu berpindah lewat tab, dan yang jarang dipakai masuk ke "Lainnya".
+ * semenu berpindah lewat tab. Di HP yang jarang dipakai masuk ke "Lainnya", di
+ * laptop semuanya berjajar.
  */
 class MenuPanel
 {
     /** Tab pertama yang boleh dibuka orangnya menjadi pintu menunya. */
     private const MENU = [
+        ['Anggota', Heroicon::OutlinedUsers,
+            [AnggotaResource::class => 'Daftar anggota', PengesahanWarga::class => 'Pengesahan'],
+            []],
         ['Kas', Heroicon::OutlinedBanknotes,
             [TagihanResource::class => 'Tagihan', VerifikasiResource::class => 'Bukti transfer', BukuKasResource::class => 'Buku kas', LaporanKas::class => 'Laporan'],
             [KumpulanResource::class => 'Kumpulan dana', PeriodKasResource::class => 'Bulan iuran']],
@@ -51,7 +57,7 @@ class MenuPanel
     ];
 
     /** Yang angkanya ikut tampil di menu, karena menunggu tindakan. */
-    private const MENUNGGU = [VerifikasiResource::class, Persetujuan::class];
+    private const MENUNGGU = [VerifikasiResource::class, Persetujuan::class, PengesahanWarga::class];
 
     /**
      * Halaman semenu yang boleh dibuka pengguna ini.
@@ -71,7 +77,7 @@ class MenuPanel
     {
         $boleh = self::kelompok($kelas);
 
-        return count($boleh) === 1 ? reset($boleh) : self::menu($kelas)[0];
+        return count($boleh) === 1 && $kelas !== AnggotaResource::class ? reset($boleh) : self::menu($kelas)[0];
     }
 
     /** @param  class-string  $kelas */
