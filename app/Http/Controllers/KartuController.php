@@ -6,6 +6,7 @@ use App\Models\Kehadiran;
 use App\Models\Latihan;
 use App\Models\Member;
 use App\Rules\GambarAsli;
+use App\Support\CatatHadir;
 use App\Support\GambarPublik;
 use App\Support\KodeLangsung;
 use App\Support\Pengesahan;
@@ -148,10 +149,7 @@ class KartuController extends Controller
         $member = Member::where('kode_kartu', $kode)->firstOrFail();
         abort_unless($request->user()->can('catatHadir', $member), 403);
 
-        DB::transaction(function () use ($request, $member): void {
-            $latihan = Latihan::firstOrCreate(['ranting_id' => $member->ranting_id, 'tanggal' => today()->toDateString()], ['dicatat_oleh' => $request->user()->id]);
-            Kehadiran::updateOrCreate(['latihan_id' => $latihan->id, 'member_id' => $member->id], ['status' => 'hadir']);
-        });
+        CatatHadir::hadir($request->user(), $member, $member->ranting_id);
 
         return redirect()->route('kartu.periksa', $kode)->with('status', 'Tercatat hadir hari ini.');
     }

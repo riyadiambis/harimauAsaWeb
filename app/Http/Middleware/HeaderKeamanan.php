@@ -45,7 +45,10 @@ class HeaderKeamanan
             "frame-ancestors 'self'",
         ]));
         $kepala->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $kepala->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+        // Kamera hanya untuk panel. Panelnya satu dokumen (spa), jadi izinnya ikut
+        // halaman panel mana pun yang pertama dibuka, bukan hanya halaman Pindai.
+        $kamera = $request->is('admin', 'admin/*') ? '(self)' : '()';
+        $kepala->set('Permissions-Policy', "camera={$kamera}, microphone=(), geolocation=(), payment=()");
         $kepala->set('X-Content-Type-Options', 'nosniff');
         $kepala->set('X-Frame-Options', 'SAMEORIGIN');
 

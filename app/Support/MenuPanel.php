@@ -8,6 +8,8 @@ use App\Filament\Pages\Pedoman as HalamanPedoman;
 use App\Filament\Pages\Pengaturan;
 use App\Filament\Pages\PengesahanWarga;
 use App\Filament\Pages\Persetujuan;
+use App\Filament\Pages\PindaiHadir;
+use App\Filament\Pages\RekapLatihan;
 use App\Filament\Resources\Anggota\AnggotaResource;
 use App\Filament\Resources\BukuKas\BukuKasResource;
 use App\Filament\Resources\Galeri\GaleriResource;
@@ -39,11 +41,14 @@ class MenuPanel
         ['Anggota', Heroicon::OutlinedUsers,
             [AnggotaResource::class => 'Daftar anggota', PengesahanWarga::class => 'Pengesahan'],
             []],
+        ['Pindai hadir', Heroicon::OutlinedQrCode,
+            [PindaiHadir::class => 'Pindai hadir'],
+            []],
         ['Kas', Heroicon::OutlinedBanknotes,
             [TagihanResource::class => 'Tagihan', VerifikasiResource::class => 'Bukti transfer', BukuKasResource::class => 'Buku kas', LaporanKas::class => 'Laporan'],
             [KumpulanResource::class => 'Kumpulan dana', PeriodKasResource::class => 'Bulan iuran']],
         ['Latihan', Heroicon::OutlinedClipboardDocumentCheck,
-            [Absensi::class => 'Absensi', MateriResource::class => 'Video jurus', HalamanPedoman::class => 'Pedoman'],
+            [Absensi::class => 'Absensi', RekapLatihan::class => 'Rekap', MateriResource::class => 'Video jurus', HalamanPedoman::class => 'Pedoman'],
             [KategoriMateriResource::class => 'Kategori video']],
         ['Kabar', Heroicon::OutlinedNewspaper,
             [TulisanResource::class => 'Kabar', GaleriResource::class => 'Galeri'],

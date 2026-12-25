@@ -164,7 +164,7 @@ class Dasbor extends Dashboard
     private function palingSering(User $user): array
     {
         return array_slice(array_values(array_filter([
-            [Absensi::class, 'Isi absensi', Heroicon::OutlinedClipboardDocumentCheck, true],
+            [PindaiHadir::class, 'Pindai hadir', Heroicon::OutlinedQrCode, true],
             [BukuKasResource::class, 'Catat uang', Heroicon::OutlinedBanknotes, $user->punya('kas')],
             [AnggotaResource::class, 'Cari anggota', Heroicon::OutlinedUsers, true],
             [TulisanResource::class, 'Tulis kabar', Heroicon::OutlinedPencilSquare, true],

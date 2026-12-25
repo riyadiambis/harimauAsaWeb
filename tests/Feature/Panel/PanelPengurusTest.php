@@ -425,7 +425,7 @@ class PanelPengurusTest extends TestCase
         Member::factory()->create(['status' => 'pending']);
 
         $this->actingAs($this->pengurus('is_sekben'))->get('/admin')->assertOk()
-            ->assertSee('pendaftar menunggu persetujuan')->assertSee('Dana kas sekarang')->assertSee('Catat uang')->assertSee('Isi absensi');
+            ->assertSee('pendaftar menunggu persetujuan')->assertSee('Dana kas sekarang')->assertSee('Catat uang')->assertSee('Pindai hadir');
 
         // Guru Besar membaca kas, tetapi tidak ditawari mengubahnya.
         $this->actingAs($this->pengurus('is_guru_besar'))->get('/admin')->assertOk()

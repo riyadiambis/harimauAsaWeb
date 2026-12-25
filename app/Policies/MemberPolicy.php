@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Member;
 use App\Models\User;
+use App\Support\CatatHadir;
 use App\Support\Pengesahan;
 use App\Support\Pucuk;
 
@@ -125,6 +126,6 @@ class MemberPolicy
     public function catatHadir(User $user, Member $member): bool
     {
         return $member->status === 'aktif' && $member->ranting_id !== null
-            && ($user->is_guru_besar || $user->punya('absensi', $member));
+            && CatatHadir::boleh($user, $member->ranting_id);
     }
 }

@@ -3,15 +3,19 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Absensi;
+use App\Filament\Pages\PindaiHadir;
+use App\Filament\Pages\RekapLatihan;
 use App\Filament\Resources\Anggota\Pages\ListAnggota;
 use App\Models\Kehadiran;
 use App\Models\Latihan;
 use App\Models\Member;
 use App\Models\Ranting;
 use App\Models\User;
+use App\Support\KodeLangsung;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 /** BR-42, BR-43, BR-44. */
@@ -155,5 +159,68 @@ class LatihanDanKartuTest extends TestCase
         $this->artisan('akun-uji:hapus', ['--ya' => true])->assertSuccessful();
         $this->assertDatabaseCount('latihan', 0);
         $this->assertDatabaseCount('riwayat_sabuk', 0);
+    }
+
+    public function test_pelatih_memindai_beruntun_di_rantingnya(): void
+    {
+        [$r, $lain] = Ranting::factory()->count(2)->create();
+        $pelatih = $this->anggota($r)->user;
+        $pelatih->forceFill(['hak' => ['absensi']])->save();
+        [$siswa, $tamu, $tanpaHp] = [$this->anggota($r), $this->anggota($lain, ['tingkatan' => 'merah_warga_1', 'tingkat_keanggotaan' => 'warga', 'no_warga' => '00000912']), $this->anggota($r)];
+
+        $this->actingAs($this->anggota($r)->user)->get('/admin/pindai')->assertForbidden();
+        $this->actingAs($pelatih->fresh())->get('/admin/pindai')->assertOk()->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()')->assertDontSee($lain->nama);
+        $this->get('/')->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+
+        $hal = Livewire::test(PindaiHadir::class)->assertSet('ranting', $r->id)->assertSee('Hadir hari ini: 0');
+        $baca = fn (string $isi): array => $hal->instance()->catat($isi);
+        $qr = KodeLangsung::alamat($siswa);
+        $this->assertSame(['hasil' => 'baru', 'nama' => $siswa->user->nama, 'ket' => ''], $baca($qr));
+        $this->assertSame('sudah', $baca($qr)['hasil']);
+        $this->assertSame("Tamu dari {$lain->nama}", $baca(route('kartu.periksa', $tamu->kodeKartu()))['ket']);
+        $this->assertSame('gagal', $baca('https://contoh.id/x')['hasil']);
+        $this->assertSame('gagal', $baca(route('kartu.periksa', str_repeat('a', 32)))['hasil']);
+        // Siswa tidak bisa menitipkan gambar QR-nya.
+        $this->assertSame('gagal', $baca(route('kartu.periksa', $siswa->kode_kartu))['hasil']);
+        $this->travel(2)->minutes();
+        $this->assertSame('gagal', $baca($qr)['hasil']);
+
+        $hal->call('tandai', $tanpaHp->id)->assertSee('Hadir hari ini: 3');
+        $hal->call('batalkan', $tamu->id)->assertSee('Hadir hari ini: 2')->assertDontSee($tamu->user->nama);
+        $this->assertSame([$r->id], Latihan::pluck('ranting_id')->all());
+
+        // Ranting yang dipaksakan dari browser ditolak.
+        $hal->set('ranting', $lain->id)->assertSet('ranting', $r->id);
+        $hal->instance()->ranting = $lain->id;
+        $this->assertThrows(fn () => $baca($qr), HttpException::class);
+    }
+
+    public function test_batal_terakhir_tidak_meninggalkan_latihan_kosong(): void
+    {
+        $r = Ranting::factory()->create();
+        $m = $this->anggota($r);
+        $this->actingAs($this->pengurus());
+        Livewire::test(PindaiHadir::class)->set('ranting', $r->id)->call('tandai', $m->id)->call('batalkan', $m->id);
+        $this->assertSame(0, Latihan::count());
+    }
+
+    public function test_rekap_bulanan_menghitung_sejak_bergabung(): void
+    {
+        $this->travelTo('2026-12-25 10:00');
+        $r = Ranting::factory()->create();
+        [$lama, $baru] = [$this->anggota($r, ['tanggal_gabung' => '2025-01-01']), $this->anggota($r, ['tanggal_gabung' => '2026-12-10'])];
+
+        foreach (['2026-11-30', '2026-12-05', '2026-12-12', '2026-12-19'] as $i => $tanggal) {
+            $l = Latihan::create(['ranting_id' => $r->id, 'tanggal' => $tanggal]);
+            $l->kehadiran()->create(['member_id' => $lama->id, 'status' => $i === 3 ? 'izin' : 'hadir']);
+            $i >= 2 && $l->kehadiran()->create(['member_id' => $baru->id, 'status' => 'hadir']);
+        }
+
+        $this->actingAs($this->pengurus());
+        Livewire::test(RekapLatihan::class)->set('ranting', $r->id)->assertSee('3 kali latihan')
+            ->assertViewHas('orang', fn ($o): bool => $o->firstWhere('nama', $lama->user->nama)['hadir'] === 2 && $o->firstWhere('nama', $lama->user->nama)['jumlah'] === 3
+                && $o->firstWhere('nama', $baru->user->nama)['jumlah'] === 2)
+            ->set('bulan', '2026-11')->assertSee('1 kali latihan')
+            ->set('bulan', 'ngawur')->assertSet('bulan', '2026-12');
     }
 }
