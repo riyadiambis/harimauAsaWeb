@@ -300,10 +300,10 @@ class Member extends Model
             ])->values()->toBase();
     }
 
-    /** BR-44: hanya anggota aktif yang sudah punya NIA. */
+    /** BR-63: hanya Warga aktif. Siswa cukup bernomor, supaya tidak dikira Warga. */
     public function berhakKartu(): bool
     {
-        return $this->status === 'aktif' && $this->nia !== null && $this->user !== null;
+        return $this->berkartuWarga() && $this->status === 'aktif' && $this->nia !== null && $this->user !== null;
     }
 
     /** BR-61: sabuk merah ke atas berarti Warga, jadi tingkatnya tidak dipilih terpisah. */
@@ -318,7 +318,7 @@ class Member extends Model
         return (self::URUTAN_TINGKATAN[$tingkatan] ?? 0) >= 4;
     }
 
-    /** BR-57: Warga memegang Kartu Tanda Warga, yang lain Kartu Siswa. */
+    /** Sudah disahkan sabuknya sebagai Warga, jadi berhak atas Kartu Tanda Warga. */
     public function berkartuWarga(): bool
     {
         return $this->tingkat_keanggotaan === 'warga';

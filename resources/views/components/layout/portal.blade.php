@@ -23,7 +23,7 @@
 
 <x-layout.dasar :judul="$judul" class="bg-dalam md:bg-malam">
     <div class="md:grid md:min-h-screen md:grid-cols-[248px_minmax(0,1fr)]">
-        <div class="hidden px-4 py-7 text-awan md:block">
+        <div class="samping hidden px-4 py-7 text-awan md:block">
             <div class="sticky top-7 flex flex-col gap-6">
                 <x-logo class="gap-2.5 px-2 text-[21px]" />
 

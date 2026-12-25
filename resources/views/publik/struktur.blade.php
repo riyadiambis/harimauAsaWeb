@@ -24,7 +24,7 @@
                 <p class="rounded-kartu bg-surface p-6">Susunan pengurus belum diisi.</p>
             @else
                 <x-bagan :$bagan />
-                <ul class="flex flex-col gap-2 lg:hidden">@foreach ($bagan as $j)<x-bagan-hp :jabatan="$j" />@endforeach</ul>
+                <ul data-bagan-hp class="flex flex-col gap-2 lg:hidden">@foreach ($bagan as $j)<x-bagan-hp :jabatan="$j" />@endforeach</ul>
             @endif
         </section>
 

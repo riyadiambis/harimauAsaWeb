@@ -50,7 +50,7 @@ class PortalAnggotaTest extends TestCase
             ->assertSee('Kartu Tanda Warga')->assertSee(route('materi'), false)->assertDontSee('Cara menjadi Warga');
 
         $this->actingAs($this->orang('anggota'))->get('/dashboard')->assertOk()
-            ->assertSee('Cara menjadi Warga')->assertSee('Kartu Siswa')->assertDontSee(route('materi'), false);
+            ->assertSee('Cara menjadi Warga')->assertSee('Siswa, belum Warga')->assertDontSee(route('materi'), false);
     }
 
     public function test_pengumuman_khusus_anggota_tampil_di_dasbor(): void

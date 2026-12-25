@@ -44,13 +44,19 @@ class KartuWargaTest extends TestCase
         return $member->fresh();
     }
 
-    public function test_warga_mendapat_kartu_tanda_warga_dan_anggota_mendapat_kartu_siswa(): void
+    public function test_hanya_warga_yang_berkartu(): void
     {
         $this->actingAs($this->warga('merah_warga_2')->user)->get(route('kartu'))->assertOk()
             ->assertSee('Kartu Tanda Warga')->assertSee('00000912')->assertSee('Warga Tingkat II')->assertSee('Menunggu pengesahan Guru Besar')->assertDontSee('Unduh kartu');
 
-        $this->actingAs($this->biasa()->user)->get(route('kartu'))->assertOk()
-            ->assertSee('Kartu Siswa')->assertSee('Hitam polos')->assertSee('Pasang foto')->assertDontSee('Warga Tingkat');
+        // BR-63: siswa hanya bernomor. Alamat kartunya, unggah fotonya, dan QR lamanya tertutup.
+        $siswa = $this->biasa();
+        $kode = $siswa->kodeKartu();
+        $this->actingAs($siswa->user)->get(route('kartu'))->assertNotFound();
+        $this->post(route('kartu.foto.pasang', $siswa), ['foto' => UploadedFile::fake()->image('a.jpg', 600, 900)])->assertNotFound();
+        $this->get(route('kartu.periksa', $kode))->assertNotFound()->assertDontSee($siswa->user->nama);
+        $this->get(route('dasbor'))->assertOk()->assertSee('Siswa, belum Warga')->assertSee('Nomor siswa')->assertSee($siswa->nia)
+            ->assertDontSee('data:image/svg+xml', false)->assertDontSee('Unduh kartu')->assertDontSee('Kartu Siswa');
     }
 
     public function test_foto_dipotong_disimpan_privat_dan_yang_lama_dihapus(): void

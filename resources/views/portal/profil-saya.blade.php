@@ -15,7 +15,7 @@
                     @foreach (array_filter([
                         'Nama' => $user->nama,
                         'Nomor warga' => $warga ? ($member->no_warga ?? 'Belum diisi pengurus') : null,
-                        'Nomor induk' => $member?->nia ?? 'Belum terbit',
+                        ($warga ? 'Nomor induk' : 'Nomor siswa') => $member?->nia ?? 'Belum terbit',
                         'Ranting' => $member?->ranting?->nama ?? 'Belum diisi',
                         'Username' => $user->username,
                         'Bergabung' => $member?->tanggal_gabung?->translatedFormat('j F Y'),

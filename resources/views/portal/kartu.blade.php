@@ -1,9 +1,5 @@
-@php
-    $judul = $member->berkartuWarga() ? 'Kartu Tanda Warga' : 'Kartu Siswa';
-@endphp
-
-<x-layout.portal :judul="$judul" aktif="saya">
-    <x-kepala-portal :judul="$judul" :pengantar="$milikku ? 'Tunjukkan dari HP. Yang memindai QR-nya melihat kartumu masih berlaku atau tidak.' : 'Milik '.$member->user->nama.'.'" :kembali="$milikku ? route('profil-saya') : url('/admin/anggota')" />
+<x-layout.portal judul="Kartu Tanda Warga" aktif="saya">
+    <x-kepala-portal judul="Kartu Tanda Warga" :pengantar="$milikku ? 'Tunjukkan dari HP. Yang memindai QR-nya melihat kartumu masih berlaku atau tidak.' : 'Milik '.$member->user->nama.'.'" :kembali="$milikku ? route('dasbor') : url('/admin/anggota')" />
 
     <x-lembar class="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-7">
         @if (session('status'))
@@ -11,18 +7,12 @@
         @endif
 
             <div class="flex flex-col gap-5">
-                <x-kartu-silat data-kartu :$member :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" />
+                <div data-kilau class="kilau"><x-kartu-silat data-kartu :$member :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" /></div>
 
-                @unless ($member->berkartuWarga())
-                    <p>Warna kartunya mengikuti sabuk. Begitu disahkan, ia berganti menjadi Kartu Tanda Warga.</p>
-                @endunless
+                <p class="rounded-kontrol px-5 py-4 {{ $sah ? 'bg-state-paid-latar text-state-paid' : 'bg-state-due-latar text-state-due' }}">@if ($sah)<strong>Disahkan {{ $member->disahkan_oleh }}</strong>, Guru Besar, {{ $member->disahkan_pada->translatedFormat('j F Y') }}. Parafnya terbaca saat QR dipindai.@elseif (App\Support\Pengesahan::siap($member))<strong>Menunggu pengesahan Guru Besar.</strong> Kartunya bisa diunduh sesudah disahkan.@else<strong>Belum bisa disahkan.</strong> Nomor warga, sabuk, atau tanggal pengesahannya belum lengkap. Hubungi pengurus.@endif</p>
 
-                @if ($member->berkartuWarga())
-                    <p class="rounded-kontrol px-5 py-4 {{ $sah ? 'bg-state-paid-latar text-state-paid' : 'bg-state-due-latar text-state-due' }}">@if ($sah)<strong>Disahkan {{ $member->disahkan_oleh }}</strong>, Guru Besar, {{ $member->disahkan_pada->translatedFormat('j F Y') }}. Parafnya terbaca saat QR dipindai.@elseif (App\Support\Pengesahan::siap($member))<strong>Menunggu pengesahan Guru Besar.</strong> Kartunya bisa diunduh sesudah disahkan.@else<strong>Belum bisa disahkan.</strong> Nomor warga, sabuk, atau tanggal pengesahannya belum lengkap. Hubungi pengurus.@endif</p>
-                @endif
-
-                @if ($sah || ! $member->berkartuWarga())
-                <div x-data="unduhKartu('{{ Str::slug($judul.' '.($member->no_warga ?? $member->nia)) }}.png')" class="flex flex-col gap-3">
+                @if ($sah)
+                <div x-data="unduhKartu('{{ Str::slug('Kartu Tanda Warga '.$member->no_warga) }}.png')" class="flex flex-col gap-3">
                     <x-tombol tipe="button" x-on:click="unduh()" x-bind:disabled="sibuk"><span x-text="sibuk ? 'Menyiapkan gambar' : 'Unduh kartu'">Unduh kartu</span></x-tombol>
                     <p x-show="galat" x-text="galat" x-cloak role="alert" class="font-semibold text-state-late"></p>
                 </div>
@@ -47,7 +37,7 @@
                             <canvas x-ref="bingkai" width="520" height="800" tabindex="0" role="img" aria-label="Foto di bingkai kartu. Geser dengan jari atau tombol panah."
                                 x-on:pointerdown="$el.setPointerCapture($event.pointerId)" x-on:pointermove="tarik($event)"
                                 x-on:keydown.left.prevent="geser(16, 0)" x-on:keydown.right.prevent="geser(-16, 0)" x-on:keydown.up.prevent="geser(0, 16)" x-on:keydown.down.prevent="geser(0, -16)"
-                                class="mx-auto w-52 cursor-grab touch-none {{ $member->berkartuWarga() ? 'segi-enam-tegak' : 'rounded-[20px_20px_44px_20px]' }} active:cursor-grabbing"></canvas>
+                                class="mx-auto w-52 cursor-grab touch-none segi-enam-tegak active:cursor-grabbing"></canvas>
                             <label class="flex flex-col gap-2 font-bold">Perbesar
                                 <input type="range" min="1" max="3" step="0.02" x-model.number="zum" x-on:input="gambarkan()" class="h-12 w-full accent-[var(--color-nila)]">
                             </label>
@@ -69,7 +59,7 @@
         @if ($milikku)
             <section aria-labelledby="judul-qr" class="rounded-kartu bg-surface-alt p-6">
                 <h2 id="judul-qr" class="font-judul text-[24px] font-bold">Yang terlihat saat dipindai</h2>
-                <p class="mt-2">{{ $member->berkartuWarga() ? 'Nama, NIW, kedudukan, ranting, dan paraf Guru Besar.' : 'Nama, nomor induk, sabuk, dan rantingmu.' }} Nomor HP dan urusan kas tidak ikut.</p>
+                <p class="mt-2">Nama, NIW, kedudukan, ranting, dan paraf Guru Besar. Nomor HP dan urusan kas tidak ikut.</p>
                 <p class="mt-3">Kalau gambar kartumu tersebar, ganti kodenya.</p>
                 <form method="POST" action="{{ route('kartu.ganti') }}" class="mt-5">
                     @csrf

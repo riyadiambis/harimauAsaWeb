@@ -3,7 +3,7 @@
      ada di Beranda saya. --}}
 @php($pengelola = auth()->user()?->punyaHakAkses() ?? false)
 
-<div {{ $attributes->merge(['class' => 'mx-auto flex w-full max-w-[1320px] items-center gap-2 px-5 pt-7 md:gap-6 md:px-10']) }}>
+<div {{ $attributes->merge(['class' => 'kepala mx-auto flex w-full max-w-[1320px] items-center gap-2 px-5 pt-7 md:gap-6 md:px-10']) }}>
     <x-logo class="mr-auto flex-none {{ $pengelola ? 'max-md:text-[0px]' : '' }}" />
 
     <nav aria-label="Menu utama" class="hidden h-12 items-center gap-1 rounded-full bg-malam/75 px-3 font-semibold md:flex">

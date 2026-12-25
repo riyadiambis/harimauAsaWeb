@@ -118,14 +118,14 @@ class LatihanDanKartuTest extends TestCase
 
     public function test_kartu_berlaku_selama_aktif_dan_kodenya_bisa_diganti(): void
     {
-        $m = $this->anggota();
+        $m = $this->anggota(null, ['tingkatan' => 'merah_warga_1', 'tingkat_keanggotaan' => 'warga', 'no_warga' => '00000912']);
         $m->user->update(['no_hp' => '081234567890']);
-        $this->actingAs($m->user)->get('/kartu')->assertOk()->assertSee($m->nia)->assertSee('data:image/svg+xml', false);
+        $this->actingAs($m->user)->get('/kartu')->assertOk()->assertSee('00000912')->assertSee('data:image/svg+xml', false);
         $lama = $m->fresh()->kode_kartu;
         $this->assertSame(32, strlen($lama));
 
         auth()->logout();
-        $this->get("/kartu/{$lama}")->assertOk()->assertSee('Kartu berlaku')->assertSee($m->user->nama)
+        $this->get("/kartu/{$lama}")->assertOk()->assertSee('belum disahkan')->assertSee($m->user->nama)
             ->assertDontSee('081234567890')->assertDontSee($m->user->username)->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
         $this->actingAs($m->user->fresh())->post('/kartu')->assertRedirect('/kartu');

@@ -99,9 +99,7 @@
         <div class="bg-nila text-senja"><x-tepi /></div>
         <section id="asal-usul" class="bg-senja px-5 pt-8 pb-10 text-malam md:px-10 md:pt-12 md:pb-20">
             <div class="mx-auto grid max-w-[1240px] gap-6 md:grid-cols-2 md:gap-20">
-                <blockquote class="font-judul text-[clamp(38px,4.8vw,64px)] leading-[1.12] font-bold text-balance">
-                    Semakin berilmu, semakin merunduk.
-                </blockquote>
+                <blockquote class="font-judul text-[clamp(38px,4.8vw,64px)] leading-[1.12] font-bold text-balance" data-runduk>@foreach (explode(' ', 'Semakin berilmu, semakin merunduk.') as $kata)<span class="inline-block">{{ $kata }}</span> @endforeach</blockquote>
                 <div class="flex max-w-[36em] flex-col gap-4 md:text-[18px]">
                     <h2 class="text-judul-kartu">Asal-usul</h2>
                     <p>Mpom Bahri melatih dan mewariskan ilmu kuntau. Ahmad Syifa Aqmal kemudian menyusunnya menjadi pencak silat yang lebih terstruktur.</p>
@@ -125,11 +123,11 @@
                 {{-- ART Pasal 1. --}}
                 <div class="grid grid-cols-2 gap-2 md:gap-4">
                     <div class="flex flex-col gap-5 rounded-[40px_16px_40px_16px] bg-senja p-5 text-malam md:p-8">
-                        <img src="{{ asset('gambar/latihan-sore.webp') }}" alt="" width="96" height="96" class="size-20 rounded-full md:size-24">
+                        <img src="{{ asset('gambar/latihan-sore.webp') }}" data-terbit alt="" width="96" height="96" class="size-20 rounded-full md:size-24">
                         <p><span class="font-semibold">Sore</span><span class="block font-judul text-[40px] leading-[1.16] font-bold md:text-[52px]">16.00</span> <span class="font-semibold">sampai 18.00</span></p>
                     </div>
                     <div class="flex flex-col gap-5 rounded-[16px_40px_16px_40px] bg-brand p-5 text-surface md:p-8">
-                        <img src="{{ asset('gambar/latihan-malam.webp') }}" alt="" width="96" height="96" class="size-20 rounded-full md:size-24">
+                        <img src="{{ asset('gambar/latihan-malam.webp') }}" data-terbit alt="" width="96" height="96" class="size-20 rounded-full md:size-24">
                         <p><span class="font-semibold">Malam</span><span class="block font-judul text-[40px] leading-[1.16] font-bold md:text-[52px]">20.00</span> <span class="font-semibold">sampai 22.00</span></p>
                     </div>
                 </div>
@@ -161,7 +159,7 @@
                 >
                 <div class="flex flex-col gap-4">
                     <h2 class="font-judul text-judul-bagian">Kegiatan rutin</h2>
-                    <dl>
+                    <dl data-urut>
                         @foreach ($kegiatan as [$nama, $kapan])
                             <div class="border-t border-panel-aktif py-4">
                                 <dt class="text-judul-kartu">{{ $nama }}</dt>
@@ -181,7 +179,7 @@
                         <h2 class="font-judul text-judul-bagian">Kabar</h2>
                         <x-tautan :href="route('kabar')" class="flex min-h-12 items-center">Semua kabar</x-tautan>
                     </div>
-                    <div class="grid gap-7 md:grid-cols-3">
+                    <div data-urut class="grid gap-7 md:grid-cols-3">
                         @foreach ($kabar as $post)
                             <x-kartu-kabar :post="$post" />
                         @endforeach
@@ -197,7 +195,7 @@
                         <h2 class="font-judul text-judul-bagian">Galeri</h2>
                         <a href="{{ route('galeri') }}" class="flex min-h-12 items-center font-bold underline underline-offset-4">Semua foto</a>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
+                    <div data-urut class="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
                         @foreach ($galeri as $foto)
                             <img src="{{ $foto->urlKecil() }}" alt="{{ $foto->keterangan }}" loading="lazy" class="aspect-square w-full rounded-kartu object-cover">
                         @endforeach
@@ -221,7 +219,7 @@
                 {{-- AD Pasal 11. --}}
                 <div>
                     <h3 class="text-judul-kartu">Syarat jadi anggota</h3>
-                    <ul class="mt-3 flex list-disc flex-col gap-2 pl-5">
+                    <ul data-urut class="mt-3 flex list-disc flex-col gap-2 pl-5">
                         <li>Berumur paling muda 14 tahun atau kelas 3 SMP</li>
                         <li>Bersedia ikut latihan dan pembinaan</li>
                         <li>Bersedia mengikuti aturan tertulis perguruan</li>

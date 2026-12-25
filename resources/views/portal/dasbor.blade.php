@@ -15,14 +15,26 @@
             <p role="status" class="rounded-kontrol bg-state-paid-latar px-5 py-4 font-semibold text-state-paid lg:col-span-full">{{ session('status') }}</p>
         @endif
 
-        <section aria-label="Kartumu" class="flex flex-col gap-3">
-            @if ($qr)
-                <x-kartu-silat :$member :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" />
+        @if ($qr)
+            <section aria-label="Kartumu" class="flex flex-col gap-3">
+                <div data-kilau class="kilau"><x-kartu-silat :$member :$qr :foto="$member->foto_kartu ? route('kartu.foto', ['member' => $member, 'v' => substr(md5($member->foto_kartu), 0, 8)]) : null" /></div>
                 <a href="{{ route('kartu') }}" class="tekan flex min-h-14 items-center justify-between gap-2 rounded-kontrol bg-surface px-5 font-bold">{{ $member->foto_kartu ? 'Unduh kartu atau ganti foto' : 'Pasang foto di kartumu' }}<x-ikon nama="lanjut" class="size-5 flex-none" /></a>
-            @else
-                <p class="rounded-kartu bg-surface p-6">Kartumu muncul di sini sesudah keanggotaanmu aktif.</p>
-            @endif
-        </section>
+            </section>
+        @elseif ($member?->status === 'aktif' && ! $warga)
+            {{-- BR-63: siswa tidak berkartu. Tanpa lambang, foto, dan QR, supaya tangkapan layarnya tidak dikira kartu. --}}
+            @php($sabuk = App\Support\Sabuk::ke($member->tingkatan_urutan))
+            <section aria-labelledby="judul-siswa" class="rounded-kartu bg-surface p-7">
+                <h2 id="judul-siswa" class="font-judul text-[24px] font-bold">Siswa, belum Warga</h2>
+                <div data-ikat aria-hidden="true" class="mt-4"><div><span class="block h-7 w-full rounded-[6px] border-2 border-malam {{ $sabuk['warna'] }}"></span></div></div>
+                <dl class="mt-3">
+                    @foreach (['Nomor siswa' => $member->nia ?? 'Belum terbit', 'Sabuk' => $sabuk['nama'], 'Ranting' => $member->ranting?->nama ?? 'Belum diisi'] as $nama => $isi)
+                        <div class="flex justify-between gap-4 border-line py-3 not-last:border-b"><dt class="flex-none text-ink-muted">{{ $nama }}</dt><dd class="min-w-0 text-right font-bold tabular-nums">{{ $isi }}</dd></div>
+                    @endforeach
+                </dl>
+            </section>
+        @else
+            <p class="rounded-kartu bg-surface p-6">Datamu muncul di sini sesudah keanggotaanmu aktif.</p>
+        @endif
 
         <div class="flex flex-col gap-5">
             @foreach ($belum as $t)
@@ -71,7 +83,7 @@
             <div x-data>
                 <button type="button" x-on:click="$refs.tanya.showModal()" class="tekan flex min-h-14 w-full cursor-pointer items-center justify-between rounded-kontrol bg-surface px-5 font-bold">Keluar<x-ikon nama="keluar" /></button>
 
-                <dialog x-ref="tanya" x-on:click.self="$el.close()" aria-labelledby="judul-keluar" class="m-auto w-[min(92vw,400px)] rounded-kartu bg-surface p-7 text-ink backdrop:bg-malam/70">
+                <dialog x-ref="tanya" x-on:click.self="$el.close()" aria-labelledby="judul-keluar" class="tanya m-auto w-[min(92vw,400px)] rounded-kartu bg-surface p-7 text-ink backdrop:bg-malam/70">
                     <h2 id="judul-keluar" class="font-judul text-[26px] leading-tight font-bold">Keluar dari akunmu?</h2>
                     <p class="mt-2">Untuk masuk lagi kamu perlu username dan kata sandi.</p>
                     <div class="mt-6 grid grid-cols-2 gap-3">

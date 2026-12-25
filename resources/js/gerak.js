@@ -24,6 +24,25 @@ const saatTerlihat = (pilih, kerja) => {
     document.querySelectorAll(pilih).forEach((el) => pengamat.observe(el));
 };
 
+// Untuk isi yang datang dari bawah: geraknya disiapkan dan ditahan di awal, lalu
+// diputar saat sudah masuk cukup jauh, supaya tidak selesai sebelum dilihat.
+const saatDigulir = (pilih, kerja) => {
+    const siap = new Map();
+    const pengamat = new IntersectionObserver((masuk) => {
+        masuk.filter((m) => m.isIntersecting).forEach((m, i) => {
+            pengamat.unobserve(m.target);
+            setTimeout(() => siap.get(m.target).forEach((gerak) => gerak.play()), i * 70);
+        });
+    }, { rootMargin: '0px 0px -14% 0px' });
+
+    document.querySelectorAll(pilih).forEach((el) => {
+        const gerak = [kerja(el)].flat().filter(Boolean);
+        gerak.forEach((g) => g.pause());
+        siap.set(el, gerak);
+        pengamat.observe(el);
+    });
+};
+
 // Lampu lamin dinyalakan dari Januari ke Desember.
 const nyalakanLamin = (rumah) => {
     rumah.querySelectorAll('li').forEach((bulan, i) => {
@@ -103,6 +122,29 @@ const hitungNaik = (el) => {
     requestAnimationFrame(langkah);
 };
 
+// Kartu mendarat miring lalu tegak, disusul cahaya yang menyapu sekali.
+// Di komputer ia ikut condong ke arah kursor.
+const kilaukan = (kartu) => {
+    jalankan(kartu, [
+        { opacity: 0, transform: 'perspective(1100px) translateY(40px) rotateX(24deg) rotateZ(-2deg)' },
+        { opacity: 1, offset: 0.35 },
+        { transform: 'perspective(1100px)' },
+    ], 820);
+    jalankan(kartu, [{ transform: 'translateX(-130%) skewX(-18deg)' }, { transform: 'translateX(330%) skewX(-18deg)' }], 1100, { delay: 620, easing: 'ease-in-out', pseudoElement: '::after' });
+
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        return;
+    }
+
+    kartu.addEventListener('pointermove', (e) => {
+        const k = kartu.getBoundingClientRect();
+        const x = (e.clientX - k.left) / k.width - 0.5;
+        const y = (e.clientY - k.top) / k.height - 0.5;
+        kartu.style.transform = `perspective(1100px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg)`;
+    });
+    kartu.addEventListener('pointerleave', () => { kartu.style.transform = ''; });
+};
+
 export function pasangGerak(tenang) {
     // Dibaca CSS untuk gerak yang terus berjalan (kunang-kunang, napas, ombak).
     document.documentElement.classList.toggle('gerak', !tenang());
@@ -146,6 +188,35 @@ export function pasangGerak(tenang) {
         { transform: 'scaleX(0)', transformOrigin: '0 50%' },
         { transform: 'none', transformOrigin: '0 50%' },
     ], 620));
+
+    saatTerlihat('[data-kilau]', kilaukan);
+
+    // Peribahasanya merunduk seperti padi berisi, kata demi kata, lalu tegak lagi.
+    saatDigulir('[data-runduk]', (kalimat) => [...kalimat.children].map((kata, i, semua) => jalankan(kata, [
+        { transform: 'none', transformOrigin: '0 100%' },
+        { transform: `rotate(${i === semua.length - 1 ? 15 : 8}deg)`, transformOrigin: '0 100%', offset: 0.45 },
+        { transform: 'none', transformOrigin: '0 100%' },
+    ], i === semua.length - 1 ? 1700 : 1100, { delay: 250 + i * 170, easing: 'ease-in-out' })));
+
+    // Matahari dan bulan jam latihan terbit dari bawah kartunya.
+    saatDigulir('[data-terbit]', (gambar) => jalankan(gambar, [
+        { transform: 'translateY(70px) rotate(-50deg) scale(.7)', opacity: 0 },
+        { opacity: 1, offset: 0.3 },
+        { transform: 'none' },
+    ], 900));
+
+    // Isi daftar menyusul satu per satu.
+    saatDigulir('[data-urut]', (daftar) => [...daftar.children].map((isi, i) => jalankan(isi, [
+        { opacity: 0, transform: 'translateY(22px)' },
+        { opacity: 1, transform: 'none' },
+    ], 480, { delay: i * 90, easing: HALUS })));
+
+    // Bagan di HP membuka mengikuti guliran.
+    saatDigulir('[data-bagan-hp] summary, [data-bagan-hp] li > div', (kotak) => jalankan(kotak, [
+        { opacity: 0, transform: 'translateX(-26px)' },
+        { opacity: 1, offset: 0.5 },
+        { transform: 'none' },
+    ], 480));
 
     // Cap kuitansi ditekan ke kertas.
     document.querySelectorAll('[data-cap]').forEach((el) => jalankan(el.parentElement, [

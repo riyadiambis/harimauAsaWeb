@@ -21,7 +21,7 @@ class Pengesahan
     /** Data kartunya sudah lengkap untuk disahkan? */
     public static function siap(Member $member): bool
     {
-        return $member->berhakKartu() && $member->berkartuWarga() && $member->tingkatan_urutan >= 4
+        return $member->berhakKartu() && $member->tingkatan_urutan >= 4
             && $member->no_warga !== null && $member->tanggal_naik_warga !== null;
     }
 
