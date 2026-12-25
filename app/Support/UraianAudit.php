@@ -55,6 +55,9 @@ class UraianAudit
         'pengaturan' => 'Diubah',
         'disahkan' => 'Kartu disahkan',
         'cocokkan_saldo' => 'Saldo dicocokkan',
+        'hadir_diubah' => 'Kehadiran diubah',
+        'hadir_dihapus' => 'Kehadiran dihapus',
+        'keberatan_ditutup' => 'Keberatan ditutup',
     ];
 
     /** @var array<string, string> */

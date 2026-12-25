@@ -23,7 +23,7 @@
                     <ul class="mt-4">
                         @foreach ($orang as $o)
                             <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-2 border-line py-4 not-last:border-b md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_9rem]">
-                                <span class="min-w-0"><span class="block font-bold">{{ $o['nama'] }}</span>@if ($o['tamu'])<span class="block text-label text-ink-muted">Tamu dari ranting lain</span>@endif</span>
+                                <span class="min-w-0"><span class="block font-bold">{{ $o['nama'] }}</span>@if ($o['tamu'])<span class="block text-label text-ink-muted">Tamu dari ranting lain</span>@endif @if ($o['asal'])<span class="block text-label text-ink-muted">{{ $o['asal'] }}</span>@endif</span>
                                 <span class="text-right font-bold tabular-nums md:order-last">{{ $o['hadir'] }} dari {{ $o['jumlah'] }}@if ($o['izin'])<span class="block text-label font-medium text-ink-muted">{{ $o['izin'] }} izin</span>@endif</span>
                                 <span aria-hidden="true" class="col-span-full h-3 overflow-hidden rounded-full bg-surface-alt md:col-span-1"><span class="block h-full rounded-full bg-action" style="width: {{ $o['persen'] ?? 0 }}%"></span></span>
                             </li>

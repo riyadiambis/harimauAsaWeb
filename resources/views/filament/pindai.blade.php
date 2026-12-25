@@ -42,7 +42,7 @@
                         <ul class="mt-2 max-h-[26rem] overflow-y-auto" tabindex="0" aria-label="Yang sudah hadir">
                             @foreach ($hadir as $m)
                                 <li wire:key="hadir-{{ $m->id }}" class="flex min-h-14 items-center justify-between gap-3 border-line not-last:border-b">
-                                    <span class="min-w-0"><span class="block font-bold">{{ $m->user->nama }}</span>@if ($m->ranting_id !== (int) $ranting)<span class="block text-label text-ink-muted">Tamu{{ $m->ranting ? ' dari '.$m->ranting->nama : '' }}</span>@endif</span>
+                                    <span class="min-w-0"><span class="block font-bold">{{ $m->user->nama }}</span>@if ($ket = implode(', ', array_filter([$m->ranting_id !== (int) $ranting ? 'Tamu'.($m->ranting ? ' dari '.$m->ranting->nama : '') : null, ($c = $cara->get($m->id)) !== 'qr' ? (App\Models\Kehadiran::CARA[$c] ?? null) : null])))<span class="block text-label text-ink-muted">{{ $ket }}</span>@endif</span>
                                     <button type="button" wire:click="batalkan({{ $m->id }})" class="min-h-12 flex-none cursor-pointer px-2 font-bold underline underline-offset-4" aria-label="Batalkan hadir {{ $m->user->nama }}">Batalkan</button>
                                 </li>
                             @endforeach

@@ -13,6 +13,7 @@ use App\Filament\Resources\Tulisan\TulisanResource;
 use App\Filament\Resources\Verifikasi\VerifikasiResource;
 use App\Models\Invoice;
 use App\Models\Jabatan;
+use App\Models\Kehadiran;
 use App\Models\Member;
 use App\Models\MutasiKas;
 use App\Models\Payment;
@@ -87,6 +88,13 @@ class Dasbor extends Dashboard
 
         if ($user->can('sahkan', Member::class)) {
             $tambah(Pengesahan::menunggu()->count(), 'Warga menunggu pengesahanmu', 'Sahkan', PengesahanWarga::getUrl());
+        }
+
+        if (Absensi::canAccess()) {
+            $ranting = $user->rantingAbsensi();
+            $dibantah = Kehadiran::with('latihan')->whereNotNull('keberatan')->whereNull('keberatan_selesai')
+                ->whereHas('latihan', fn ($q) => $q->when($ranting !== null, fn ($q) => $q->whereIn('ranting_id', $ranting)))->oldest('keberatan_pada')->get();
+            $tambah($dibantah->count(), 'catatan hadir dibantah orangnya', 'Periksa', Absensi::getUrl(($l = $dibantah->first()?->latihan) === null ? [] : ['ranting' => $l->ranting_id, 'tanggal' => $l->tanggal->toDateString()]));
         }
 
         if ($user->can('viewAny', Payment::class)) {

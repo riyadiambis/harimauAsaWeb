@@ -59,6 +59,7 @@
                         @else
                             <form method="POST" action="{{ route('kartu.hadir', $member->kode_kartu) }}">
                                 @csrf
+                                @if (is_string(request('l')))<input type="hidden" name="l" value="{{ request('l') }}">@endif
                                 <x-tombol class="w-full">Catat hadir hari ini</x-tombol>
                             </form>
                         @endif

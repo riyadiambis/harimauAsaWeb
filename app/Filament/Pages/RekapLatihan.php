@@ -62,13 +62,20 @@ class RekapLatihan extends Page
             ->where(fn ($q) => $q->where(fn ($q) => $q->where('ranting_id', $this->ranting)->where('status', 'aktif'))->orWhereIn('id', $catatan->keys()))
             ->get()->sortBy('user.nama')
             ->map(function (Member $m) use ($catatan, $latihan): array {
-                $hitung = $catatan->get($m->id, collect())->countBy('status');
+                $punya = $catatan->get($m->id, collect());
+                $hitung = $punya->countBy('status');
+                $cara = $punya->where('status', 'hadir')->countBy('cara');
                 // Latihan sebelum ia bergabung tidak dihitung, kecuali ia memang datang.
                 $jumlah = max($hitung->sum(), $m->ranting_id === $this->ranting
                     ? $latihan->filter(fn (Latihan $l): bool => $m->tanggal_gabung === null || $l->tanggal->gte($m->tanggal_gabung))->count() : 0);
 
                 return ['nama' => $m->user->nama, 'tamu' => $m->ranting_id !== $this->ranting, 'jumlah' => $jumlah,
                     'hadir' => $hitung->get('hadir', 0), 'izin' => $hitung->get('izin', 0),
+                    'asal' => implode(', ', array_filter([
+                        ($n = $cara->get('manual', 0)) > 0 ? "{$n} ditandai manual" : null,
+                        ($n = $cara->get('kartu', 0)) > 0 ? "{$n} dari kartu cetakan" : null,
+                        ($n = $punya->filter->dibantah()->count()) > 0 ? "{$n} dibantah" : null,
+                    ])),
                     'persen' => $jumlah === 0 ? null : (int) round($hitung->get('hadir', 0) / $jumlah * 100)];
             })->values();
 

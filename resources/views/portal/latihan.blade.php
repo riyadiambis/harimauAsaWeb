@@ -4,6 +4,9 @@
     <x-kepala-portal judul="Latihan saya" pengantar="Catatan hadir enam bulan terakhir, diisi pelatih." :kembali="route('profil-saya')" />
 
     <x-lembar class="flex flex-col gap-5">
+        @if (session('status'))<p role="status" class="rounded-kontrol bg-state-paid-latar px-5 py-4 font-semibold text-state-paid">{{ session('status') }}</p>@endif
+        @if ($galat = session('galat') ?? $errors->first('keberatan'))<p role="alert" class="rounded-kontrol bg-state-late-latar px-5 py-4 font-semibold text-state-late">{{ $galat }}</p>@endif
+
         {{-- Ringkasannya berdampingan di atas, bulannya mengisi dua kolom. --}}
         <div class="grid gap-5 {{ $jumlah > 0 ? 'md:grid-cols-2' : '' }}">
             @if ($jumlah > 0)
@@ -24,6 +27,17 @@
             </section>
         </div>
 
+        @if ($terlewat->isNotEmpty())
+            <section aria-labelledby="judul-terlewat" class="rounded-kartu bg-surface-alt p-6">
+                <h2 id="judul-terlewat" class="font-judul text-[24px] font-bold">Latihan yang belum menandaimu</h2>
+                <ul class="mt-2">
+                    @foreach ($terlewat as $l)
+                        <li class="border-line-kontrol/50 py-2 not-last:border-b"><span class="font-semibold">{{ $l->tanggal->translatedFormat('l, j F') }}</span><x-bantah-hadir :latihan="$l" tombol="Aku hadir" /></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         <section aria-labelledby="judul-catatan" class="rounded-kartu bg-surface p-6">
             <h2 id="judul-catatan" class="font-judul text-[24px] font-bold">Catatan hadir</h2>
             <div class="gap-10 lg:columns-2">
@@ -31,9 +45,16 @@
                 <h3 class="break-after-avoid pt-5 font-bold">{{ $bulan }}</h3>
                 <ul>
                     @foreach ($baris as $k)
-                        <li class="flex break-inside-avoid items-center justify-between gap-4 border-line py-3 not-last:border-b">
-                            <span class="min-w-0"><span class="block font-semibold">{{ $k->latihan->tanggal->translatedFormat('l, j F') }}</span><span class="block text-label text-ink-muted">{{ $k->latihan->catatan ?? $k->latihan->ranting?->nama }}</span></span>
+                        <li class="break-inside-avoid border-line py-3 not-last:border-b">
+                            <div class="flex items-center justify-between gap-4">
+                            <span class="min-w-0"><span class="block font-semibold">{{ $k->latihan->tanggal->translatedFormat('l, j F') }}</span><span class="block text-label text-ink-muted">{{ $k->latihan->catatan ?? $k->latihan->ranting?->nama }}</span>@if ($asal = $k->asal())<span class="block text-label text-ink-muted">{{ $asal }}</span>@endif</span>
                             <span class="flex-none rounded-full px-4 py-1.5 text-label font-bold {{ $warna[$k->status] }}">{{ App\Models\Kehadiran::LABEL[$k->status] }}</span>
+                            </div>
+                            @if ($k->keberatan)
+                                <p class="mt-2 rounded-kontrol px-4 py-3 text-label {{ $k->dibantah() ? 'bg-state-wait-latar text-state-wait' : 'bg-surface-alt' }}"><strong>{{ $k->dibantah() ? 'Menunggu pelatih:' : 'Sudah diperiksa pelatih:' }}</strong> {{ $k->keberatan }}</p>
+                            @elseif (! $k->latihan->terkunci())
+                                <x-bantah-hadir :latihan="$k->latihan" />
+                            @endif
                         </li>
                     @endforeach
                 </ul>

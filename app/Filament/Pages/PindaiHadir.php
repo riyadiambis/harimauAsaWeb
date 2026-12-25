@@ -49,13 +49,14 @@ class PindaiHadir extends Page
     public function catat(string $isi): array
     {
         $ranting = $this->sah();
-        $member = CatatHadir::baca($isi);
+        $terbaca = CatatHadir::baca($isi);
 
-        if (is_string($member)) {
-            return ['hasil' => 'gagal', 'nama' => $member, 'ket' => ''];
+        if (is_string($terbaca)) {
+            return ['hasil' => 'gagal', 'nama' => $terbaca, 'ket' => ''];
         }
 
-        $baru = CatatHadir::hadir(auth()->user(), $member, $ranting);
+        [$member, $cara] = $terbaca;
+        $baru = CatatHadir::hadir(auth()->user(), $member, $ranting, $cara);
         $tamu = $member->ranting_id === $ranting ? '' : ($member->ranting === null ? 'Belum punya ranting' : "Tamu dari {$member->ranting->nama}");
 
         return ['hasil' => $baru ? 'baru' : 'sudah', 'nama' => $member->user->nama, 'ket' => $baru ? $tamu : 'Sudah tercatat tadi'];
@@ -65,7 +66,7 @@ class PindaiHadir extends Page
     public function tandai(int $id): void
     {
         $ranting = $this->sah();
-        CatatHadir::hadir(auth()->user(), Member::where('status', 'aktif')->where('ranting_id', $ranting)->findOrFail($id), $ranting);
+        CatatHadir::hadir(auth()->user(), Member::where('status', 'aktif')->where('ranting_id', $ranting)->findOrFail($id), $ranting, 'manual');
     }
 
     public function batalkan(int $id): void
@@ -111,6 +112,7 @@ class PindaiHadir extends Page
 
         return [
             'daftarRanting' => $this->daftarRanting(),
+            'cara' => $catatan->pluck('cara', 'member_id'),
             'hadir' => $idHadir->map(fn (int $id): ?Member => $orang->get($id))->filter()->values(),
             'belum' => $orang->except($idHadir->all())->sortBy('user.nama')->values()
                 ->map(fn (Member $m): array => ['orang' => $m, 'catatan' => Kehadiran::LABEL[$status->get($m->id)] ?? null]),

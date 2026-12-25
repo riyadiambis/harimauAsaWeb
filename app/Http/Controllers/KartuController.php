@@ -149,7 +149,12 @@ class KartuController extends Controller
         $member = Member::where('kode_kartu', $kode)->firstOrFail();
         abort_unless($request->user()->can('catatHadir', $member), 403);
 
-        CatatHadir::hadir($request->user(), $member, $member->ranting_id);
+        $cara = match (true) {
+            KodeLangsung::berlaku($member, $request->input('l')) === true => 'qr',
+            $member->berkartuWarga() => 'kartu',
+            default => 'manual',
+        };
+        CatatHadir::hadir($request->user(), $member, $member->ranting_id, $cara);
 
         return redirect()->route('kartu.periksa', $kode)->with('status', 'Tercatat hadir hari ini.');
     }

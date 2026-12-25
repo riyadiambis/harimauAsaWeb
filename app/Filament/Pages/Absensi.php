@@ -3,10 +3,12 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Concerns\SatuMenu;
+use App\Models\AuditLog;
 use App\Models\Kehadiran;
 use App\Models\Latihan;
 use App\Models\Member;
 use App\Models\Ranting;
+use App\Support\CatatHadir;
 use Carbon\CarbonImmutable;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -38,6 +40,9 @@ class Absensi extends Page
     public string $tanggal = '';
 
     public string $catatan = '';
+
+    /** Wajib untuk absensi yang sudah terkunci. */
+    public string $alasan = '';
 
     /** @var array<int|string, string> */
     public array $status = [];
@@ -86,41 +91,108 @@ class Absensi extends Page
     {
         abort_unless(static::canAccess(), 403);
         $this->rapikan();
-        $this->validate(['catatan' => ['nullable', 'string', 'max:200']]);
+        $this->validate(['catatan' => ['nullable', 'string', 'max:200'], 'alasan' => ['nullable', 'string', 'max:300']]);
+
+        if (! $this->bolehUbah($this->tanggal)) {
+            return;
+        }
 
         // Hanya anggota ranting itu dan pilihan yang dikenal, apa pun yang dikirim browser.
-        $baris = $this->anggota()
-            ->filter(fn (Member $m): bool => array_key_exists($this->status[$m->id] ?? '', Kehadiran::LABEL))
-            ->map(fn (Member $m): array => ['member_id' => $m->id, 'status' => $this->status[$m->id]]);
+        $orang = $this->anggota()->filter(fn (Member $m): bool => array_key_exists($this->status[$m->id] ?? '', Kehadiran::LABEL))->keyBy('id');
 
-        if ($baris->isEmpty()) {
+        if ($orang->isEmpty()) {
             Notification::make()->warning()->title('Belum ada yang ditandai')->send();
 
             return;
         }
 
-        DB::transaction(function () use ($baris): void {
+        DB::transaction(function () use ($orang): void {
+            $alasan = trim($this->alasan) ?: null;
             $latihan = Latihan::firstOrNew(['ranting_id' => $this->ranting, 'tanggal' => $this->tanggal]);
             $latihan->dicatat_oleh ??= auth()->id();
-            $latihan->fill(['catatan' => trim($this->catatan) ?: null])->save();
+            $latihan->fill(['catatan' => trim($this->catatan) ?: null])->denganAlasan($alasan)->save();
 
-            Kehadiran::upsert(
-                $baris->map(fn (array $b): array => [...$b, 'latihan_id' => $latihan->id])->values()->all(),
-                ['latihan_id', 'member_id'],
-                ['status'],
-            );
+            $lama = $latihan->kehadiran()->lockForUpdate()->get()->keyBy('member_id');
+            $berubah = $orang->filter(fn (Member $m): bool => $lama->get($m->id)?->status !== $this->status[$m->id]);
+
+            // Yang tidak berubah dibiarkan, supaya hasil pindaiannya tidak tertimpa.
+            foreach ($berubah as $m) {
+                Kehadiran::updateOrCreate(['latihan_id' => $latihan->id, 'member_id' => $m->id], [
+                    'status' => $this->status[$m->id], ...CatatHadir::jejak(auth()->user(), 'manual'), ...CatatHadir::selesai($lama->get($m->id)),
+                ]);
+            }
+
+            $diganti = $berubah->filter(fn (Member $m): bool => $lama->has($m->id));
+
+            if ($diganti->isNotEmpty()) {
+                CatatHadir::catatUbah($latihan, $diganti->mapWithKeys(fn (Member $m): array => [$m->user->nama => $lama->get($m->id)->status])->all(),
+                    $diganti->mapWithKeys(fn (Member $m): array => [$m->user->nama => $this->status[$m->id]])->all(), $alasan);
+            }
         });
 
         $this->sudahAda = true;
-        Notification::make()->success()->title('Absensi disimpan')->body($baris->where('status', 'hadir')->count().' dari '.$baris->count().' orang hadir.')->send();
+        $this->alasan = '';
+        $hadir = $orang->filter(fn (Member $m): bool => $this->status[$m->id] === 'hadir')->count();
+        Notification::make()->success()->title('Absensi disimpan')->body("{$hadir} dari {$orang->count()} orang hadir.")->send();
     }
 
     public function hapus(int $id): void
     {
         abort_unless(static::canAccess(), 403);
-        $this->latihan($id)->delete();
+        $latihan = $this->latihan($id);
+
+        if (! $this->bolehUbah($latihan->tanggal->toDateString())) {
+            return;
+        }
+
+        $alasan = trim($this->alasan) ?: null;
+        $isi = $latihan->kehadiran()->with('member.user')->get()->mapWithKeys(fn (Kehadiran $k): array => [$k->member->user->nama => $k->status])->all();
+
+        if ($isi !== []) {
+            CatatHadir::catatUbah($latihan, $isi, null, $alasan);
+        }
+
+        $latihan->denganAlasan($alasan)->delete();
+        $this->alasan = '';
         $this->muat();
         Notification::make()->success()->title('Absensi dihapus')->send();
+    }
+
+    /** Bantahannya sudah dilihat, dan catatannya memang benar. */
+    public function tutupKeberatan(int $member): void
+    {
+        abort_unless(static::canAccess(), 403);
+        $this->rapikan();
+        $catatan = Kehadiran::with('member.user')->where('member_id', $member)->whereNotNull('keberatan')->whereNull('keberatan_selesai')
+            ->whereHas('latihan', fn ($q) => $q->where('ranting_id', $this->ranting)->whereDate('tanggal', $this->tanggal))->firstOrFail();
+        $catatan->update(['keberatan_selesai' => now()]);
+        AuditLog::catat('keberatan_ditutup', Latihan::class, $catatan->latihan_id, null, [$catatan->member->user->nama => $catatan->status], $catatan->keberatan);
+        Notification::make()->success()->title('Catatan dinyatakan benar')->send();
+    }
+
+    private function pusat(): bool
+    {
+        return auth()->user()->rantingAbsensi() === null;
+    }
+
+    /** BR-68: yang sudah lewat seminggu hanya diubah pengurus pusat, dan alasannya ikut tercatat. */
+    private function bolehUbah(string $tanggal): bool
+    {
+        if (! Latihan::tanggalTerkunci($tanggal)) {
+            return true;
+        }
+
+        $tolak = match (true) {
+            ! $this->pusat() => 'Absensi yang lewat '.Latihan::HARI_KUNCI.' hari hanya bisa diubah pengurus pusat.',
+            mb_strlen(trim($this->alasan)) < 5 => 'Tulis dulu alasannya di kolom Alasan perubahan.',
+            default => null,
+        };
+
+        if ($tolak !== null) {
+            Notification::make()->danger()->title('Absensi ini sudah terkunci')->body($tolak)->send();
+        }
+
+        return $tolak === null;
     }
 
     /**
@@ -193,6 +265,9 @@ class Absensi extends Page
         return [
             'daftarRanting' => $this->daftarRanting(),
             'anggota' => $this->anggota(),
+            'rincian' => Kehadiran::with('pencatat')->whereHas('latihan', fn ($q) => $q->where('ranting_id', $this->ranting)->whereDate('tanggal', $this->tanggal))->get()->keyBy('member_id'),
+            'terkunci' => Latihan::tanggalTerkunci($this->tanggal),
+            'pusat' => $this->pusat(),
             'terakhir' => Latihan::where('ranting_id', $this->ranting)->latest('tanggal')->limit(8)
                 ->withCount(['kehadiran', 'kehadiran as hadir_count' => fn ($q) => $q->where('status', 'hadir')])->get(),
         ];

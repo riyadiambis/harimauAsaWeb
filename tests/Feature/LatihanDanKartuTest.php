@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Absensi;
+use App\Filament\Pages\Dasbor;
 use App\Filament\Pages\PindaiHadir;
 use App\Filament\Pages\RekapLatihan;
 use App\Filament\Resources\Anggota\Pages\ListAnggota;
@@ -222,5 +223,88 @@ class LatihanDanKartuTest extends TestCase
                 && $o->firstWhere('nama', $baru->user->nama)['jumlah'] === 2)
             ->set('bulan', '2026-11')->assertSee('1 kali latihan')
             ->set('bulan', 'ngawur')->assertSet('bulan', '2026-12');
+    }
+
+    public function test_asal_catatan_hadir_tersimpan_dan_pindaian_tidak_tertimpa(): void
+    {
+        $r = Ranting::factory()->create();
+        [$siswa, $warga, $manual] = [$this->anggota($r), $this->anggota($r, ['tingkatan' => 'merah_warga_1', 'tingkat_keanggotaan' => 'warga', 'no_warga' => '00000912']), $this->anggota($r)];
+        $pelatih = $this->pengurus();
+        $this->actingAs($pelatih);
+        $hal = Livewire::test(PindaiHadir::class)->set('ranting', $r->id);
+        $hal->call('tandai', $siswa->id)->call('tandai', $manual->id);
+        $hal->instance()->catat(KodeLangsung::alamat($siswa));
+        $hal->instance()->catat(route('kartu.periksa', $warga->kodeKartu()));
+        $cara = fn (): array => Kehadiran::orderBy('member_id')->pluck('cara', 'member_id')->all();
+        $this->assertSame([$siswa->id => 'qr', $warga->id => 'kartu', $manual->id => 'manual'], $cara());
+
+        // Menyimpan dari Absensi tanpa mengganti apa pun tidak menghapus hasil pindaian.
+        Livewire::test(Absensi::class)->set('ranting', $r->id)->assertSee('Dipindai, '.$pelatih->nama)->call('simpan');
+        $this->assertSame([$siswa->id => 'qr', $warga->id => 'kartu', $manual->id => 'manual'], $cara());
+        $this->assertDatabaseMissing('audit_logs', ['aksi' => 'hadir_diubah']);
+
+        Livewire::test(Absensi::class)->set('ranting', $r->id)->set("status.{$siswa->id}", 'izin')->call('simpan');
+        $this->assertDatabaseHas('audit_logs', ['aksi' => 'hadir_diubah', 'actor_id' => $pelatih->id]);
+        Livewire::test(RekapLatihan::class)->set('ranting', $r->id)->assertSee('1 ditandai manual')->assertSee('1 dari kartu cetakan');
+    }
+
+    public function test_absensi_lewat_seminggu_terkunci(): void
+    {
+        $r = Ranting::factory()->create();
+        $m = $this->anggota($r);
+        $l = Latihan::create(['ranting_id' => $r->id, 'tanggal' => today()->subDays(8)]);
+        $l->kehadiran()->create(['member_id' => $m->id, 'status' => 'tidak']);
+        $pelatih = $this->anggota($r)->user;
+        $pelatih->forceFill(['hak' => ['absensi']])->save();
+
+        $this->actingAs($pelatih->fresh());
+        Livewire::test(Absensi::class)->call('buka', $l->id)->assertSee('sudah terkunci')->set("status.{$m->id}", 'hadir')->set('alasan', 'coba coba')->call('simpan')->call('hapus', $l->id);
+        $this->assertSame('tidak', $l->kehadiran()->first()->status);
+
+        $this->actingAs($this->pengurus('is_guru_besar'));
+        $hal = Livewire::test(Absensi::class)->call('buka', $l->id)->set("status.{$m->id}", 'hadir')->call('simpan');
+        $this->assertSame('tidak', $l->kehadiran()->first()->status);
+        $hal->set('alasan', 'Salah tanda, ada fotonya')->call('simpan');
+        $this->assertSame('hadir', $l->kehadiran()->first()->status);
+        $this->assertDatabaseHas('audit_logs', ['aksi' => 'hadir_diubah', 'alasan' => 'Salah tanda, ada fotonya']);
+        $hal->call('hapus', $l->id);
+        $this->assertDatabaseCount('latihan', 1);
+        $hal->set('alasan', 'Tanggalnya keliru')->call('hapus', $l->id);
+        $this->assertDatabaseCount('latihan', 0);
+        $this->assertDatabaseHas('audit_logs', ['aksi' => 'hadir_dihapus', 'alasan' => 'Tanggalnya keliru']);
+
+        // Tepat tujuh hari masih terbuka.
+        $this->assertFalse(Latihan::tanggalTerkunci(today()->subDays(7)));
+    }
+
+    public function test_orangnya_bisa_membantah_catatan_hadirnya(): void
+    {
+        [$r, $lain] = Ranting::factory()->count(2)->create();
+        [$a, $b] = [$this->anggota($r), $this->anggota($r)];
+        $l = Latihan::create(['ranting_id' => $r->id, 'tanggal' => today()->subDay()]);
+        $l->kehadiran()->create(['member_id' => $a->id, 'status' => 'tidak']);
+        $jauh = Latihan::create(['ranting_id' => $lain->id, 'tanggal' => today()]);
+        $kirim = fn (Member $m, Latihan $l) => $this->actingAs($m->user->fresh())->post(route('latihan.keberatan', $l), ['keberatan' => 'Aku datang']);
+
+        $this->actingAs($a->user)->get('/latihan')->assertSee('Catatan ini salah');
+        $kirim($a, $l)->assertRedirect('/latihan');
+        $this->get('/latihan')->assertSee('Menunggu pelatih')->assertDontSee('Catatan ini salah');
+        $kirim($a, $l)->assertSessionHas('galat');
+        $kirim($a, $jauh)->assertNotFound();
+        $this->post(route('latihan.keberatan', $l), ['keberatan' => ''])->assertSessionHasErrors('keberatan');
+
+        // Yang belum ditandai sama sekali.
+        $this->actingAs($b->user)->get('/latihan')->assertSee('Latihan yang belum menandaimu');
+        $kirim($b, $l)->assertRedirect('/latihan');
+
+        $this->actingAs($this->pengurus());
+        Livewire::test(Dasbor::class)->assertViewHas('tugas', fn (array $t): bool => collect($t)->firstWhere('judul', 'catatan hadir dibantah orangnya')['jumlah'] === 2);
+        Livewire::test(Absensi::class)->call('buka', $l->id)->assertSee('Aku datang')
+            ->set("status.{$a->id}", 'hadir')->call('simpan')->call('tutupKeberatan', $b->id)->assertDontSee('Aku datang');
+        $this->assertSame([true, true], Kehadiran::get()->map(fn (Kehadiran $k): bool => $k->keberatan !== null && ! $k->dibantah())->all());
+        $this->actingAs($a->user->fresh())->get('/latihan')->assertSee('Sudah diperiksa pelatih');
+
+        $lama = Latihan::create(['ranting_id' => $r->id, 'tanggal' => today()->subDays(9)]);
+        $kirim($a, $lama)->assertSessionHas('galat');
     }
 }

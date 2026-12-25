@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\MencatatAudit;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +16,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Latihan extends Model
 {
     use MencatatAudit;
+
+    /** BR-68: sesudah sekian hari hanya pengurus pusat yang bisa mengubah, dengan alasan. */
+    public const HARI_KUNCI = 7;
+
+    public static function tanggalTerkunci(CarbonInterface|string $tanggal): bool
+    {
+        return today()->subDays(self::HARI_KUNCI)->gt($tanggal);
+    }
+
+    public function terkunci(): bool
+    {
+        return self::tanggalTerkunci($this->tanggal);
+    }
+
+    /** Latihan ini memang untuk orang itu: rantingnya sama dan ia sudah bergabung. */
+    public function untuk(Member $member): bool
+    {
+        return $this->ranting_id !== null && $this->ranting_id === $member->ranting_id
+            && ($member->tanggal_gabung === null || $this->tanggal->gte($member->tanggal_gabung));
+    }
 
     /**
      * @return array<string, string>

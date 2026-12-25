@@ -15,6 +15,7 @@ use App\Http\Controllers\KabarAnggotaController;
 use App\Http\Controllers\KabarController;
 use App\Http\Controllers\KartuController;
 use App\Http\Controllers\KasController;
+use App\Http\Controllers\KeberatanHadirController;
 use App\Http\Controllers\KumpulanController;
 use App\Http\Controllers\LaporanAnggotaController;
 use App\Http\Controllers\LatihanSayaController;
@@ -107,6 +108,7 @@ Route::middleware(['auth', 'auth.session', 'dua.langkah', 'sandi.diganti'])->gro
     Route::view('/menjadi-warga', 'portal.menjadi-warga')->name('menjadi-warga');
     Route::get('/kumpulan', KumpulanController::class)->name('kumpulan');
     Route::get('/latihan', LatihanSayaController::class)->name('latihan');
+    Route::post('/latihan/{latihan}/keberatan', KeberatanHadirController::class)->whereNumber('latihan')->middleware('throttle:10,1')->name('latihan.keberatan');
     Route::get('/pedoman', [MateriController::class, 'pedoman'])->name('pedoman');
     Route::get('/kartu', [KartuController::class, 'punyaku'])->name('kartu');
     Route::get('/kartu/langsung', [KartuController::class, 'langsung'])->middleware('throttle:30,1')->name('kartu.langsung');
