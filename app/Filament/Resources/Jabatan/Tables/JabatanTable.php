@@ -16,6 +16,7 @@ class JabatanTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->defaultSort('urutan')
             ->modifyQueryUsing(fn ($query) => $query->with(['periode', 'user', 'parent', 'ranting']))
             ->columns([

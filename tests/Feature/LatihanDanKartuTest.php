@@ -35,7 +35,7 @@ class LatihanDanKartuTest extends TestCase
 
     private function anggota(?Ranting $ranting = null, array $isi = []): Member
     {
-        return Member::factory()->create(['status' => 'aktif', 'ranting_id' => $ranting?->id, ...$isi])->fresh();
+        return Member::factory()->create(['status' => 'aktif', 'tanggal_gabung' => today()->subYear(), 'ranting_id' => $ranting?->id, ...$isi])->fresh();
     }
 
     public function test_absensi_disimpan_diperbaiki_dan_dibuka_lagi(): void

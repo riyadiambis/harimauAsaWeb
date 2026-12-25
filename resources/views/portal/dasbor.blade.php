@@ -39,15 +39,23 @@
         @endif
 
         <div class="flex flex-col gap-5">
-            @foreach ($belum as $t)
-                <section class="flex flex-col gap-4 rounded-kartu bg-persik p-6 text-malam sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h2 class="text-judul-kartu">{{ $t->kumpulan_id ? $t->labelUntuk() : 'Kas '.$t->labelUntuk() }}</h2>
-                        <p>{{ $rupiah($t->nominal_tagihan) }} belum dibayar{{ $t->totalDenda() > 0 ? ', termasuk denda' : '' }}@if ($t->period?->tanggal_tutup){{ $t->period->tanggal_tutup->endOfDay()->isFuture() ? ', paling lambat '.$t->period->tanggal_tutup->translatedFormat('j F Y') : ', sudah lewat tanggal '.$t->period->tanggal_tutup->translatedFormat('j F Y') }}@endif{{ $t->kumpulan?->tanggal_tutup ? ', paling lambat '.$t->kumpulan->tanggal_tutup->translatedFormat('j F Y') : '' }}</p>
-                    </div>
-                    <x-tombol :href="route('kas.bayar', $t)" class="flex-none">Bayar sekarang</x-tombol>
+            {{-- Satu kartu untuk semua tagihan, supaya tidak menumpuk saat ada beberapa. --}}
+            @if ($belum->isNotEmpty())
+                <section aria-labelledby="judul-belum" class="rounded-kartu bg-persik px-6 pt-5 pb-2 text-malam">
+                    <h2 id="judul-belum" class="font-semibold">Belum dibayar</h2>
+                    @foreach ($belum as $t)
+                        <div class="flex items-center justify-between gap-4 border-malam/20 py-4 not-last:border-b">
+                            <div class="min-w-0">
+                                <h3 class="text-judul-kartu text-balance">{{ $t->kumpulan_id ? $t->labelUntuk() : 'Kas '.$t->labelUntuk() }}</h3>
+                                @php($batas = $t->period?->tanggal_tutup ?? $t->kumpulan?->tanggal_tutup)
+                                <p>{{ $rupiah($t->nominal_tagihan) }}{{ $t->totalDenda() > 0 ? ', termasuk denda' : '' }}</p>
+                                @if ($batas)<p>{{ $batas->endOfDay()->isFuture() ? 'Paling lambat' : 'Lewat batas' }} {{ $batas->translatedFormat('j F Y') }}</p>@endif
+                            </div>
+                            <x-tombol :href="route('kas.bayar', $t)" class="flex-none px-5!" aria-label="Bayar {{ $t->labelUntuk() }}">Bayar</x-tombol>
+                        </div>
+                    @endforeach
                 </section>
-            @endforeach
+            @endif
 
             @foreach ($diperiksa as $t)
                 <a href="{{ route('kas.bayar', $t) }}" class="flex min-h-14 items-center justify-between gap-3 rounded-kartu bg-state-wait-latar px-6 py-4 font-semibold text-state-wait">Bukti {{ $t->labelUntuk() }} sedang diperiksa<x-ikon nama="lanjut" /></a>

@@ -771,6 +771,7 @@
 }
 
 .tab-utama {
+    position: relative;
     display: flex;
     gap: 0.25rem;
     min-width: 0;
@@ -1003,4 +1004,52 @@
     flex: none;
     min-height: 3rem;
     background: var(--color-surface-alt);
+}
+
+/* Angka saringan hanya tampil kalau memang ada yang menyaring. */
+.fi-ta-ctn:not(:has(.fi-ta-filter-indicators)) .fi-ta-filters-dropdown .fi-icon-btn-badge-ctn {
+    display: none;
+}
+
+/* Tombol barisnya tetap terlihat walau tabelnya lebih lebar dari layar. */
+@media (min-width: 40rem) {
+    .fi-ta-table > tbody > tr > .fi-ta-cell:last-child:has(> .fi-ta-actions) {
+        position: sticky;
+        right: 0;
+        background: linear-gradient(90deg, transparent, var(--color-surface) 1rem);
+    }
+}
+
+/* Layar sentuh: semua yang ditekan paling kecil 44px. */
+@media (pointer: coarse), (max-width: 39.99rem) {
+    .fi-icon-btn:not(.fi-modal-close-btn),
+    .fi-user-menu-trigger {
+        display: grid;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        place-items: center;
+    }
+
+    .fi-ta-actions .fi-link,
+    .fi-ta-cell .fi-link,
+    .fi-pagination-item-btn {
+        min-height: 2.75rem;
+        align-items: center;
+    }
+
+    .fi-ta-actions .fi-link > .fi-link-label,
+    .fi-ta-cell .fi-link > .fi-link-label {
+        align-self: center;
+    }
+
+    .fi-ta-actions {
+        gap: 0.35rem 1.1rem;
+    }
+}
+
+/* Kolom kosong di HP tidak ditulis. */
+@media (max-width: 39.99rem) {
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:has(> .fi-ta-cell-label):not(:has(.fi-ta-text-item, .fi-ta-placeholder, .fi-badge, input, select, button, svg, img)) {
+        display: none;
+    }
 }

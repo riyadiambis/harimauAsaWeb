@@ -20,6 +20,7 @@ class PeriodTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             // tanggal_buka sudah memuat bulan DAN tahun sekaligus, jadi satu
             // kolom ini mengurutkan periode secara kronologis. Mengurutkan
             // 'tahun' saja mengacak bulan di dalam tahun yang sama.

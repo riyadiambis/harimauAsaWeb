@@ -13,15 +13,16 @@ class RantingsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->defaultSort('urutan')
             ->columns([
-                TextColumn::make('wilayah.nama')
-                    ->label('Cabang')
+                TextColumn::make('nama')
+                    ->label('Ranting')
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('nama')
-                    ->label('Nama')
+                TextColumn::make('wilayah.nama')
+                    ->label('Cabang')
                     ->searchable()
                     ->sortable(),
 

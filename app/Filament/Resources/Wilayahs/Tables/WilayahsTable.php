@@ -14,6 +14,7 @@ class WilayahsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->defaultSort('urutan')
             ->columns([
                 TextColumn::make('nama')

@@ -280,39 +280,40 @@ class AnggotaTable
             // dulu memenuhi tabel dan ujungnya terpotong. Yang tidak boleh atau
             // tidak cocok untuk baris itu tidak ikut tampil.
             ->recordActions([
+                // --- B-5: menyetujui pendaftar ---------------------------
+                //
+                // Aksinya hanya menggeser status. NIA diterbitkan hook `saving`
+                // di model Member (B-12), dan baris auditnya ditulis trait
+                // MencatatAudit (B-10) — keduanya jalur yang sama dengan yang
+                // dipakai Tinker dan seeder. Tidak ada logika penomoran maupun
+                // pencatatan yang ditulis ulang di sini; kalau ada, ia akan
+                // menyimpang diam-diam begitu aturannya berubah.
+                Action::make('setujui')
+                    ->label('Setujui')
+                    ->icon(Heroicon::OutlinedCheckCircle)
+                    ->color('success')
+                    ->button()
+                    // Policy B-5 sudah memuat syarat status === 'pending', jadi
+                    // tombolnya hilang sendiri begitu pendaftarnya disetujui.
+                    // Aksi yang tidak diizinkan TIDAK TAMPIL, bukan tampil lalu
+                    // gagal saat diklik.
+                    ->visible(fn (Member $record): bool => auth()->user()?->can('setujui', $record) ?? false)
+                    ->requiresConfirmation()
+                    ->modalHeading('Setujui pendaftar ini?')
+                    ->modalDescription('Statusnya menjadi aktif dan NIA-nya terbit. NIA tidak berubah lagi setelah diberikan.')
+                    ->modalSubmitActionLabel('Setujui')
+                    ->action(function (Member $record): void {
+                        $record->status = 'aktif';
+                        $record->save();
+
+                        Notification::make()
+                            ->success()
+                            ->title('Pendaftar disetujui')
+                            ->body("NIA {$record->fresh()->nia} diterbitkan untuk {$record->user->nama}.")
+                            ->send();
+                    }),
+
                 ActionGroup::make([
-                    // --- B-5: menyetujui pendaftar ---------------------------
-                    //
-                    // Aksinya hanya menggeser status. NIA diterbitkan hook `saving`
-                    // di model Member (B-12), dan baris auditnya ditulis trait
-                    // MencatatAudit (B-10) — keduanya jalur yang sama dengan yang
-                    // dipakai Tinker dan seeder. Tidak ada logika penomoran maupun
-                    // pencatatan yang ditulis ulang di sini; kalau ada, ia akan
-                    // menyimpang diam-diam begitu aturannya berubah.
-                    Action::make('setujui')
-                        ->label('Setujui')
-                        ->icon(Heroicon::OutlinedCheckCircle)
-                        ->color('success')
-                        // Policy B-5 sudah memuat syarat status === 'pending', jadi
-                        // tombolnya hilang sendiri begitu pendaftarnya disetujui.
-                        // Aksi yang tidak diizinkan TIDAK TAMPIL, bukan tampil lalu
-                        // gagal saat diklik.
-                        ->visible(fn (Member $record): bool => auth()->user()?->can('setujui', $record) ?? false)
-                        ->requiresConfirmation()
-                        ->modalHeading('Setujui pendaftar ini?')
-                        ->modalDescription('Statusnya menjadi aktif dan NIA-nya terbit. NIA tidak berubah lagi setelah diberikan.')
-                        ->modalSubmitActionLabel('Setujui')
-                        ->action(function (Member $record): void {
-                            $record->status = 'aktif';
-                            $record->save();
-
-                            Notification::make()
-                                ->success()
-                                ->title('Pendaftar disetujui')
-                                ->body("NIA {$record->fresh()->nia} diterbitkan untuk {$record->user->nama}.")
-                                ->send();
-                        }),
-
                     ViewAction::make()->label('Lihat rincian'),
 
                     // BR-57: kartunya bisa dilihat, dipasangi foto, dan diunduh.

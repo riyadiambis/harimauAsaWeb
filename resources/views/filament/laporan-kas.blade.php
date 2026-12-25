@@ -5,10 +5,10 @@
 {{-- Gaya ditulis di sini karena panel Filament tidak memuat Tailwind aplikasi. --}}
 <x-filament-panels::page>
     <style>
-        .lap{display:grid;gap:24px;font-size:16px;line-height:1.5}
+        .lap{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;font-size:16px;line-height:1.5}
         .lap-pilih{display:flex;flex-wrap:wrap;gap:12px}
-        .lap-pilih select{min-height:48px;padding:0 40px 0 16px;border-radius:12px;border:1px solid #7587b5;background-color:transparent;font-size:16px}
-        .lap-dua{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+        .lap-pilih select{max-width:100%;min-height:48px;padding:0 40px 0 16px;border-radius:12px;border:1px solid #7587b5;background-color:transparent;font-size:16px}
+        .lap-dua{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.lap-dua>*{min-width:0}
         .lap table{width:100%;border-collapse:collapse}
         .lap th,.lap td{padding:12px 8px;text-align:left;border-bottom:1px solid rgb(117 135 181/.35);vertical-align:top}
         .lap .angka{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}

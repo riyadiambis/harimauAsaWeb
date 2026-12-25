@@ -15,6 +15,7 @@ class PeriodeTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->defaultSort('tahun_mulai', 'desc')
             ->columns([
                 TextColumn::make('nama')

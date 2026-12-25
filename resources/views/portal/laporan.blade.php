@@ -3,7 +3,7 @@
 @endphp
 
 <x-layout.portal judul="Laporan kas" aktif="kas">
-    <x-kepala-portal judul="Laporan kas" :pengantar="'Uang perguruan '.$label.'.'" :kembali="route('profil-saya')" />
+    <x-kepala-portal judul="Laporan kas" :pengantar="'Uang perguruan '.$label.'.'" :kembali="route('kumpulan')" />
 
     <x-lembar class="flex flex-col gap-5">
         <form method="GET" class="flex flex-wrap items-end gap-3">

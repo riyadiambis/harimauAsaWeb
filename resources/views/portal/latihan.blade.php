@@ -1,7 +1,7 @@
 @php($warna = ['hadir' => 'bg-state-paid-latar text-state-paid', 'izin' => 'bg-state-wait-latar text-state-wait', 'tidak' => 'bg-state-late-latar text-state-late'])
 
-<x-layout.portal judul="Latihan saya" aktif="saya">
-    <x-kepala-portal judul="Latihan saya" pengantar="Catatan hadir enam bulan terakhir, diisi pelatih." :kembali="route('profil-saya')" />
+<x-layout.portal judul="Latihan saya" aktif="rumah">
+    <x-kepala-portal judul="Latihan saya" pengantar="Catatan hadir enam bulan terakhir, diisi pelatih." :kembali="route('dasbor')" />
 
     <x-lembar class="flex flex-col gap-5">
         @if (session('status'))<p role="status" class="rounded-kontrol bg-state-paid-latar px-5 py-4 font-semibold text-state-paid">{{ session('status') }}</p>@endif

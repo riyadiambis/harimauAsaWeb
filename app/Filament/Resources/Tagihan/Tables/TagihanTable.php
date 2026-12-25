@@ -47,7 +47,8 @@ class TagihanTable
                     // dipakai perintah konsol dan tabel periode kas.
                     //
                     // Tagihan kumpulan (fitur 08) menampilkan nama kumpulannya.
-                    ->getStateUsing(fn (Invoice $record): string => $record->labelUntuk()),
+                    ->getStateUsing(fn (Invoice $record): string => $record->labelUntuk())
+                    ->wrap(),
 
                 TextColumn::make('nominal_tagihan')
                     ->label('Nominal')

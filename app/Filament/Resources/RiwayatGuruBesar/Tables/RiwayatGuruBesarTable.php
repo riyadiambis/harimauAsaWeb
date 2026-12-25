@@ -14,6 +14,7 @@ class RiwayatGuruBesarTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->defaultSort('urutan')
             ->columns([
                 ImageColumn::make('foto')

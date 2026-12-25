@@ -66,10 +66,10 @@ class UraianAudit
         'hak' => 'Hak akses',
         'hak_dari_jabatan' => 'Hak akses dari jabatan',
         'boleh_beri' => 'Hak yang boleh diberikan',
-        'serah_user_id' => 'Serah terima dari nomor akun',
+        'serah_user_id' => 'Serah terima dari',
         'serah_sampai' => 'Serah terima sampai',
-        'wilayah_id' => 'Nomor cabang',
-        'jabatan_id' => 'Nomor jabatan',
+        'wilayah_id' => 'Cabang',
+        'jabatan_id' => 'Jabatan',
         'pendamping' => 'Pendamping atasan',
         'is_editor' => 'Hak Editor',
         'is_guru_besar' => 'Hak Guru Besar',
@@ -83,10 +83,10 @@ class UraianAudit
         'dihapuskan' => 'Dibebaskan',
         'alasan_penghapusan' => 'Alasan',
         'invoice_id' => 'Nomor tagihan',
-        'user_id' => 'Nomor akun',
+        'user_id' => 'Orangnya',
         'period_id' => 'Nomor periode',
         'kumpulan_id' => 'Nomor kumpulan',
-        'ranting_id' => 'Nomor ranting',
+        'ranting_id' => 'Ranting',
     ];
 
     /** @var array<string, array<string, string>> */
@@ -95,6 +95,15 @@ class UraianAudit
         'tingkat_keanggotaan' => Member::LABEL_TINGKAT_KEANGGOTAAN,
         'metode' => Payment::LABEL_METODE,
         'kategori' => MutasiKas::LABEL_KATEGORI,
+    ];
+
+    /** Kolom nomor yang ditulis dengan namanya, supaya tidak perlu menebak. @var array<string, array{0: class-string<Model>, 1: string}> */
+    private const RUJUKAN = [
+        'ranting_id' => [Ranting::class, 'nama'],
+        'wilayah_id' => [Wilayah::class, 'nama'],
+        'jabatan_id' => [Jabatan::class, 'nama_jabatan'],
+        'user_id' => [User::class, 'nama'],
+        'serah_user_id' => [User::class, 'nama'],
     ];
 
     /** Siapa atau apa yang diubah, dengan namanya kalau masih ada. */
@@ -159,6 +168,8 @@ class UraianAudit
         return match (true) {
             $nilai === null, $nilai === '' => 'kosong',
             is_numeric($nilai) && preg_match('/^(nominal|saldo|selisih|denda_nominal)/', $kolom) === 1 => ($nilai < 0 ? '-' : '').'Rp'.number_format(abs((int) $nilai), 0, ',', '.'),
+            isset(self::RUJUKAN[$kolom]) => self::RUJUKAN[$kolom][0]::query()->withoutGlobalScopes()->whereKey($nilai)->value(self::RUJUKAN[$kolom][1]) ?? "nomor {$nilai}, sudah dihapus",
+            is_string($nilai) && preg_match('/^\d{4}-\d\d-\d\d(T[\d:.]+Z)?$/', $nilai) === 1 => Carbon::parse($nilai)->timezone(config('app.timezone'))->translatedFormat('j F Y'),
             is_string($nilai) && str_ends_with($nilai, ' 00:00:00') => Carbon::parse($nilai)->translatedFormat('j F Y'),
             is_array($nilai) => implode(', ', array_map(fn (mixed $isi): string => Hak::label((string) $isi), $nilai)) ?: 'kosong',
             default => self::NILAI[$kolom][$nilai] ?? str_replace('_', ' ', (string) $nilai),

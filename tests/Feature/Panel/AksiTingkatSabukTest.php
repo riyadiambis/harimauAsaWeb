@@ -337,7 +337,9 @@ class AksiTingkatSabukTest extends TestCase
         $html = $this->actingAs($pengurus)->get(AnggotaResource::getUrl('index'))->getContent();
         $hitung = fn (string $label): int => preg_match_all('/fi-dropdown-list-item-label">\s*'.preg_quote($label, '/').'\s*</', $html);
 
-        $this->assertSame([1, 1, 1, 2], [$hitung('Setujui'), $hitung('Tolak pendaftar'), $hitung('Kartu'), $hitung('Ubah data')]);
+        // Setujui berdiri sendiri di baris pendaftar, tidak di dalam menu Ubah.
+        $this->assertSame([0, 1], [$hitung('Setujui'), preg_match_all("/wire:click=\"mountAction\('setujui'/", html_entity_decode($html))]);
+        $this->assertSame([1, 1, 2], [$hitung('Tolak pendaftar'), $hitung('Kartu'), $hitung('Ubah data')]);
     }
 
     public function test_halaman_admin_tidak_memuat_pilihan_sabuk(): void

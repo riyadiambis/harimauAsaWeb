@@ -1,4 +1,4 @@
-<x-layout.portal judul="Kartu Tanda Warga" aktif="saya">
+<x-layout.portal judul="Kartu Tanda Warga" aktif="rumah">
     <x-kepala-portal judul="Kartu Tanda Warga" :pengantar="$milikku ? 'Yang memindai QR-nya melihat kartumu masih berlaku atau tidak.' : 'Milik '.$member->user->nama.'.'" :kembali="$milikku ? route('dasbor') : url('/admin/anggota')" />
 
     <x-lembar class="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-7">

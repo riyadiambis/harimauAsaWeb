@@ -75,6 +75,12 @@
         nyala: false, menyiapkan: false, galat: '', hasil: null, senter: false, punyaSenter: false,
         kamera: null, jam: null, suara: null, layar: null,
 
+        // Sesudah pernah diizinkan, kameranya menyala sendiri.
+        async init() {
+            const izin = await navigator.permissions?.query({ name: 'camera' }).catch(() => null);
+            if (izin?.state === 'granted' && !this.nyala && !this.menyiapkan) this.hidupkan();
+        },
+
         async hidupkan() {
             this.galat = '';
             this.menyiapkan = true;
@@ -109,7 +115,7 @@
 
             clearTimeout(this.jam);
             this.hasil = hasil;
-            this.bunyi(hasil.hasil);
+            try { this.suara.resume(); this.bunyi(hasil.hasil); } catch {}
             navigator.vibrate?.(hasil.hasil === 'gagal' ? [90, 60, 90] : 60);
             this.jam = setTimeout(() => { this.hasil = null; }, 2600);
         },
